@@ -1,0 +1,16 @@
+/* NIC-Strelka — Kryska's board laid over the Belka's devicetree: the Belka's firmware built for
+ * Kryska (FIRMWARE.md, The code; kryska/README.md; BOARD.md, Kryska). The memory is an SD NAND, CS's
+ * CSNP1GCR01-BOW, soldered where the Belka has its card's slot, on the same pins and the same
+ * switched supply, U6: the Belka's card node serves it as it is, a card to Zephyr's SD stack. The
+ * supply is the Belka's, the PMIC's bucks unused; the cell LiFePO4 as the Belka's, charged to its
+ * 3,50 V, at 32 mA, the nPM1300's least. Built with
+ *
+ *     west build -b nrf54lm20dk/nrf54lm20a/cpuapp --sysbuild firmware/belka --
+ *         -Dbelka_EXTRA_CONF_FILE=kryska.conf -Dbelka_EXTRA_DTC_OVERLAY_FILE=boards/kryska.overlay
+ *
+ * against nRF Connect SDK v3.4.0 while it still had a BUCK2 node and a charge to 4,00 V; as it
+ * stands now not built again, and not run on hardware. */
+
+&pmic_charger {
+	current-microamp = <32000>;
+};
