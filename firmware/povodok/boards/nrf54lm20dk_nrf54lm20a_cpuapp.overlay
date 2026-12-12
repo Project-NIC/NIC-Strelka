@@ -113,8 +113,8 @@
 		host-int-gpios = <&gpio0 0 GPIO_ACTIVE_HIGH>;
 		pmic-int-pin = <0>;
 
-		/* a Li-ion cell to 4,00 V, some 80 %; 200 mA until its cell is chosen; the USB input
-		 * 1,5 A, the Wi-Fi's peaks and the charge within it */
+		/* a Li-ion cell to 4.00 V, some 80 %; 200 mA until its cell is chosen; the USB input
+		 * 1.5 A, the Wi-Fi's peaks and the charge within it */
 		pmic_charger: charger {
 			compatible = "nordic,npm1300-charger";
 			term-microvolt = <4000000>;
@@ -137,7 +137,7 @@
 	};
 };
 
-/* the 32 MHz crystal's load at 14,5 pF on the module's board, the kit's 15 pF on the kit: as in
+/* the 32 MHz crystal's load at 14.5 pF on the module's board, the kit's 15 pF on the kit: as in
  * the Belka's overlay, commented out here */
 
 /* USB: the serial port for the console and MCUboot's door, and the network adapter, CDC-NCM,

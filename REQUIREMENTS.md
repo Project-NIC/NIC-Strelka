@@ -19,7 +19,7 @@ Ranges and orders of magnitude; the exact values come with the parts.
 | into a unit's memory | about 100 Hz, chosen per session up to a few kHz |
 | live | 50 or 100 Hz a unit, the turn as quaternions or the raw steps, chosen per session; what the radio misses is in the unit's memory |
 | the units' common time | far below one sample: microseconds |
-| the record | the whole examination, in every unit; a Belka's card does not limit it, Kryska's 128 MB hold some 5,5 h at 400 Hz |
+| the record | the whole examination, in every unit; a Belka's card does not limit it, Kryska's 128 MB hold some 5.5 h at 400 Hz |
 | one charge | 15 min at least |
 | reach | round the animal's body, up to four Povodoks round it, a Belka heard by any of them; to the phone or the computer by a USB lead or Wi-Fi at 5 GHz |
 | size | a matchbox or larger |

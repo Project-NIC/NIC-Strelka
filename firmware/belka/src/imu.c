@@ -503,8 +503,8 @@ static int icm_read_fifo(struct strelka_step *steps, int max_steps)
 			continue;
 		}
 		unpack(p + 1, &steps[n++], &ac, &gc);
-		/* the packet's temperature, one byte: °C = FIFO_TEMP_DATA / 2,07 + 25, against the
-		 * register's TEMP_DATA / 132,48 + 25 (DS-000347, 6.1 and 14.6): 64 times it */
+		/* the packet's temperature, one byte: °C = FIFO_TEMP_DATA / 2.07 + 25, against the
+		 * register's TEMP_DATA / 132.48 + 25 (DS-000347, 6.1 and 14.6): 64 times it */
 		last_temp = (int16_t)((int8_t)p[13] * 64);
 	}
 	return n;
@@ -513,7 +513,7 @@ static int icm_read_fifo(struct strelka_step *steps, int max_steps)
 int imu_read_fifo(struct strelka_step *steps, int max_steps)
 {
 	if (imu_is_lsm(sensor)) {
-		return -ENOTSUP;    /* their rates, 7,68 kHz at most, are read from the registers */
+		return -ENOTSUP;    /* their rates, 7.68 kHz at most, are read from the registers */
 	}
 	return icm_read_fifo(steps, max_steps);
 }

@@ -208,7 +208,7 @@ class RecordHead {
   bool calibrated = false;
   int calTime = 0;
 
-  /// The calibration's temperature, 0,01 °C.
+  /// The calibration's temperature, 0.01 °C.
   int calTemp = 0;
 
   /// The unit's place, from the set's table.

@@ -125,7 +125,7 @@
 		host-int-gpios = <&gpio0 0 GPIO_ACTIVE_HIGH>;
 		pmic-int-pin = <0>;
 
-		/* the LiFePO4 cell, LTOPOW's LFP103042: 3,50 V at 300 mA; the USB input 500 mA */
+		/* the LiFePO4 cell, LTOPOW's LFP103042: 3.50 V at 300 mA; the USB input 500 mA */
 		pmic_charger: charger {
 			compatible = "nordic,npm1300-charger";
 			term-microvolt = <3500000>;
@@ -148,7 +148,7 @@
 	};
 };
 
-/* The BM20F's 32 MHz crystal wants the chip's load capacitance at 14,5 pF for ±20 ppm on the
+/* The BM20F's 32 MHz crystal wants the chip's load capacitance at 14.5 pF for ±20 ppm on the
  * carrier (Fanstel's specification v1.00, Crystal). The kit's own crystal keeps the kit's 15 pF:
  * this block is for the module's board and stays commented out on the kit.
  *

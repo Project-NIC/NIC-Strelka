@@ -25,9 +25,9 @@ samples are kept as the sensor gives them, or summed N to one, N chosen per sess
 as 1 kHz summed ten to one or 800 Hz eight to one, 1 kHz as 4 kHz four to one; the rate into memory
 runs from 50 Hz to 32 kHz, raw from 4 kHz, N 1 there. A sum is no filter and no model — the gyro's
 sum is the turn over that time, the accelerometer's the change of velocity. **A sum is stored as its
-mean**, the sum divided by N, in the sensor's own 16 bits: a sample's noise, some 1–1,6 mg at 1 kHz
-(70 µg/√Hz over the filter's band), is larger than the step the division loses, 0,49 mg at ±16 g and
-0,98 mg at ±32 g. The file's head carries N and the ranges, so the application converts. A Belka
+mean**, the sum divided by N, in the sensor's own 16 bits: a sample's noise, some 1–1.6 mg at 1 kHz
+(70 µg/√Hz over the filter's band), is larger than the step the division loses, 0.49 mg at ±16 g and
+0.98 mg at ±32 g. The file's head carries N and the ranges, so the application converts. A Belka
 computes two things. The live view, from each step calibrated — the accelerometer by its six
 readings, the gyro by its zero and its scale, into the sensor's own steps as an ideal sensor would
 give them (`common/cal.c`, `cal_gain`): its turn as quaternions from its accelerometer and gyro —
@@ -198,8 +198,8 @@ ESB's `retransmit_delay` is 1 200 µs, above one packet of 1 188 µs with its ac
   at its centre by a windowed sinc over ten steps on either side, Kaiser's window for 40 dB, every
   sample or bin weighted by its true distance and the weights' sum divided out, so that a sensor's
   clock a per cent off or a sample late changes the weights and not the scale: flat within 1 % to
-  0,43 of the rate into memory and 40 dB down from 0,57, so that what folds over the rate's half
-  lands above 0,43 alone, as converters' decimators do. A sample lost is put back first on the line
+  0.43 of the rate into memory and 40 dB down from 0.57, so that what folds over the rate's half
+  lands above 0.43 alone, as converters' decimators do. A sample lost is put back first on the line
   between its neighbours; a step whose centre falls in a gap of more than two and a half of the
   sensor's periods, or of the bins', is left missing; the step's N points take its value. A step
   waits ten steps for its filter, 100 ms at 100 Hz, 5 ms at 2 kHz, its time on the grid exact. The
@@ -207,7 +207,7 @@ ESB's `retransmit_delay` is 1 200 µs, above one packet of 1 188 µs with its ac
   20 ms as they come, the period's LIVE body from them. In integers, some 160 bins or samples a
   step, a few per cent of the main core at the most, the kit measuring it. Held on the host: a
   constant exact from 7 680 and 32 000 Hz with the sensor 1 % fast or slow, a sine at a tenth of the
-  rate within 0,2 % and at 0,42 within 1 %, one at 0,6 under −40 dB, at 100 Hz, 2 kHz and 32 kHz
+  rate within 0.2 % and at 0.42 within 1 %, one at 0.6 under −40 dB, at 100 Hz, 2 kHz and 32 kHz
   (`firmware/tests/test_resample.c`). The constants' `CLOCK` says 1 ([`RECORD.md`](RECORD.md),
   *The constants*).
 - **Pin 9, the common time**, is wired on every board and driven by none now; the steered way is
@@ -244,7 +244,7 @@ ESB's `retransmit_delay` is 1 200 µs, above one packet of 1 188 µs with its ac
   or on the LSM6DSV320X to ±320 g, a range above 16 g taken from its high-g channel, or both of its
   channels at once, the low-g at ±16 g at most and the high-g beside it at ±32 to ±320 g, an element
   of its own (DS14623 Rev 3, 2); the gyro from ±125 °/s, ±250 on the LSM6DSV320X, to ±4 000, ±2 000
-  on the ICM-42688-P, in whole degrees, the ICMs' ±62,5 and below left out on purpose
+  on the ICM-42688-P, in whole degrees, the ICMs' ±62.5 and below left out on purpose
   ([`WHY.md`](WHY.md), *The architecture*; DS13510 Rev 4 and DS14623 Rev 3, table 3; DS-000347 and
   DS-000639, tables 1 and 2). A range its chip has not, the unit refuses; the high-g channel asked
   of a unit without it, the unit keeps its low-g alone, so that a set of both kinds records
@@ -333,7 +333,7 @@ loop polls the stamp ([`firmware/README.md`](firmware/README.md)).
 | 2 | the command: 0 none, 1 set, 2 start, 3 stop | the main core |
 | 3 | the command's number u8, one up with each | the main core |
 | 4 | the number of the last command done | the FLPR |
-| 5 | the temperature i8, in ½ °C from 25 °C, −39 to +88,5 °C | the FLPR |
+| 5 | the temperature i8, in ½ °C from 25 °C, −39 to +88.5 °C | the FLPR |
 | 6–7 | the sensor's rate u16, Hz | the main core |
 | 8 | N, the samples a step u8: the LSM6DSV320X's own rate and filters follow the rate into memory | the main core |
 | 9 | the gyro's range u8, ±°/s / 125: 2 ±250 to 32 ±4 000 | the main core |
@@ -349,7 +349,7 @@ A sample: the data-ready's stamp u32, TIMER22's ticks of 16 MHz, made 64-bit by 
 against its own count, the timer wrapping every 268 s; the accelerometer's x, y, z i16; the
 gyro's x, y, z i16, as the sensor gives them; the high-g channel's x, y, z i16 with both kept,
 zeros otherwise; 2 B free. Half a degree is enough for the gyro's bias as the
-unit warms, 0,003 °/s against the LSM6DSV16X's ±0,006 °/s a degree (DS13510 Rev 4, table 3).
+unit warms, 0.003 °/s against the LSM6DSV16X's ±0.006 °/s a degree (DS13510 Rev 4, table 3).
 
 **The order**, which keeps the sensors' rule for pin 9 (*The sensor and its clock*): the main core
 clears the head before the FLPR runs — Nordic's launcher starts it at POST_KERNEL; the FLPR finds
@@ -375,7 +375,7 @@ the main core's accesses to RAM_01, from 0x20040000, its own taking turns with t
 
 The card's buffer lies where both see it, so that the card could change hands without anything moved
 (*Either core on any bus*, below); the card asks 1 MB/s of a RAM that gives some 500 MB/s, 32 bits
-at 128 MHz, and a byte every microsecond at 8 Mbit/s, so a wait on the bus, in cycles of 7,8 ns, is
+at 128 MHz, and a byte every microsecond at 8 Mbit/s, so a wait on the bus, in cycles of 7.8 ns, is
 nothing to it. What wants an answer within cycles — USB's buffers at 480 Mbit/s, the radio's, the
 interrupts' stacks — stays in RAM_00. `belka/boards/flpr.overlay` and the FLPR's own overlay hold
 it; the fallback keeps the same map.
@@ -452,16 +452,16 @@ module's overlay repins it to these — the nRF54L15 DK's pinout, which Fanstel 
 
 The sensor's and the card's pins, P3.00–P3.10, are free on Povodok's board and given a pull.
 
-- **The 32 MHz crystal's load capacitance is set to 14,5 pF** in the chip, Fanstel's setting
+- **The 32 MHz crystal's load capacitance is set to 14.5 pF** in the chip, Fanstel's setting
   for ±20 ppm on the carrier from −40 to 105 °C (the series' specification, *Crystal*); the
-  development kit keeps its own 15 pF. The module's 32,768 kHz crystal is never started.
+  development kit keeps its own 15 pF. The module's 32.768 kHz crystal is never started.
 - **Left free:** every other GPIO, given a pull. **Left unconnected:** P1.01 and P1.02, the NFC
   pins from reset (8.9.1).
 - **The SYNC's arrival** is an event of the radio's domain; it reaches TIMER22, the peripheral
   domain's free timer and the one timer of the set's time, through the DPPI's bridge, PPIB11 to
   PPIB21, with a delay the datasheet does not promise constant across the domains (6.1). Nordic's
   answer (DevZone 129531): the route takes some 250 to 500 ns, the domains' synchronisers adding 1
-  to 2 cycles of variation, some 125 ns at 16 MHz, within the loop's 0,5 µs — so long as the
+  to 2 cycles of variation, some 125 ns at 16 MHz, within the loop's 0.5 µs — so long as the
   peripheral domain is kept clocked while the SYNC is awaited, a wake-up adding microseconds:
   **Constant Latency mode is held** for as long as the crystal is, on every chip. TIMER10, in the
   radio's own domain, would need no bridge, but ESB takes it again at every turn, and a common start
@@ -518,7 +518,7 @@ NIC-SDK checked out beside NIC-Strelka, or where the build's `NIC_SDK` says. The
   [`COMMANDS.md`](COMMANDS.md)). On each face the Belka takes 5 s of its sensor's samples by default
   (`face`), in the ranges face 0 named, their rate by their stamps; the application reads its answer
   then, since Povodok waits 3 s for one: the face taken; the unit moved, an axis of the
-  accelerometer spreading by more than 0,02 g or the gyro by more than 2 °/s; or another face, the
+  accelerometer spreading by more than 0.02 g or the gyro by more than 2 °/s; or another face, the
   axis asked not carrying most of the gravity with its sign. Between the faces it sums the gyro, the
   turns. After the sixth it computes the raw readings — the accelerometer with each axis up and
   down, the gyro's zero at rest, warm, the gyro's scale from the turns against the angle the
@@ -613,14 +613,14 @@ sensor's start waited and its registers written anew. **Not in the code yet:** t
 the switch alone and powers the sensor down by its registers.
 
 - **The charge**, the charger's node, the cell kept between some 20 and 80 % where its chemistry
-  lets it, LiFePO4 at 3,50 V at the most, Li-ion and Li-poly at some 80 % by their curves: **the
-  Belka** 3,50 V and 300 mA, the LFP103042's standard charge under its 360 mA; **Kryska** 3,50 V
-  as the Belka, at 32 mA, the nPM1300's least; **Povodok** 4,00 V, some
+  lets it, LiFePO4 at 3.50 V at the most, Li-ion and Li-poly at some 80 % by their curves: **the
+  Belka** 3.50 V and 300 mA, the LFP103042's standard charge under its 360 mA; **Kryska** 3.50 V
+  as the Belka, at 32 mA, the nPM1300's least; **Povodok** 4.00 V, some
   80 % of a Li-ion cell, the build's 200 mA until its cell is chosen. On every board the cell's NTC
   of 10 kΩ, B 3 380 K between 25 and 50 °C (the nPM1300's product specification v1.1, table 12); no
   charge under 0 °C, half the current up to 10 °C, the full one to 45 °C, the same end voltage from
   40 °C, none above; the cell feeding up to 1 A; **the USB input raised to 500 mA** on the Belka and
-  Kryska, **to 1,5 A** on Povodok, a ceiling, its draw itself — the Wi-Fi's peaks, some 283 mA, and
+  Kryska, **to 1.5 A** on Povodok, a ceiling, its draw itself — the Wi-Fi's peaks, some 283 mA, and
   the charge — within a computer port's 500 mA of USB 2.0 — the firmware raises it at every start,
   VBUSINILIM0 with TASKUPDATEILIMSW, and the driver writes it as the startup limit,
   VBUSINILIMSTARTUP, so that a cable plugged in again keeps it (6.1.8). The charger is enabled at
@@ -669,7 +669,7 @@ the switch alone and powers the sensor down by its registers.
   LEDDRV1MODESEL); the firmware takes both into the host's mode, LEDDRVnSET and CLR, for its own
   patterns, and gives them back to the charger whenever the cable is in and it shows nothing of
   its own — not recording, not sought, no fault. Each colour lit takes some 1 mA from the cell,
-  through its 1,5 kΩ ([`BOARD.md`](BOARD.md), *D3*).
+  through its 1.5 kΩ ([`BOARD.md`](BOARD.md), *D3*).
 - **The gauge**: Nordic's nRF Fuel Gauge, nrfxlib's library for a secondary cell
   (`CONFIG_NRF_FUEL_GAUGE`), fed every second with the cell's voltage, current and temperature
   from the PMIC's charger as a sensor, and told the charger's state and the cable's, as the SDK's
@@ -677,10 +677,10 @@ the switch alone and powers the sensor down by its registers.
   the start (*What a unit keeps*), so that the charge counted holds across the off, where the
   cell gives only the board's 2 µA. **The cell's model** is made from the cell itself on the
   bench, by Nordic's nPM PowerUP (the nPM1300's product specification, 7.1.7), which profiles a
-  cell to the end voltages of LiFePO4, 3,50–3,65 V, since its v1.3.0 (its changelog); until then
+  cell to the end voltages of LiFePO4, 3.50–3.65 V, since its v1.3.0 (its changelog); until then
   the build carries the SDK sample's model, a Li-ion cell's, which reads a LiFePO4 cell wrongly.
-- **The cell empty**: under its end voltage for ten seconds running — 3,10 V on the Belka's and
-  Kryska's LiFePO4 ([`PARTS.md`](PARTS.md), *The cells*), 3,30 V on Povodok's until its cell is
+- **The cell empty**: under its end voltage for ten seconds running — 3.10 V on the Belka's and
+  Kryska's LiFePO4 ([`PARTS.md`](PARTS.md), *The cells*), 3.30 V on Povodok's until its cell is
   chosen, `CONFIG_STRELKA_CELL_EMPTY_MV` — the record is closed, its end saying *the cell low*, and
   the unit goes off. The gauge's 0 % is not trusted for it, even with the cell's own model: "LFP
   cells have a relatively flat OCV curve", the gauge on them "still possible with reduced accuracy",
@@ -699,7 +699,7 @@ Povodok and on the box's label; the measurement is started and stopped by the ap
 
 | magnet A | what it does |
 |---|---|
-| off, put on | the PMIC leaves ship mode once the magnet has been there 96 ms, and the board starts; the firmware, once it runs — some 0,3 s, and 3 s more on a cable, while MCUboot waits for a command — keeps it on while the magnet is still there, and goes back into ship mode if it has gone: a magnet brushed past does nothing |
+| off, put on | the PMIC leaves ship mode once the magnet has been there 96 ms, and the board starts; the firmware, once it runs — some 0.3 s, and 3 s more on a cable, while MCUboot waits for a command — keeps it on while the magnet is still there, and goes back into ship mode if it has gone: a magnet brushed past does nothing |
 | off, held until the light shows | on |
 | on, a short hold | shows the cell's state, below |
 | on, held 6 s | off, when let go: the record closed, the unit into ship mode, dark as the magnet leaves |

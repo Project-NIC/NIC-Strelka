@@ -41,7 +41,7 @@ int imu_start(void);                      /* the gyro and the accelerometer on, 
 int imu_stop(void);
 int imu_read_step(struct strelka_step *step, int16_t *hg, bool *acc_out, bool *gyro_out);
 int16_t imu_last_temp(void);              /* TEMP_DATA raw from the last read */
-int16_t imu_temp_centi(void);             /* the same in 0,01 °C, by the chip's own scale */
+int16_t imu_temp_centi(void);             /* the same in 0.01 °C, by the chip's own scale */
 int imu_read_fifo(struct strelka_step *steps, int max_steps); /* the steps read */
 bool imu_rate_ok(uint16_t rate_hz);
 bool imu_ranges_ok(uint16_t acc_g, uint16_t gyro_dps);

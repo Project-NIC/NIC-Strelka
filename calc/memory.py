@@ -39,9 +39,9 @@ def fmt(seconds):
     if seconds >= 10 * 86400:
         return f"{seconds / 86400:.0f} days"
     if seconds >= 2 * 86400:
-        return f"{seconds / 86400:.1f} days".replace(".", ",")
+        return f"{seconds / 86400:.1f} days"
     if seconds >= 3600:
-        return f"{seconds / 3600:.1f} h".replace(".", ",")
+        return f"{seconds / 3600:.1f} h"
     if seconds >= 600:
         return f"{seconds / 60:.0f} min"
     return f"{seconds:.0f} s"
@@ -73,8 +73,7 @@ def line_rate():
             f"processor's {RAM_BYTES / 1e3:.0f} KB, which bears {kind}'s longest pause up to some "
             f"{covered_hz / 1000:.0f} kHz and {held * 1e3:.0f} ms at {max(RATES_HZ) / 1000:g} kHz; "
             f"a longer pause drops a block, its gap seen in the blocks' numbers.")
-    return textwrap.fill(text.replace(f"{bus / 1e6:.1f}", f"{bus / 1e6:.1f}".replace(".", ",")),
-                         100, break_on_hyphens=False)
+    return textwrap.fill(text, 100, break_on_hyphens=False)
 
 
 def line_block():

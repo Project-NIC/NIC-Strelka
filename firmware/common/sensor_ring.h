@@ -102,7 +102,7 @@ static inline int ring_pop(struct ring *r, struct ring_sample *s)
 	return 1;
 }
 
-/* the temperature in ½ °C from 25 °C, −39 to +88,5 °C, from and to 0,01 °C */
+/* the temperature in ½ °C from 25 °C, −39 to +88.5 °C, from and to 0.01 °C */
 static inline int8_t ring_temp_half(int32_t centi)
 {
 	int32_t h = (centi - 2500) / 50;

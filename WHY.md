@@ -111,7 +111,7 @@ What was considered and set aside, and why — so that nobody takes it up again 
   DevZone](https://devzone.nordicsemi.com/f/nordic-q-a/129531/nrf54lm20a-ncs-v3-4-0-esb-only-in-the-rest-of-each-20-ms-period-esb_init-esb_disable-or-timeslot));
   in the frame's time no such protocol runs. In v3.4.0's `nrf/subsys/esb/esb.c` a transmitter ends
   its timeslot after every packet and asks for a new one, each sized for an acknowledgement with a
-  full payload, some 2,4 ms for a packet of 252 B whose exchange takes 1,2 ms: about half the
+  full payload, some 2.4 ms for a packet of 252 B whose exchange takes 1.2 ms: about half the
   download's packets. The set is given over to ESB for the download instead, `esb_init()` at its
   start and `esb_disable()` at its end ([`FIRMWARE.md`](FIRMWARE.md), *The inside link*).
 - **The download in rounds of the radio's own packets, without ESB**: each Belka of a group
@@ -123,7 +123,7 @@ What was considered and set aside, and why — so that nobody takes it up again 
   a handful of links at once, seven on many Android phones, fewer on some ([Nordic
   DevZone](https://devzone.nordicsemi.com/f/nordic-q-a/77268/android-ble-issues-on-parallel-5-connection-establishments/319483)),
   and stamps time only as packets arrive. Every link takes its turns on the phone's one radio, at an
-  interval the phone grants: 15 ms at the shortest on an Apple device, where Bluetooth allows 7,5 ms
+  interval the phone grants: 15 ms at the shortest on an Apple device, where Bluetooth allows 7.5 ms
   (Apple's Accessory Design Guidelines, 49.6, as [Silicon
   Labs](https://docs.silabs.com/mobile-apps/3.3.1/mobile-apps-suitable-connection-parameters/) gives
   it); Android names no figure, an application only requesting a high priority
@@ -133,14 +133,14 @@ What was considered and set aside, and why — so that nobody takes it up again 
   slots divide the air beforehand, and the phone takes the set from it as one stream.
 - **Wi-Fi inside the set.** Its receiver alone draws 84 mA
   ([Espressif, ESP32-C3](https://documentation.espressif.com/esp32-c3_datasheet_en.html)) against
-  3,3 mA for a Bluetooth LE receiver of the same class
+  3.3 mA for a Bluetooth LE receiver of the same class
   ([Nordic, nRF54LM20A](https://www.nordicsemi.com/Products/nRF54LM20A)), and a unit listens most
   of the time.
 - **A charging station with a processor**, charging up to 32 Belkas in turns and passing their
   records to USB. The records go to the phone through Povodok and the firmware over the radio, so
   a cable from a USB port is enough.
 - **An addressable LED, or an RGB one.** The addressable one wants a timed data line and draws
-  current dark; an emerald green, InGaN at about 525 nm, wants about 3,3 V — typical for the green
+  current dark; an emerald green, InGaN at about 525 nm, wants about 3.3 V — typical for the green
   of Kingbright's APHB1608ZGSURKC
   ([DigiKey](https://digikey.cn/en/products/detail/kingbright/APHB1608ZGSURKC/2683994)) — which a
   cell near empty does not give. Red and the classic green, about 570 nm at about 2 V, are enough
@@ -152,19 +152,19 @@ What was considered and set aside, and why — so that nobody takes it up again 
   ([Bosch et al., 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC5877382)).
 - **Always ten samples summed to one.** A machine's knock, a jump or a study may want every
   sample, so N is chosen per session, 1 keeping them all.
-- **The ICMs' gyro ranges below ±125 °/s**, ±62,5, ±31,25 and ±15,625 °/s (DS-000347 and DS-000639,
+- **The ICMs' gyro ranges below ±125 °/s**, ±62.5, ±31.25 and ±15.625 °/s (DS-000347 and DS-000639,
   table 1). The ranges go in whole degrees, on purpose: 64/1's `gyro` and 64/3's and 64/22's ranges
   carry them as whole numbers ([`COMMANDS.md`](COMMANDS.md)), and so do the ring between the Belka's
   cores and the C3D's GYRO_RANGE. ±125 °/s is enough for what Strelka measures, a machine turning
-  once a minute too: its step, 3,8 m°/s on an ICM and 4,375 on an LSM (DS13510 Rev 4, table 3), lies
+  once a minute too: its step, 3.8 m°/s on an ICM and 4.375 on an LSM (DS13510 Rev 4, table 3), lies
   under the noise every sample carries. The gyro's noise is the same at every range (DS13510 Rev 4,
-  table 3, note 5; DS14623 Rev 3, note 5): 2,8 m°/s/√Hz on the LSM6DSV16X and the ICM-42688-P, 5,3
-  on the ICM-42686-P (the same tables). A finer range would pay only in a band under some 0,2 Hz on
-  the LSM and 0,04 Hz on the ICM-42686-P, where the noise falls under the step's own rounding — a
-  sample every 2,5 s or 11 s; but the ICM's own filter is no narrower than 5 Hz (DS-000639, table
+  table 3, note 5; DS14623 Rev 3, note 5): 2.8 m°/s/√Hz on the LSM6DSV16X and the ICM-42688-P, 5.3
+  on the ICM-42686-P (the same tables). A finer range would pay only in a band under some 0.2 Hz on
+  the LSM and 0.04 Hz on the ICM-42686-P, where the noise falls under the step's own rounding — a
+  sample every 2.5 s or 11 s; but the ICM's own filter is no narrower than 5 Hz (DS-000639, table
   1), over which its noise is some 12 m°/s, three steps at ±125 °/s, and a mean of such samples
   resolves below a step all the same: a finer range would resolve the noise. A use that wants them
-  adds them without touching the record, whose groups carry the step in nano-units, ±62,5 °/s's to
+  adds them without touching the record, whose groups carry the step in nano-units, ±62.5 °/s's to
   2 × 10⁻⁷: the commands' values in eighths of a degree or as floats, the ring's byte, the C3D's
   parameters and the application's menus.
 - **A magnetometer.** Indoors — a clinic, a stable, steel in the floor and the walls, cables —
@@ -193,14 +193,14 @@ What was considered and set aside, and why — so that nobody takes it up again 
 
 - **The nRF52832.** No Bluetooth long range, +4 dBm at most
   ([Nordic](https://www.nordicsemi.com/Products/nRF52832)).
-- **The nRF52840.** It receives at 4,6 mA against the nRF54LM20A's 3,3 mA, its USB is full-speed, 12
-  Mbit/s, against high-speed, and its modules are larger, 10,5 × 15,5 mm
+- **The nRF52840.** It receives at 4.6 mA against the nRF54LM20A's 3.3 mA, its USB is full-speed, 12
+  Mbit/s, against high-speed, and its modules are larger, 10.5 × 15.5 mm
   ([Nordic](https://www.nordicsemi.com/Products/nRF52840);
   [SparkFun](https://www.sparkfun.com/products/21605)).
-- **The nRF54L15, on Ezurio's BL54L15µ module.** The chip first chosen: no USB at all, 1,5 MB and
+- **The nRF54L15, on Ezurio's BL54L15µ module.** The chip first chosen: no USB at all, 1.5 MB and
   256 KB. Set aside for the nRF54LM20A of the same family and SDK — high-speed USB, 2 MB and
   512 KB ([Nordic](https://www.nordicsemi.com/Products/nRF54LM20A)).
-- **Kryska with the Belka's card**: its slot, 14,4 × 13,6 mm, takes about the module's room on a
+- **Kryska with the Belka's card**: its slot, 14.4 × 13.6 mm, takes about the module's room on a
   board meant to be as small as can be, where Kryska's 400 Hz of ordinary use fills 128 MB of
   flash on the board in hours ([`kryska/`](kryska/README.md)).
 - **Raw NAND flash for Kryska's memory**, Winbond's W25N series and its kin, 1 Gbit and more in the
@@ -210,7 +210,7 @@ What was considered and set aside, and why — so that nobody takes it up again 
   so a driver of one's own and a layer for its bad blocks would be asked. An SD NAND carries its
   controller, its ECC and its bad blocks inside ([`kryska/`](kryska/README.md), *The memory*).
 - **NOR flash for Kryska's memory**, Winbond's W25Q01JV, 1 Gbit in two dies, WSON-8 of 8 × 6 mm, the
-  record raw on it. It programs a page of 256 B in 0,7 ms, 3,5 ms at the longest, and erases a block
+  record raw on it. It programs a page of 256 B in 0.7 ms, 3.5 ms at the longest, and erases a block
   of 64 KB in 150 ms, 2 s at the longest (its sheet, Rev E of March 2024, 7.6): a file system,
   erasing as it writes, cannot keep up with the record, so the record would need a writer and a
   list of sessions of its own, its pages programmed most of the time at the highest rates, and the
@@ -218,7 +218,7 @@ What was considered and set aside, and why — so that nobody takes it up again 
   Belka's card to the firmware: one firmware, one record and one disk with the Belka.
 - **The nRF54LM20B.** The nRF54LM20A with an AI accelerator, pin for pin the same; Strelka needs
   no accelerator, so it would idle. Taken where its module, the BM20BF, is the one to be had.
-- **The other nRF54LM20A modules.** ARAD's MN54LM-S20A, the smallest at 10,2 × 7,5 mm, brings
+- **The other nRF54LM20A modules.** ARAD's MN54LM-S20A, the smallest at 10.2 × 7.5 mm, brings
   out 30 of the 66 GPIO, so the pins would move, and its maker is new to Nordic's list
   ([ARAD](https://www.aradconn.com/product-detail/S20A-nrf54LM20A-module/)); Raytac's
   AN54LM-20A was "coming soon" when the modules were chosen
@@ -238,7 +238,7 @@ What was considered and set aside, and why — so that nobody takes it up again 
   Labs](https://docs.silabs.com/bluetooth/9.1.0/bluetooth-low-power-optimization/use-case-9-i-want-to-exchange-data-with-many-low-power-peripheral-devices)).
   Its timing belongs to the Bluetooth stack, and every unit would carry one for nothing.
 - **The supply set by resistors alone**, as it once stood: TI's BQ25170 charging the cell behind
-  TI's TPS62933, a buck of 3,93 V from the cable, TI's LM66200, two ideal diodes, as the board's
+  TI's TPS62933, a buck of 3.93 V from the cable, TI's LM66200, two ideal diodes, as the board's
   switch with three BSS138 and a BAT54, ADI's MAX17055 counting the charge on a 20 mΩ resistor,
   onsemi's NCP361 before the processor's VBUS. It charged right with the processor dead, nothing
   written to it; but it took some thirty parts round the charge and the switch, and 9 µA with the
@@ -255,21 +255,21 @@ What was considered and set aside, and why — so that nobody takes it up again 
   The one board as it was drawn: its signals, [`board/0.75/signals.svg`](board/0.75/signals.svg),
   and its parts and nets, [`board/0.75/nets.svg`](board/0.75/nets.svg).
 - **The nPM1300's bucks for the modules' rails.** They give 200 mA (6.3.6), short of Povodok's
-  nRF7002, 260 mA sending; on the Belka a buck of 3,0 V from a LiFePO4 cell of 3,1–3,5 V runs in its
+  nRF7002, 260 mA sending; on the Belka a buck of 3.0 V from a LiFePO4 cell of 3.1–3.5 V runs in its
   dropout most of the discharge, an LDO in effect, its 100 mV at 1 mA (6.3.6) the more at the card's
-  100 mA; and they switch beside the radios. **A rail at 1,8 V from one of them**: Povodok's nRF7002
-  asks 2,9 V. Every board is fed by LDOs from VSYS.
+  100 mA; and they switch beside the radios. **A rail at 1.8 V from one of them**: Povodok's nRF7002
+  asks 2.9 V. Every board is fed by LDOs from VSYS.
 - **The memory on the nPM1300's load switch, in U6's place.** From VSYS the switch would pass the
-  cable's 5 V to a memory of 3,6 V at the most. Behind U5 it would lose 20 mV at 100 mA and save
+  cable's 5 V to a memory of 3.6 V at the most. Behind U5 it would lose 20 mV at 100 mA and save
   U6 and C16, but a card's 100 mA is the switch's whole limit (200 mΩ, 100 mA; PS v1.1, 6.4,
   table 23), and the card's bursts would land on the sensor's and the radio's rail. As the PMIC's
   LDO, 50 mA (table 24), it would feed Kryska's SD NAND and no card. The memory keeps a regulator
   of its own on every board, its enable the switch: off, it leaves the memory without a supply
   whatever the other rails do.
-- **Kryska on the nPM1300's BUCK2 behind an LC filter**, 3,0 V from power-on by 150 kΩ on VSET2,
-  two of Sunlord's WPN201610H2R2MT, 2,2 µH in 2,0 × 1,6 mm, the buck's and the filter's, and two
+- **Kryska on the nPM1300's BUCK2 behind an LC filter**, 3.0 V from power-on by 150 kΩ on VSET2,
+  two of Sunlord's WPN201610H2R2MT, 2.2 µH in 2.0 × 1.6 mm, the buck's and the filter's, and two
   ceramics of 10 µF in 1206. At a Kryska's load the buck runs hysteretic and leaves 50 mV of
-  ripple, 5 mV in PWM at 4,0 mA more (6.3.6; the product overview, table 2), where the module asks
+  ripple, 5 mV in PWM at 4.0 mA more (6.3.6; the product overview, table 2), where the module asks
   a supply free of ripple, and on the cell "output capacitance can help slightly, but it won't get
   rid of" it (Nordic's DevZone
   [128960](https://devzone.nordicsemi.com/f/nordic-q-a/128960/npm1300-large-vsys-ldo-ripple-in-vbat-mode-with-buck-auto-pfm-but-disappears-in-forced-pwm/570690));
@@ -277,58 +277,58 @@ What was considered and set aside, and why — so that nobody takes it up again 
   LDO's 140 mV at 300 mA (SBVS338H); and the two inductors with their capacitors take more of the
   board than the LDO's 1 × 1 mm with its three. Kryska has the Belka's supply, one drawing and one
   firmware for both.
-- **A buck for Povodok's 3,3 V, TI's TPS62840**, 750 mA (SLVSEC6D): with the cell at about
-  3,6–4,0 V between 20 and 80 %, an LDO keeps 82–92 % against the buck's some 90 %, a few per cent
+- **A buck for Povodok's 3.3 V, TI's TPS62840**, 750 mA (SLVSEC6D): with the cell at about
+  3.6–4.0 V between 20 and 80 %, an LDO keeps 82–92 % against the buck's some 90 %, a few per cent
   of the run, where a buck beside two radios asks a filter and some 500 mA for the Wi-Fi's peaks
-  of 260 mA; in its 100 % mode its high-side switch passes the input, 430–600 mΩ at 3,6 V (7.5),
+  of 260 mA; in its 100 % mode its high-side switch passes the input, 430–600 mΩ at 3.6 V (7.5),
   as an LDO in dropout, after the nPM1300's 160 mΩ between the cell and VSYS.
 - **Other PMICs**, a charger and the rails in one chip: TI's **BQ25190**, whose buck-boost starts
-  by itself at 4,8 V (SLUSF40A, its registers' reset values), which would burn the modules;
-  ADI's **MAX77654**, 3,3 V for some 30 mA only; ADI's **MAX20345** and Qorvo's **ACT81460**,
+  by itself at 4.8 V (SLUSF40A, its registers' reset values), which would burn the modules;
+  ADI's **MAX77654**, 3.3 V for some 30 mA only; ADI's **MAX20345** and Qorvo's **ACT81460**,
   charging Li-ion alone; ADI's **ADP5360**, a buck-boost of some 190 mA and a gauge by voltage
-  alone; NXP's **PCA9422**, starting at 5,0 V or 1,0–1,1 V; X-Powers' **AXP2101**, Li-ion alone;
+  alone; NXP's **PCA9422**, starting at 5.0 V or 1.0–1.1 V; X-Powers' **AXP2101**, Li-ion alone;
   Nordic's **nPM6001**, a WLCSP; ADI's **MAX77658**, whose single-inductor buck-boost gives
-  3,3 V from a cell at 3,2 V at some 30 mA (19-101207, table 12), the maker asking 0,7 V between
-  input and output for buck or boost alone, which charges from 3,6 V, asks a custom model for
+  3.3 V from a cell at 3.2 V at some 30 mA (19-101207, table 12), the maker asking 0.7 V between
+  input and output for buck or boost alone, which charges from 3.6 V, asks a custom model for
   LiFePO4 and an inductor beside the radios. Made for Li-ion, or starting too high, or feeding
-  too little: the nPM1300 charges LiFePO4 from 3,50 V and leaves the rails to the board.
+  too little: the nPM1300 charges LiFePO4 from 3.50 V and leaves the rails to the board.
 - **TI's BQ25170 alone on the cable's 5 V, the board on its output**, an earlier form. From 5 V it
-  loses what an LDO would, (5,0 − 3,2) V × 0,3 A = 0,54 W at 300 mA; it ends the charge on its
+  loses what an LDO would, (5.0 − 3.2) V × 0.3 A = 0.54 W at 300 mA; it ends the charge on its
   output's current, the load's with the cell's, so that a load over 30 mA never lets it end, and
   after its 10-hour timer it stays off until the cable or its TS pin is toggled (SLUSDJ8A,
-  7.3.2.2–7.3.2.3). Behind a buck at 3,93 V and with the board on the ideal diodes it loses some
-  0,19 W and sees the cell alone.
+  7.3.2.2–7.3.2.3). Behind a buck at 3.93 V and with the board on the ideal diodes it loses some
+  0.19 W and sees the cell alone.
 - **The BQ25170's kin**: TI's **BQ25170J** (SLUSEF8), the same with JEITA, but charging on at 50 %
   between 45 and 55 °C, over the cell's 45 °C; a resistor at the NTC that moved its hot stop to
-  45 °C would leave the cold stop unreached — the NTC's 5,55 between 0 and 45 °C would have to
-  grow to 7,71, and resistors only shrink it. **BQ25175** (SLUSDY7A), Li-ion at 4,35 V alone;
+  45 °C would leave the cold stop unreached — the NTC's 5.55 between 0 and 45 °C would have to
+  grow to 7.71, and resistors only shrink it. **BQ25175** (SLUSDY7A), Li-ion at 4.35 V alone;
   **BQ25171-Q1** (SLUSDK0A), 3 × 3 mm, nothing gained.
 - **TI's BQ25306**, a standalone buck, 3 × 3 mm, set by resistors alone. No power
   path: its output charges the cell and feeds the load (SLUSDC7A, 10.1), so that on the cable the
   board runs on the cell between charges, and in the cold, the charge stopped, draws it down; no
-  band of a lower current between 0 and 10 °C. Some 0,06 W lost against the chain's 0,25.
-- **Chargers set by I²C, with a power path**: TI's **BQ25628E** (SLUSFA4C), one chip of 2,5 × 3 mm,
-  some 0,1 W, JEITA and a ship mode of 0,15 µA — but waking set for Li-ion, 4,20 V and 320 mA, so
+  band of a lower current between 0 and 10 °C. Some 0.06 W lost against the chain's 0.25.
+- **Chargers set by I²C, with a power path**: TI's **BQ25628E** (SLUSFA4C), one chip of 2.5 × 3 mm,
+  some 0.1 W, JEITA and a ship mode of 0.15 µA — but waking set for Li-ion, 4.20 V and 320 mA, so
   the firmware writes it at every start and a resistor holds its CE till then: set aside for a
   supply set by resistors alone, which no firmware can set wrong. TI's **BQ25640** (SLVSIK1),
-  waking at 4,2 V and 2 A, made for amperes; **BQ25619E** (SLUSEC9B) and its twin in WCSP, the
-  **BQ25618E**, whose 4,2 V comes back with their watchdog, 9,5 µA from the cell, 15 µA at most;
+  waking at 4.2 V and 2 A, made for amperes; **BQ25619E** (SLUSEC9B) and its twin in WCSP, the
+  **BQ25618E**, whose 4.2 V comes back with their watchdog, 9.5 µA from the cell, 15 µA at most;
   **BQ25622E** (SLUSFA3C), the BQ25628E's twin of 3 A, waking at 1 040 mA. ADI's **MAX77884** and
-  **MAX77885** (19-102050), 3,5 and 5,5 A, set over I²C.
+  **MAX77885** (19-102050), 3.5 and 5.5 A, set over I²C.
 - **Standalone switching chargers with a power path**, each keeping its selector awake on the
-  cell: ADI's **LTC4040** (4040fb), LiFePO4 at 3,45–3,6 V by pins, but a backup that boosts the
-  cell to SYS, 40 µA from it, 70 µA at most; ADI's **MAX77757** (19-100986), 3,6 or 3,7 V,
-  30 µA from the cell, 50 µA at most, its input bearing 16 V, under the TVS's 19,9 V; ADI's
-  **MAX8903** (A–Y), Li-ion at 4,1–4,35 V alone.
-- **Bucks for the chain**: TI's **TPS629210** (SLVSGE0B), 3,8 V by one resistor and no bootstrap,
-  but bearing 18 V, under the TVS's 19,9 V; ADI's **MAX17242** and **MAX17243** (19-7767), 42 V,
-  but 5 × 5 mm, compensated outside, 3,3 or 5 V fixed. **A power mux**, TI's **TPS2116**
-  (SLVSFG1A), 1,32 µA: two ideal diodes do it.
+  cell: ADI's **LTC4040** (4040fb), LiFePO4 at 3.45–3.6 V by pins, but a backup that boosts the
+  cell to SYS, 40 µA from it, 70 µA at most; ADI's **MAX77757** (19-100986), 3.6 or 3.7 V,
+  30 µA from the cell, 50 µA at most, its input bearing 16 V, under the TVS's 19.9 V; ADI's
+  **MAX8903** (A–Y), Li-ion at 4.1–4.35 V alone.
+- **Bucks for the chain**: TI's **TPS629210** (SLVSGE0B), 3.8 V by one resistor and no bootstrap,
+  but bearing 18 V, under the TVS's 19.9 V; ADI's **MAX17242** and **MAX17243** (19-7767), 42 V,
+  but 5 × 5 mm, compensated outside, 3.3 or 5 V fixed. **A power mux**, TI's **TPS2116**
+  (SLVSFG1A), 1.32 µA: two ideal diodes do it.
 - **TI's LM66100, two in TI's ORing for continuous power**, an earlier chain: 91 mΩ each at
-  3,6 V (SLVSEZ8A, 6.5), and no way to turn both off, so that the board had no true off. The
+  3.6 V (SLVSEZ8A, 6.5), and no way to turn both off, so that the board had no true off. The
   LM66200 is the two in one, 40 mΩ, with one ON for both.
-- **TI's load switches TPS22910A and TPS22912C** (SLVSB49F), 61 mΩ at 3,3 V, an enable and a
-  current back blocked, 2 µA on at 3,6 V: one channel each, so two parts for VBUCK and the cell.
+- **TI's load switches TPS22910A and TPS22912C** (SLVSB49F), 61 mΩ at 3.3 V, an enable and a
+  current back blocked, 2 µA on at 3.6 V: one channel each, so two parts for VBUCK and the cell.
 - **The cable switching the Belka on**, a transistor from VBUCK onto ON: it would run through
   every charge and could not be switched off with the cable in. The charge runs without it, the
   charger fed from VBUCK, and the gauge counts it hibernating. Povodok has it, Q3: under a
@@ -336,80 +336,80 @@ What was considered and set aside, and why — so that nobody takes it up again 
 - **A pulse from the cable** for Povodok, a capacitor from VBUCK into Q3's gate and a resistor to
   ground: a true off with the cable in, at two parts more, where on the cable an asleep Povodok
   draws on the cable alone.
-- **The gauge shut down while the board is off**, 0,5 µA against 7 (the MAX17055 data sheet,
+- **The gauge shut down while the board is off**, 0.5 µA against 7 (the MAX17055 data sheet,
   IDD0, IDD1): it would not count a charge made with the board off, and a LiFePO4 cell's flat
   curve would not tell it afterwards.
-- **Magnet A read through a diode**, Nexperia's low-leakage BAV170: its drop, 0,9 V at most at
-  1 mA (its sheet, table 7), with the Hall switch's 0,3 V, could put the processor's pin between
+- **Magnet A read through a diode**, Nexperia's low-leakage BAV170: its drop, 0.9 V at most at
+  1 mA (its sheet, table 7), with the Hall switch's 0.3 V, could put the processor's pin between
   its VIL and VIH. A BSS138 passes it with none to speak of. **A third Hall switch** under mark A
-  for the reading: a part and 1,6 µA more.
+  for the reading: a part and 1.6 µA more.
 - **A P-MOSFET from magnet A's switch onto ON**, AOS's AO3401A, its gate on the switch's output:
-  it pulls ON down only to its threshold, 0,5–1,3 V, into the LM66200's 0,8–1,2 V, and leaks up
-  to 1 µA at 25 °C, 5 µA at 55 °C. The BAT54 takes ON to 0,54 V at the most.
+  it pulls ON down only to its threshold, 0.5–1.3 V, into the LM66200's 0.8–1.2 V, and leaks up
+  to 1 µA at 25 °C, 5 µA at 55 °C. The BAT54 takes ON to 0.54 V at the most.
 - **The Schottky diodes of the basic parts**, SS14, SS34, 1N5819WS: parts of 1–3 A, leaking up
-  to 0,3–0,5 mA at 40 V (JLCPCB's listings). The BAT54 leaks 2 µA at most at 25 V.
-- **Linear chargers with a power path**, each losing what an LDO would, some 0,5 W at 300 mA from
-  5 V: TI's **BQ25185** (SLUSF65B), set by resistors, 3,6 V at the least, SYS at 4,5 V, 4 µA from
-  the cell; TI's **BQ25180** (SLUSE99C) and **BQ25188** (SLUSFJ3), 1,6 × 1,1 mm, 3,5 V by I²C,
-  but waking at 4,20 V with the charge on, their watchdog bringing 4,2 V back after 160 s without
-  I²C, no CE pin, and from the cell alone starting only above 3,08–3,46 V (VBATPOR), around a
-  LiFePO4 cell's 3,2 V. ADI's **LTC4098-3.6** (409836f), a switching one made for LiFePO4: 3,6 V
+  to 0.3–0.5 mA at 40 V (JLCPCB's listings). The BAT54 leaks 2 µA at most at 25 V.
+- **Linear chargers with a power path**, each losing what an LDO would, some 0.5 W at 300 mA from
+  5 V: TI's **BQ25185** (SLUSF65B), set by resistors, 3.6 V at the least, SYS at 4.5 V, 4 µA from
+  the cell; TI's **BQ25180** (SLUSE99C) and **BQ25188** (SLUSFJ3), 1.6 × 1.1 mm, 3.5 V by I²C,
+  but waking at 4.20 V with the charge on, their watchdog bringing 4.2 V back after 160 s without
+  I²C, no CE pin, and from the cell alone starting only above 3.08–3.46 V (VBATPOR), around a
+  LiFePO4 cell's 3.2 V. ADI's **LTC4098-3.6** (409836f), a switching one made for LiFePO4: 3.6 V
   fixed, 25 µA from the cell, 35 µA at most.
-- **Standalone bucks at 3,6 V**: TI's **BQ25300** (SLUSCZ2) and **BQ25308** (SLUSFD7), no
-  3,50 V, and the BQ25308 refuses a cell under 2 V. ADI's **LTC4121** (4121fc): an inductor of
-  some 15 µH, a shunt outside, switches of 0,8 and 0,5 Ω, 7–15 µA from the cell through its
+- **Standalone bucks at 3.6 V**: TI's **BQ25300** (SLUSCZ2) and **BQ25308** (SLUSFD7), no
+  3.50 V, and the BQ25308 refuses a cell under 2 V. ADI's **LTC4121** (4121fc): an inductor of
+  some 15 µH, a shunt outside, switches of 0.8 and 0.5 Ω, 7–15 µA from the cell through its
   switch node. TI's **BQ24620**: a controller, its FETs outside.
-- **Linear chargers made for LiFePO4**: Consonance's **CN3058E**, 3,6 V that its resistor can
-  only raise, an input of 6,5 V at most, an SOP-8; Microchip's **MCP73123**, 3,60 V fixed, a DFN
+- **Linear chargers made for LiFePO4**: Consonance's **CN3058E**, 3.6 V that its resistor can
+  only raise, an input of 6.5 V at most, an SOP-8; Microchip's **MCP73123**, 3.60 V fixed, a DFN
   of 3 × 3 mm (DS22191E). Each as hot as any linear charger.
-- **Chips that charge, count the charge and guard the cell**: ADI's **MAX17335**, 2,42–4,8 V, but
+- **Chips that charge, count the charge and guard the cell**: ADI's **MAX17335**, 2.42–4.8 V, but
   LiFePO4 only after ADI's characterisation of the cell, the system on the charge source's 5 V,
-  two FETs outside and a WLP at 0,5 mm (19-101884); ADI's **LTC4015**, 5 × 7 mm with all its power
+  two FETs outside and a WLP at 0.5 mm (19-101884); ADI's **LTC4015**, 5 × 7 mm with all its power
   outside, 112–325 µA standing and 78 µA more for its counter, made for amperes (4015fb); ADI's
-  **MAX20360**, charging Li-ion at 4,05–4,6 V; TI's **BQ25157**, 3,6–4,6 V, its ADC reading the
+  **MAX20360**, charging Li-ion at 4.05–4.6 V; TI's **BQ25157**, 3.6–4.6 V, its ADC reading the
   charge current alone; ADI's **MAX17330** (19-100962), set once in its nonvolatile memory, but
-  3,56 V at the least and 21 µA from the cell in hibernation, 42 µA at most, its FETs on.
+  3.56 V at the least and 21 µA from the cell in hibernation, 42 µA at most, its FETs on.
 - **Gauges that keep their settings in nonvolatile memory**, set once at production: ADI's
   **MAX17201** and **MAX17211** (19-8424), 9 µA in hibernation, the memory written 7 times at
   most, LiFePO4 only with a model of the cell made by ADI; TI's **BQ27220** (SLUSCB7A, SLUUBD4A),
-  9 µA asleep, written once at 7,4 V on GPOUT, LiFePO4 only with CEDV parameters made from the
+  9 µA asleep, written once at 7.4 V on GPOUT, LiFePO4 only with CEDV parameters made from the
   cell's own discharges. The MAX17055 has LiFePO4's model, ModelID 6, at 7 µA.
 - **A buck or a buck-boost for +3V0**, TI's **TPS63900** or a small buck in its 100 % mode. From
-  3,1–3,5 V an LDO keeps 86–97 %, a buck-boost some 90 % (SLVSET3D, figures 8-7 and 8-9), and a
+  3.1–3.5 V an LDO keeps 86–97 %, a buck-boost some 90 % (SLVSET3D, figures 8-7 and 8-9), and a
   buck in its 100 % mode is an LDO in dropout; either switches beside the radios on the animal,
   and the TPS63900 takes some 21 mm² with its parts (its features).
 - **TI's TLV75530**, an earlier LDO: 25 µA of its own, 33 µA at most (SBVS320D), on the rail
-  that never sleeps, against the TPS7A2030's 6,5 µA in the same work.
-- **A voltage supervisor on U5's EN**, TI's **TPS3840PL30**, cutting +3V0 under 3,0 V: the
-  firmware switches the board off at 3,1 V and the cell's own board cuts it at 2,3 V.
+  that never sleeps, against the TPS7A2030's 6.5 µA in the same work.
+- **A voltage supervisor on U5's EN**, TI's **TPS3840PL30**, cutting +3V0 under 3.0 V: the
+  firmware switches the board off at 3.1 V and the cell's own board cuts it at 2.3 V.
 - **Promax's four-pin F708-04PB**, the earlier contact: VBUS and GND on its outer pins, so that
   a plug forced on turned round puts −5 V on VBUS, past the charger's −2 V and the NCP361's
-  −0,3 V, and asks a reverse guard — AOS's AO3401A with two resistors, some 13 mm² and 43 mV at
+  −0.3 V, and asks a reverse guard — AOS's AO3401A with two resistors, some 13 mm² and 43 mV at
   500 mA. Five pins wired symmetric leave a plug turned round harmless.
-- **A rail of 3,3 V**, as Fanstel advises for its combos and feeds them on its boards: on a
-  LiFePO4 cell an LDO at 3,3 V spends most of the discharge in dropout, where it no longer
-  regulates. **Torex's XC6220**, 1 A and 0,2 Ω, drops its 3,0 V output by some 0,27 V for a step
-  of 0,1 to 300 mA in its power-save mode (ETR0341-013, figure 9). TI's TLV757P, Diodes' AP2112,
+- **A rail of 3.3 V**, as Fanstel advises for its combos and feeds them on its boards: on a
+  LiFePO4 cell an LDO at 3.3 V spends most of the discharge in dropout, where it no longer
+  regulates. **Torex's XC6220**, 1 A and 0.2 Ω, drops its 3.0 V output by some 0.27 V for a step
+  of 0.1 to 300 mA in its power-save mode (ETR0341-013, figure 9). TI's TLV757P, Diodes' AP2112,
   Richtek's RT9013 and RT9080, onsemi's NCP161 and TI's LP5912 and TLV1117LV are no lower in
   dropout than the TLV755P; TI's TLV758P is not in JLCPCB's assembly libraries.
 - **ADI's MAX17262H**, the gauge with its sense resistor inside, in the cell's plus: its balls at
-  0,4 mm would ask JLCPCB's Standard assembly. The MAX17055 counts on an outside 20 mΩ in the
+  0.4 mm would ask JLCPCB's Standard assembly. The MAX17055 counts on an outside 20 mΩ in the
   cell's minus and comes in a TDFN.
 - **A polymer tantalum of 100 µF on SYS**, KEMET's T520A107M006ATE070: a leakage of up to 63 µA
-  at 6,3 V (KEMET's T52X sheet), not given at 3–3,5 V, on a rail that is never off. A ceramic of
+  at 6.3 V (KEMET's T52X sheet), not given at 3–3.5 V, on a rail that is never off. A ceramic of
   100 µF in 1206 keeps half its value and leaks nothing.
 - **Parts sold under the ICM-42688-P's name by Tokmas and HXY** at LCSC. They name their own
   makers, not TDK, and HXY's sheet (Huaxuanyang, for C46550687) shows another chip under the
   name: WHO_AM_I 0x6A at 0x01 and the I²C address 0x18 or 0x19, where TDK's is 0x47 at 0x75 and
   0x68 or 0x69 (DS-000347, 14.58 and 9.3); pin 9 INT2 alone, no CLKIN; the gyro's noise
-  6 mdps/√Hz against 2,8; the accelerometer to 1,6 kHz and the gyro to 3,2 kHz against 32 kHz;
-  1,00 mm tall; marked 7I22.
+  6 mdps/√Hz against 2.8; the accelerometer to 1.6 kHz and the gyro to 3.2 kHz against 32 kHz;
+  1.00 mm tall; marked 7I22.
 - **The ICM-45686 on the sensor's land**, cheaper and newer. Another register map, no 1 kHz rate,
-  6,4 kHz at most, and its sheet does not say how its rates follow CLKIN, on which the clock
+  6.4 kHz at most, and its sheet does not say how its rates follow CLKIN, on which the clock
   stands; the ICM-42686-P gives the ±32 g with the same registers.
 - **TDK's ICM-42688-P as the classic build's sensor**, ±16 g, on the ICM-42686-P's land with its
   registers. The classic build's ±16 g went to ST's LSM6DSV16X, on the same land: its gyro as quiet,
-  2,8 mdps/√Hz, its accelerometer quieter, 60 µg/√Hz against 65–70, at 0,65 mA against 0,88 mA
+  2.8 mdps/√Hz, its accelerometer quieter, 60 µg/√Hz against 65–70, at 0.65 mA against 0.88 mA
   (DS13510 Rev 4, tables 3 and 4; DS-000347, tables 1 and 2), and its ODR-triggered mode aligning
   the samples to a reference on pin 9 (6.6). The ICM-42688-P stays an option on the ICM's fitting.
 - **The ICM-42686-P as the hoof's sensor**, ±32 g. Research's units on a hoof carry ±200 or
@@ -437,18 +437,18 @@ What was considered and set aside, and why — so that nobody takes it up again 
 - **8 kHz on the LSM6DSV16X**, in its high-accuracy ODR mode, whose set HAODR_SEL 01 gives 1, 2, 4
   and 8 kHz exactly (AN5763 Rev 4, 3.1, table 11). That mode runs on the sensor's own clock, not
   the set's: the ODR-triggered mode, which takes pin 9's reference, stops at ODRsel 3 200 Hz +
-  33 %, some 4,26 kHz (DT0155 Rev 2), so the samples would be laid on the grid by computation, as
+  33 %, some 4.26 kHz (DT0155 Rev 2), so the samples would be laid on the grid by computation, as
   the hoof's LSM6DSV320X's are. The classic build keeps the common time and records up to 4 kHz;
   above it, the ICM's industrial build, up to 32 kHz.
 - **The proprietary mode at 4 Mbit/s.** Bluetooth's 2M is what the module's approvals cover; the
   4 Mbit/s mode is not, and 2 Mbit/s carries 40 units at 100 Hz live.
-- **A Li-poly cell**, EEMB's LP403040, 460 mAh at 4,3 × 30,5 × 41 mm, 500 cycles, kept between
+- **A Li-poly cell**, EEMB's LP403040, 460 mAh at 4.3 × 30.5 × 41 mm, 500 cycles, kept between
   20 and 80 % to last. Set aside for a LiFePO4 pouch of the same footprint, LTOPOW's LFP103042
   at 720 mAh and 2 000 cycles, 10 mm thick, used whole; the charger would take a Li-poly cell
-  by other settings in the firmware. EEMB's LP753042, 1 000 mAh at 7,8 × 30,5 × 43 mm, would
-  give 3,7 Wh against the LFP103042's 2,3 and a gauge by voltage alone; set aside for safety on
+  by other settings in the firmware. EEMB's LP753042, 1 000 mAh at 7.8 × 30.5 × 43 mm, would
+  give 3.7 Wh against the LFP103042's 2.3 and a gauge by voltage alone; set aside for safety on
   an animal and some 500 cycles.
-- **A Li-poly cell for Kryska**, EEMB's LP302024 of 85 mAh the candidate, charged to 4,0 V at
+- **A Li-poly cell for Kryska**, EEMB's LP302024 of 85 mAh the candidate, charged to 4.0 V at
   32 mA. Set aside for LiFePO4, the Belka's chemistry, charge and end voltages: one supply and
   one charge on every unit the animal wears, and no Li-poly on a unit that takes the hoof's
   impacts, up to 320 g at its sensor.
@@ -461,8 +461,8 @@ What was considered and set aside, and why — so that nobody takes it up again 
   backwards.
 - **A push button.** The box is sealed; the magnets' Hall switches work the unit through it.
 - **A memory on the board: the NOR flash, Winbond's W25Q256JW, and the SLC NAND, the
-  W25N02KW.** The NOR holds 32 MB, some 7 h at 100 Hz, and erases a block in 0,2–2 s; the NAND
-  256 MB, some 11 min of the sensor's raw 32 kHz, both at 1,8 V, while the card and the Wi-Fi ask
+  W25N02KW.** The NOR holds 32 MB, some 7 h at 100 Hz, and erases a block in 0.2–2 s; the NAND
+  256 MB, some 11 min of the sensor's raw 32 kHz, both at 1.8 V, while the card and the Wi-Fi ask
   3 V. A microSD card in a slot holds a whole examination of raw data, a 16 GB card some 8 h at
   32 kHz, keeps its own bad blocks and wear, and is the user's to choose
   ([`PARTS.md`](PARTS.md), *The memory*).
@@ -471,37 +471,37 @@ What was considered and set aside, and why — so that nobody takes it up again 
   springing the card out. Megastar's ZX-TF-281.6J locks its lid.
 - **The card's 4-bit SD mode.** The nRF54LM20A has no SD host, its only 4-bit interface the
   QSPI emulated on its RISC-V core; SPI on SPIM20 carries some 1 MB/s against the record's
-  some 0,55 MB/s, and the card's own pauses while it writes are the same on either bus.
+  some 0.55 MB/s, and the card's own pauses while it writes are the same on either bus.
 - **The sensor on the card's bus**, three pads fewer under the module. A card switched off would
   sit on a live bus, which the SD standard forbids (6.4.1.5), unless the sensor lost its wake by
   motion or the bus were used only with the card on; some cards hold DO after CS rises; the
   sensor would wait on the card's pauses. Two buses, SPIM21 and SPIM20.
 - **The card on SPIM00, the 32 Mbit/s SPI on its own pins on P2.** Its core runs at 128 MHz and its
-  divisor reaches 126 at most, so it clocks no slower than 1,016 MHz (the nRF54LM20A datasheet v1.0,
+  divisor reaches 126 at most, so it clocks no slower than 1.016 MHz (the nRF54LM20A datasheet v1.0,
   the SPIM configuration table), while a card asks 100–400 kHz at its identification (the SD
   Physical Layer Simplified Specification 9.10, 6.4.1), and Nordic sends SD cards to SPIM20–30. A
   start at 1 MHz, which many cards bear and the standard does not promise, and a start clocked by
   software on the same pins were set aside: the card sits on SPIM20 at 8 Mbit/s, some 1 MB/s against
-  the record's 0,55 MB/s at most.
-- **Smaller packages**: the NCP361 in a 2 × 2 mm UDFN, the MAX17055 in its 1,4 × 1,5 mm WLP, for
-  pads that ask vias in or round them on a dearer board; the WLP's balls at 0,4 mm, under
-  Economic assembly's 0,5 mm.
+  the record's 0.55 MB/s at most.
+- **Smaller packages**: the NCP361 in a 2 × 2 mm UDFN, the MAX17055 in its 1.4 × 1.5 mm WLP, for
+  pads that ask vias in or round them on a dearer board; the WLP's balls at 0.4 mm, under
+  Economic assembly's 0.5 mm.
 - **ARM's 10-pin Cortex header for SWD**, Samtec's FTSH-105: too large for the box. Tag-Connect's
   pads take the same cable's signals with no part on the board.
 - **A reset supervisor**, TI's TPS3422 or TPS3420D, cycling the supply on a long hold of magnet A:
-  their fixed times, 7,5 s and 12,5 s, collide with the hold of 6 s that switches the unit off;
+  their fixed times, 7.5 s and 12.5 s, collide with the hold of 6 s that switches the unit off;
   a hung firmware is reset by the chip's watchdog.
 - **The cell's protection on the board**, Hycon's HY2112-AB with a dual MOSFET. At the cell it
   guards the lead as well, so the cell is bought with its protection board.
 - **A resistor to filter the sensor's supply.** One that filtered, 10 Ω, would drop some 7 mV at
-  0,7 mA and leave the radios' frequencies to the capacitors; a ferrite bead drops some 35 µV
+  0.7 mA and leave the radios' frequencies to the capacitors; a ferrite bead drops some 35 µV
   and takes them.
 - **A diode across VBUS against a cable put on backwards**, the M7 first. It shorts the reversed
-  supply at its own forward drop, some 0,8–1 V at 0,1–1 A, past the −0,3 V the NCP361's input
+  supply at its own forward drop, some 0.8–1 V at 0.1–1 A, past the −0.3 V the NCP361's input
   bears (NCP361/D, maximum ratings), so the chips' own diodes would share the current; a
-  Schottky, 0,3–0,5 V, still passes −0,3 V at amperes. Five pins wired symmetric leave no
+  Schottky, 0.3–0.5 V, still passes −0.3 V at amperes. Five pins wired symmetric leave no
   reversed supply to guard ([`BOARD.md`](BOARD.md), J1).
 - **ROHM's BD6047AGUL**, a charge protection IC made for a USB port: ±30 V on its input, a
-  reversed plug blocked, cut off above 5,85 V, 125 mΩ, in a 1,95 mm ball package (its datasheet,
+  reversed plug blocked, cut off above 5.85 V, 125 mΩ, in a 1.95 mm ball package (its datasheet,
   rev. 001, 2013). It would guard a reversed plug and the processor's VBUS in one part, but neither
   JLCPCB nor LCSC lists it for assembly, so it would be bought elsewhere and sent to the assembler.

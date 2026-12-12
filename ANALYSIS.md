@@ -26,7 +26,7 @@ animal. It is where the work starts, not where it ends.
   forelimbs, the pelvis for the hindlimbs, the withers sometimes for a compensating lameness
   ([Sensors, 2023](https://www.mdpi.com/1424-8220/23/20/8414)).
 - **One IMU, against an established system.** A single low-cost IMU on the sacrum agreed with an
-  established IMU system to ±6,6 mm for MinDiff and ±4,3 mm for MaxDiff; its symmetry index was
+  established IMU system to ±6.6 mm for MinDiff and ±4.3 mm for MaxDiff; its symmetry index was
   precise enough for mildly lame horses, MinDiff and MaxDiff less so
   ([Brighton, Olsen and Pfau, RVC](https://rvc-repository.worktribe.com/output/1402235)).
 - **The first harmonic over the second.** A sound trot moves the trunk twice a stride, the second
@@ -35,7 +35,7 @@ animal. It is where the work starts, not where it ends.
   the first harmonic's amplitude and phase describe a stride's asymmetry
   ([SLU](https://pub.epsilon.slu.se/id/document/20394709)).
 - **Equinosis's thresholds and signs.** Its system calls a horse lame at ±6 mm of the head's Diff
-  Max or Diff Min — 8,5 mm as their vector sum — and ±3 mm of the pelvis, over 25 strides or more
+  Max or Diff Min — 8.5 mm as their vector sum — and ±3 mm of the pelvis, over 25 strides or more
   with the deviation under the mean; the thresholds come from the 95 % intervals of repeated trials
   on 236 horses and are tied to its own processing, so another system derives its own. A positive
   difference names the right limb; Diff Min is the impact, Diff Max the push-off, the pelvis's two

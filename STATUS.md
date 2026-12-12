@@ -110,7 +110,7 @@ kinds of source, and each page says which:
 - **Kryska**, the small Belka ([`kryska/`](kryska/README.md)): what it must do and the way taken —
   400 Hz in ordinary use and 2 kHz at the most, its memory an SD NAND on the board, the Belka's card
   soldered, its firmware the Belka's, the BM20M, Nordic's nPM1300 and the Belka's LDOs, its sensor's
-  supply as ST asks it, its cell on a JST SH of 1,0 mm — written; its board to be drawn first, then
+  supply as ST asks it, its cell on a JST SH of 1.0 mm — written; its board to be drawn first, then
   the box, some 35 × 30 × 10 mm, and its cell, a LiFePO4 pouch made to measure, its capacity and its
   charge at 32 mA its maker's to say; its firmware's last change, the supply and the cell made the
   Belka's, not built yet ([`firmware/README.md`](firmware/README.md)),
@@ -143,7 +143,7 @@ kinds of source, and each page says which:
 - the e.i.r.p., and at the full power the power in any 1 MHz,
 - the current of a built unit, low and high,
 - the cell's model for the PMIC's fuel gauge, made on the bench by Nordic's nPM PowerUP,
-- a LiFePO4 cell left under 2,9 V: whether the charger's tenth of the current, on Kryska 3,2 mA,
+- a LiFePO4 cell left under 2.9 V: whether the charger's tenth of the current, on Kryska 3.2 mA,
   brings it over the threshold within the 10 min,
 - the SYNC's stamp through the DPPI's bridge, its mean delay and its jitter,
 - the first Povodok's mean of the others' SYNCs, whether it comes finer than a tick,

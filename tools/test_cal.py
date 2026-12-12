@@ -74,10 +74,10 @@ def main():
         moved[k][0] += int(0.1 * PER_G)                                         # 0.1 g shaking
     assert cal.face_problem(moved, 0, ACC_G, GYRO_DPS) == "moved"
     print("ok a face still and asked, a wrong face, a unit moved")
-    # an axis no turn measured keeps 1,000
+    # an axis no turn measured keeps 1.000
     one = cal.calibrate(faces, turns[:1], ACC_G, GYRO_DPS, RATE)
     assert one["gscale"][1] == 32768 and one["gscale"][2] == 32768 and one["gscale"][0] != 32768
-    print("ok an axis without its turn keeps 1,000")
+    print("ok an axis without its turn keeps 1.000")
     # the high-g channel from the same faces, at ±320 g some 96 steps a g, its zero off by 1.5 g
     hg_zero, hg_per_g = (144, -50, 20), 96
     hg_faces = []

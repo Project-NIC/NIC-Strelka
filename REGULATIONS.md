@@ -23,8 +23,8 @@
 
 | radio | sent by | band | at most | as |
 |---|---|---|---|---|
-| Strelka's own radio | every Belka, Kryska, Povodok | 2400–2483,5 MHz | by default +5 dBm out, some 8 mW e.i.r.p. on the BM20F's antenna, some 2 mW on Kryska's BM20M, the WM02C20C's not yet published; the full power, a setting, some 17 mW on the BM20F | a non-specific short-range device; at the full power a wideband data transmission device |
-| Bluetooth LE, only to give Povodok its Wi-Fi network, in the first minutes after it is switched on with none kept | Povodok | 2400–2483,5 MHz | some 8 mW e.i.r.p. at the default +5 dBm, under the 10 mW of row 57a | a non-specific short-range device |
+| Strelka's own radio | every Belka, Kryska, Povodok | 2400–2483.5 MHz | by default +5 dBm out, some 8 mW e.i.r.p. on the BM20F's antenna, some 2 mW on Kryska's BM20M, the WM02C20C's not yet published; the full power, a setting, some 17 mW on the BM20F | a non-specific short-range device; at the full power a wideband data transmission device |
+| Bluetooth LE, only to give Povodok its Wi-Fi network, in the first minutes after it is switched on with none kept | Povodok | 2400–2483.5 MHz | some 8 mW e.i.r.p. at the default +5 dBm, under the 10 mW of row 57a | a non-specific short-range device |
 | Wi-Fi, a client only | Povodok | 5 GHz, the channel the access point chooses | what that channel allows, the access point's word | a wireless access system (WAS/RLAN) |
 
 ## What the design keeps to
@@ -41,16 +41,16 @@
    point's radar detection. Only 2.4 GHz is refused: it would deafen Strelka's own radio.
 3. **Under 10 mW e.i.r.p. on 2.4 GHz by default** — the EU's limit for a non-specific short-range
    device there (2006/771/EC, row 57a); the Czech Republic allows 25 mW (VO-R/10/05.2025-5, čl. 3,
-   pásmo j). +5 dBm out and the BM20F's antenna, +12,61 dBm radiated from +8,37 dBm out (its
-   specification v1.00), make some +9,2 dBm e.i.r.p., 8 mW — Kryska's BM20M, +6,65 dBm radiated from
-   the same +8,37, some 6 dB less, the WM02C20C's figure not yet given; under 10 dBm e.i.r.p. EN 300
+   pásmo j). +5 dBm out and the BM20F's antenna, +12.61 dBm radiated from +8.37 dBm out (its
+   specification v1.00), make some +9.2 dBm e.i.r.p., 8 mW — Kryska's BM20M, +6.65 dBm radiated from
+   the same +8.37, some 6 dB less, the WM02C20C's figure not yet given; under 10 dBm e.i.r.p. EN 300
    328 asks neither adaptivity nor the limits on a duty cycle and a medium utilisation (V2.2.2,
    4.3.2.4.1, 4.3.2.5.1, 4.3.2.6.1). **The full +8 dBm**, some 17 mW, is a setting: within the Czech
    Republic's 25 mW for a short-range device; in the EU a wideband data transmission device, 100 mW
    and 10 mW/MHz (2006/771/EC, row 57c), the set keeping EN 300 328's terms for equipment that does
-   not adapt — a Tx-sequence of 10 ms at most, a Tx-gap after it as long and 3,5 ms at least, a
+   not adapt — a Tx-sequence of 10 ms at most, a Tx-gap after it as long and 3.5 ms at least, a
    medium utilisation of 10 % at most (4.3.2.4.3, 4.3.2.5.3), the norm's test counting a silence
-   under 3,5 ms into the sequence (5.4.2.2.1.3) — which a measurement's timetable keeps and a
+   under 3.5 ms into the sequence (5.4.2.2.1.3) — which a measurement's timetable keeps and a
    download does not, so a download goes at the default power ([`PRINCIPLE.md`](PRINCIPLE.md), *The
    reach*). The module's own report under EN 300 328 (Fanstel's ISL-26LR0132E328BLE, August 2026)
    covers Bluetooth LE at 7 dBm as adaptive equipment under 10 dBm e.i.r.p.; the full power,
@@ -77,7 +77,7 @@ does not adapt, under 10 mW e.i.r.p. by default (*What the design keeps to*, 3).
 
 **The harmonised standard ČTÚ names for a short-range device under VO-R/10 is EN 300 440**, the
 unit's conformity assessed under nařízení vlády č. 426/2016 Sb. (the same answer). EN 300 440
-V2.2.1 allows a non-specific short-range device 10 mW e.i.r.p. on 2,4 GHz (clause 1; table 2,
+V2.2.1 allows a non-specific short-range device 10 mW e.i.r.p. on 2.4 GHz (clause 1; table 2,
 entry 1): the default, some 8 mW, keeps to it; the full power, some 17 mW, is within VO-R/10's
 25 mW but not within EN 300 440, and rests on EN 300 328 as a wideband data transmission device
 (*What the design keeps to*, 3).
@@ -109,7 +109,7 @@ věstník 11/2021, 12 November 2021, in force from 1 December 2021; the Czech te
 
 | ozn. | kmitočtové pásmo | maximální vyzářený výkon | maximální spektrální hustota e.i.r.p. | další podmínky |
 |---|---|---|---|---|
-| a | 2400,0–2483,5 MHz | 100 mW e.i.r.p. | 10 mW/1 MHz; 100 mW/100 kHz (FHSS) | systémy s technikou DSSS nebo OFDM; FHSS |
+| a | 2400.0–2483.5 MHz | 100 mW e.i.r.p. | 10 mW/1 MHz; 100 mW/100 kHz (FHSS) | systémy s technikou DSSS nebo OFDM; FHSS |
 | b1 | 5150–5250 MHz | 200 mW e.i.r.p. | 10 mW/MHz | viz odst. 1 písm. g |
 | b2 | 5250–5350 MHz | 200 mW e.i.r.p. | 10 mW/MHz | pouze pro použití uvnitř budovy |
 | b3 | 5470–5725 MHz | 1 W e.i.r.p. | 50 mW/MHz | — |
@@ -146,7 +146,7 @@ věstník 11/2021, 12 November 2021, in force from 1 December 2021; the Czech te
 
 | ozn. | kmitočtové pásmo | vyzářený výkon | harmonizovaná norma |
 |---|---|---|---|
-| j | 2400–2483,5 MHz | 25 mW e.i.r.p.; další podmínky podle odst. 9, the ISM note | — |
+| j | 2400–2483.5 MHz | 25 mW e.i.r.p.; další podmínky podle odst. 9, the ISM note | — |
 | k | 5725–5875 MHz | 25 mW e.i.r.p. | ČSN ETSI EN 300 440 |
 
 ### The European Union
@@ -177,8 +177,8 @@ věstník 11/2021, 12 November 2021, in force from 1 December 2021; the Czech te
 
 | row | band | category | limit |
 |---|---|---|---|
-| 57a | 2 400-2 483,5 MHz | non-specific short-range devices | 10 mW e.i.r.p. |
-| 57c | 2 400-2 483,5 MHz | wideband data transmission devices | 100 mW e.i.r.p.; 10 mW/MHz when other than frequency hopping; techniques to access spectrum and mitigate interference apply |
+| 57a | 2 400-2 483.5 MHz | non-specific short-range devices | 10 mW e.i.r.p. |
+| 57c | 2 400-2 483.5 MHz | wideband data transmission devices | 100 mW e.i.r.p.; 10 mW/MHz when other than frequency hopping; techniques to access spectrum and mitigate interference apply |
 | 61 | 5 725-5 875 MHz | non-specific short-range devices | 25 mW e.i.r.p. |
 
 ### Sources
@@ -192,7 +192,7 @@ věstník 11/2021, 12 November 2021, in force from 1 December 2021; the Czech te
 - [Implementing Decision (EU) 2022/179](https://eur-lex.europa.eu/eli/dec_impl/2022/179/oj) and
   [(EU) 2022/2307](https://eur-lex.europa.eu/eli/dec_impl/2022/2307/oj); Decision 2006/771/EC and
   [Implementing Decision (EU) 2025/105](https://eur-lex.europa.eu/eli/dec_impl/2025/105/oj).
-- ETSI EN 300 328 V2.2.2 (2019-07), wideband transmission systems in the 2,4 GHz band:
+- ETSI EN 300 328 V2.2.2 (2019-07), wideband transmission systems in the 2.4 GHz band:
   [etsi.org](https://www.etsi.org/deliver/etsi_en/300300_300399/300328/02.02.02_60/en_300328v020202p.pdf).
 - ETSI EN 300 440 V2.2.1 (2018-07), short-range devices from 1 GHz to 40 GHz:
   [etsi.org](https://www.etsi.org/deliver/etsi_en/300400_300499/300440/02.02.01_60/en_300440v020201p.pdf).

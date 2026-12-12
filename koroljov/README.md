@@ -24,30 +24,30 @@ switches ([`PARTS.md`](../PARTS.md), *The magnets' switches*). **Two are drawn**
 Zvjozdočka and Ugoljok share, Ugoljok's built sturdier; and Kryska's, of its own size, built sturdy
 as standard ([`kryska/`](../kryska/README.md)). Each is drawn after its board.
 
-**The Belka's box is chosen with the drawn board.** The 1551G's inside is 44,73 × 29,73 × 16,00 mm
+**The Belka's box is chosen with the drawn board.** The 1551G's inside is 44.73 × 29.73 × 16.00 mm
 (Hammond's drawing), narrower than the chosen cell's 30 mm and lower than the Belka's stack
 ([`PARTS.md`](../PARTS.md), *The cells*).
 
 **The Belka's cells that may be fitted**, all LTOPOW's LiFePO4 pouches from the same list, each with
 its protection board and the same charger settings; the hours scale with the capacity. The box is
-chosen with the drawn board: inside, the 1551H is 54,6 × 29,7 × 16,0 mm and the 1551K 74,73 ×
-34,73 × 16,00 (Hammond's drawings), so that of the 1551 only the 1551K takes a cell 30 mm wide;
+chosen with the drawn board: inside, the 1551H is 54.6 × 29.7 × 16.0 mm and the 1551K 74.73 ×
+34.73 × 16.00 (Hammond's drawings), so that of the 1551 only the 1551K takes a cell 30 mm wide;
 the column below is the box each cell's length would ask, its width and the stack read with the
 board.
 
 | cell | thickness × width × length, mm | capacity | energy | the box |
 |---|---|---|---|---|
-| LFP503035 | 5 × 30 × 35 | 300 mAh | 0,96 Wh | 1551G |
-| LFP903035 | 9 × 30 × 35 | 600 mAh | 1,92 Wh | 1551G |
-| **LFP103042**, chosen | 10 × 30 × 42 | 720 mAh | 2,3 Wh | 1551G |
-| LFP603050 | 6 × 30 × 50 | 540 mAh | 1,7 Wh | 1551H |
-| LFP103450 | 10 × 34 × 50 | 1 000 mAh | 3,2 Wh | 1551K, 34 mm wide |
-| LFP703060 | 7 × 30 × 60 | 900 mAh | 2,9 Wh | 1551K |
-| LFP802560 | 8 × 25 × 60 | 900 mAh | 2,9 Wh | 1551K |
-| LFP652562 | 6,5 × 25 × 62 | 600 mAh | 1,9 Wh | 1551K |
-| LFP604060 | 6 × 40 × 60 | 1 100 mAh | 3,5 Wh | a box of its own, 40 mm wide |
-| LFP143060 | 14 × 30 × 60 | 1 800 mAh | 5,8 Wh | 1551K |
-| LFP904062 | 9 × 40 × 62 | 1 500 mAh | 4,8 Wh | a box of its own, 40 mm wide |
+| LFP503035 | 5 × 30 × 35 | 300 mAh | 0.96 Wh | 1551G |
+| LFP903035 | 9 × 30 × 35 | 600 mAh | 1.92 Wh | 1551G |
+| **LFP103042**, chosen | 10 × 30 × 42 | 720 mAh | 2.3 Wh | 1551G |
+| LFP603050 | 6 × 30 × 50 | 540 mAh | 1.7 Wh | 1551H |
+| LFP103450 | 10 × 34 × 50 | 1 000 mAh | 3.2 Wh | 1551K, 34 mm wide |
+| LFP703060 | 7 × 30 × 60 | 900 mAh | 2.9 Wh | 1551K |
+| LFP802560 | 8 × 25 × 60 | 900 mAh | 2.9 Wh | 1551K |
+| LFP652562 | 6.5 × 25 × 62 | 600 mAh | 1.9 Wh | 1551K |
+| LFP604060 | 6 × 40 × 60 | 1 100 mAh | 3.5 Wh | a box of its own, 40 mm wide |
+| LFP143060 | 14 × 30 × 60 | 1 800 mAh | 5.8 Wh | 1551K |
+| LFP904062 | 9 × 40 × 62 | 1 500 mAh | 4.8 Wh | a box of its own, 40 mm wide |
 
 ## The unit on the body — what research has used
 
@@ -74,13 +74,13 @@ compares straps, glue and boots on one animal; what each used, and saw:
   et al., 2021](https://doi.org/10.1371/journal.pone.0253479)); a unit on the tubera sacrale rolls
   over the spinous processes, so the pelvis's roll was taken from the tubera coxae (Leclercq et al.,
   2024). On a standing horse's pelvis, sensors on the skin read the bone's flexion smaller than
-  sensors on pins in it, 0,98° against 1,61° on average, and agreed "mostly weak" in it ([Goff
+  sensors on pins in it, 0.98° against 1.61° on average, and agreed "mostly weak" in it ([Goff
   et al., 2018](https://doi.org/10.1016/j.jevs.2018.01.007), table 5).
 - **A dog**: above the carpus and the tarsus, a unit below the carpus having "obstructed walking"
   ([Jenkins et al., 2018](https://doi.org/10.1371/journal.pone.0198893)); a 12 g IMU in a 19 g
   3D-printed holder with a cushion pad and Velcro ([Zhang et al.,
   2022](https://doi.org/10.1038/s41598-022-08676-1)); on a collar, a second unit on it, a leash, a
-  case or a loose tie lowered two monitors' agreement from r 0,92–0,93 to 0,43–0,79 ([Martin et al.,
+  case or a loose tie lowered two monitors' agreement from r 0.92–0.93 to 0.43–0.79 ([Martin et al.,
   2017](https://doi.org/10.1186/s12917-017-0971-1), table 1); a harness changed no stride's time
   ([Duerr et al., 2016](https://doi.org/10.3415/VCOT-16-01-0012), its abstract).
 - **A cow's leg**: at the metatarsus the claw's events in time, its peaks lower than at the claw

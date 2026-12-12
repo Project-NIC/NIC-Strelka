@@ -46,12 +46,12 @@ def pace():
 def fmt(seconds):
     if seconds >= 3600:
         hours = seconds / 3600
-        return f"{hours:.0f} h" if hours == int(hours) else f"{hours:.1f} h".replace(".", ",")
+        return f"{hours:.0f} h" if hours == int(hours) else f"{hours:.1f} h"
     if seconds >= 60:
         return f"{seconds / 60:.0f} min"
     if seconds >= 10:
         return f"{seconds:.0f} s"
-    return f"{seconds:.1f} s".replace(".", ",")
+    return f"{seconds:.1f} s"
 
 
 def records():
@@ -68,7 +68,7 @@ def table():
     for n, exam, hz, rate in records():
         one = bytes_a_second(hz) * exam
         total = n * one
-        size = f"{total / 1e9:.1f} GB".replace(".", ",") if total >= 1e9 else f"{total / 1e6:.0f} MB"
+        size = f"{total / 1e9:.1f} GB" if total >= 1e9 else f"{total / 1e6:.0f} MB"
         card = one / (CARD_BIT_S / 8)
         rows.append(f"| {n} Belkas × {fmt(exam)} at {rate}, {size} | {fmt(total / pace())} | "
                     f"{fmt(card)} | {fmt(max(card, total / DOCK_BYTE_S))} |")

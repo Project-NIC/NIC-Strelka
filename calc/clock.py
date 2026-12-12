@@ -61,7 +61,7 @@ def simulate(gap_s=0.0):
 def us(seconds):
     v = seconds * 1e6
     digits = 2 if v < 1 else 1 if v < 10 else 0
-    return f"{v:.{digits}f}".replace(".", ",") + " µs"
+    return f"{v:.{digits}f}" + " µs"
 
 
 def lock_s(run, within=1e-6):
@@ -78,8 +78,8 @@ def table():
     free = 2 * CRYSTAL_PPM * 1e-6 * 60
     rows = ["| the case | how far a Belka's samples lie from the set's grid |", "|---|---|",
             f"| free-running, the crystals {2 * CRYSTAL_PPM} ppm apart | "
-            f"{free * 1e3:.1f} ms a minute |".replace(".", ","),
-            f"| locked within 1 µs, from the first SYNC | {lock:.1f} s |".replace(".", ","),
+            f"{free * 1e3:.1f} ms a minute |",
+            f"| locked within 1 µs, from the first SYNC | {lock:.1f} s |",
             f"| locked, {SYNC_LOST * 100:.0f} % of the periods without a SYNC | {us(rms)} RMS, "
             f"{us(max(locked))} at most |"]
     for gap in GAPS_S:

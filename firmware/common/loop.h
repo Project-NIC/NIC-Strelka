@@ -1,7 +1,7 @@
 /* NIC-Strelka — the clock loop that steers the sensor's CLKIN to the set's grid (PRINCIPLE.md,
  * The clock loop; FIRMWARE.md, The sensor and its clock). Once a period it is given where the
  * last data-ready fell against the grid, in ticks of the 16 MHz clock, and answers with the whole
- * ticks to add to CLKIN's periods, one a period: a PI loop at 0,1 Hz, damping 0,707, after a first
+ * ticks to add to CLKIN's periods, one a period: a PI loop at 0.1 Hz, damping 0.707, after a first
  * second that measures the crystals' difference by a line through the SYNCs. The timers, the
  * stamps and the pins are shared/clock.c's; this is the arithmetic alone, so that the host can
  * run it against a simulated crystal (tests/test_loop.c). */

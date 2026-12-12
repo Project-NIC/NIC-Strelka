@@ -38,9 +38,9 @@ Its weight follows from the board and the cell, and is not set before them.
   card's (*The memory*, below).
 
 <!-- calc:kryska-memory -->
-Its memory holds 128 MB: 5,4 h of the record at 400 Hz, 1,1 h at 2 kHz, the record's bytes and its
+Its memory holds 128 MB: 5.4 h of the record at 400 Hz, 1.1 h at 2 kHz, the record's bytes and its
 file the Belka's ([`RECORD.md`](../RECORD.md)); with both of the hoof's accelerometer channels kept
-27 % less, 4,0 h and 47 min.
+27 % less, 4.0 h and 47 min.
 <!-- /calc -->
 
 - **It bears shocks as it is built, with no build of its own for them**: the force a shock puts on
@@ -58,21 +58,21 @@ file the Belka's ([`RECORD.md`](../RECORD.md)); with both of the hoof's accelero
   some seconds and sleeps again, charging; magnet A held then switches it on.
 - **Its cell: LiFePO4, as the Belka's**, from a known maker, with its protection board and an
   NTC: one chemistry, one charge and one end voltage on every unit the animal wears, and no
-  Li-poly on a unit that takes the hoof's impacts. Charged to 3,50 V, the nPM1300's lowest end,
-  and used down to 3,10 V, where the firmware closes the record and switches it off, both the
+  Li-poly on a unit that takes the hoof's impacts. Charged to 3.50 V, the nPM1300's lowest end,
+  and used down to 3.10 V, where the firmware closes the record and switches it off, both the
   Belka's ([`PARTS.md`](../PARTS.md), *The cells*); charged only between 0 and 45 °C by its NTC, at
   32 mA, the nPM1300's least, as its own sheet allows. The cell itself is chosen with the box, by
   what the box holds, with room round it, in a box which no animal bites through.
 - **The same as the Belka's**: the sensor's land ([`BOARD.md`](../BOARD.md), *U7*), the record, the
   frame and the firmware. **The land fitted with ST's LSM6DSV320X**, the hoof's sensor, ±16 g on its
   low-g channel and up to ±320 g on its high-g one, so that one build serves every examination: it
-  runs on its own clock at 7,68 kHz, its fastest, its samples filtered onto the set's grid, 2 kHz at
+  runs on its own clock at 7.68 kHz, its fastest, its samples filtered onto the set's grid, 2 kHz at
   the most ([`PARTS.md`](../PARTS.md), *The motion sensor*;
   [`FIRMWARE.md`](../FIRMWARE.md), *The sensor and its clock*). One Kryska, no other build.
 
 ## The way taken
 
-- **The radio: Fanstel's BM20M**, 10,0 × 14,0 mm, the series' small PCB antenna on the Belka's
+- **The radio: Fanstel's BM20M**, 10.0 × 14.0 mm, the series' small PCB antenna on the Belka's
   land, the same chip, the series' least range ([`PARTS.md`](../PARTS.md), *The radio and the
   processor*, Fanstel's figures), where a small animal keeps Povodok within metres.
 - **The supply: Nordic's nPM1300**, the PMIC of every unit, QFN32 of 5 × 5 mm: a charger, two
@@ -89,27 +89,27 @@ file the Belka's ([`RECORD.md`](../RECORD.md)); with both of the hoof's accelero
     firmware shows the charge, enables it and puts the processor to sleep, the charger running on
     (the electrical specification; the ship-hold button's timing, 96 ms by default);
   - the charger is off from a reset until the firmware enables it, 32 mA by default; 32–800 mA in
-    2 mA steps and an end voltage of 3,50–3,65 V or 4,00–4,45 V by its registers; under 2,9 V it
+    2 mA steps and an end voltage of 3.50–3.65 V or 4.00–4.45 V by its registers; under 2.9 V it
     charges at a tenth of the current, for 10 min at the most; by the cell's NTC it stops under
     0 °C, charges at half its current up to 10 °C and at its end voltage lowered from 45 °C, and
     stops over 60 °C, the firmware pausing it at 45 °C instead, the cell's limit (JEITA, the warm
     threshold's pause by register; 6.2): a firmware that never starts leaves the cell uncharged.
 - **The light from the PMIC**: the two-colour LED on two of its LED drivers, each through a resistor
-  of 1,5 kΩ, some 1 mA from the cell, both the charger's from the PMIC's reset — the green lit while
+  of 1.5 kΩ, some 1 mA from the cell, both the charger's from the PMIC's reset — the green lit while
   it charges, the red for its fault — while the processor sleeps, and both taken by the firmware for
   the Belka's patterns
   ([LEDDRV](https://docs.nordicsemi.com/r/bundle/ps_npm1300/page/chapters/core_components/leddrv/doc/frontpage.html)).
 - **The contact**: the Belka's five-pin magnetic pair, USB whole on it — the charge, the record,
   the commands and the firmware.
-- **The rail: the Belka's LDOs**, two of TI's TPS7A2030, 3,0 V, X2SON of 1 × 1 mm, on VSYS: one
+- **The rail: the Belka's LDOs**, two of TI's TPS7A2030, 3.0 V, X2SON of 1 × 1 mm, on VSYS: one
   always on for the module and the sensor, one switched by the processor for the memory. The
   supply is the Belka's whole, so one drawing and one firmware serve both, and an LDO with its
   capacitors takes less of the board than a buck's inductor and its filter's
   ([`BOARD.md`](../BOARD.md), *Kryska*; [`WHY.md`](../WHY.md), *The parts*).
 - **The memory: CS's CSNP1GCR01-BOW**, an SD NAND of 1 Gbit, NAND flash and an SD controller in
-  one package, its bad blocks and its ECC its own; LGA-8 of 8 × 6 × 0,75 mm, LCSC C2691593; beside
+  one package, its bad blocks and its ECC its own; LGA-8 of 8 × 6 × 0.75 mm, LCSC C2691593; beside
   the module's body, never under its antenna. From its sheet, V1.1 of January 2021: the SD
-  specification 2.0, SPI mode the card's; 2,7–3,6 V; −30 to +85 °C; 150–200 µA standing, 15–25 mA
+  specification 2.0, SPI mode the card's; 2.7–3.6 V; −30 to +85 °C; 150–200 µA standing, 15–25 mA
   at work (1.2; 3; 4). Chosen over NOR flash for one firmware and one way with the Belka
   ([`WHY.md`](../WHY.md), *The parts*).
 

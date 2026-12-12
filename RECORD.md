@@ -136,7 +136,7 @@ mantissa × 10^exp10 in the unit, the add 0 — the name, the unit and the range
 `ACC` is named `ACC_HG` where the session's range is the LSM6DSV320X's high-g channel alone, in the
 data stream; `ACC_HG` and `HG_CAL` are there only with the hoof's both channels. A step the sheet
 gives finer than 16 bits hold is rounded, a half up, to the most digits that fit: the ICM's
-488 281,25 nano-g at ±16 g is kept as 4 883 × 10⁻⁷, 0,004 % off. A reader finds a group by its name
+488 281.25 nano-g at ±16 g is kept as 4 883 × 10⁻⁷, 0.004 % off. A reader finds a group by its name
 and its unit and turns a value into the unit by the group's scale alone; one it knows not, it
 skips. A channel a later Belka adds is a group more, the format the same — EDF, the format of
 clinical recordings, describes each of its signals so, its label, its physical dimension and its
@@ -146,7 +146,7 @@ session, their kinds and each Belka's place are in the set's table.
 ## The steps
 
 **The data**, 12 B a step: the accelerometer's x, y, z, then the gyro's x, y, z, i16 — the
-samples, or the means of N. A block of 40 steps covers 0,8 s at 50 Hz, 0,4 s at 100 Hz. The x, y, z
+samples, or the means of N. A block of 40 steps covers 0.8 s at 50 Hz, 0.4 s at 100 Hz. The x, y, z
 are the sensor's own, the same on every build: both sensors' axes coincide on the board's land, +Z
 out of the sensor's top, +1 g on the axis pointing up, a turn positive by the right-hand rule
 ([`BOARD.md`](BOARD.md), *U7*).
@@ -161,7 +161,7 @@ for the steps of one period above 50 Hz. The offset reaches ±32 µs, the clock'
 SYNC; one beyond it is held at ±32 767.
 
 **The temperature and the cell**, 4 B a step, a step a second from step 0: the sensor's
-temperature i16, 0,01 °C — the gyro's bias followed as the unit warms on the animal — and the
+temperature i16, 0.01 °C — the gyro's bias followed as the unit warms on the animal — and the
 cell u16, mV.
 
 **A step lost** keeps its place: its data and its high-g values all −32 768, MUF's missing value
@@ -181,7 +181,7 @@ One step of 36 B, 48 with the high-g channel, written once after the table (`MUF
 | 4 | `N` u8 | the samples a step, 1 raw |
 | 5 | `CLOCK` u8 | 0 steered by the SYNC, the way kept in the code; 1 the sensor on its own clock, its samples drawn onto the grid, every sensor now ([`FIRMWARE.md`](FIRMWARE.md), *The sensor and its clock*) |
 | 6–9 | `CAL_TIME` u32, s since 1970 | the calibration's time, how old it is; FFFFFFFFh unknown |
-| 10–11 | `CAL_TEMP` i16, 0,01 °C | the temperature it was made at |
+| 10–11 | `CAL_TEMP` i16, 0.01 °C | the temperature it was made at |
 | 12–23 | `ACC_CAL` i16 × 6 | the accelerometer's raw readings with x up and down, y up and down, z up and down |
 | 24–29 | `GYRO_Z0` i16 × 3 | the gyro's zero at rest, x, y, z |
 | 30–35 | `GYRO_K` u16 × 3 | the gyro's scale, x, y, z, 10 000 for 1 |

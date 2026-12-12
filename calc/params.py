@@ -107,27 +107,27 @@ SYNC_FILE_S = 3            # the file's length saved this often, a power cut los
 
 # --- Kryska, the small Belka (kryska/README.md) -------------------------------------------------------
 KRYSKA_USUAL_HZ = 400      # a Kryska's rate into memory in ordinary use
-KRYSKA_TOP_HZ = 2000       # the most: the LSM6DSV320X's grid, its own 7 680 Hz 3,84 times over (FIRMWARE.md)
+KRYSKA_TOP_HZ = 2000       # the most: the LSM6DSV320X's grid, its own 7 680 Hz 3.84 times over (FIRMWARE.md)
 KRYSKA_FLASH_BYTES = 2**27 # its memory on the board, an SD NAND of 1 Gbit, 128 MB at the most:
                            # CS's CSNP1GCR01-BOW, LGA-8 of 8 × 6 mm (LCSC C2691593)
 
 # --- The current, rough: a low and a high case; the measurement decides ---------------------
 RX_MA = 3.3                # nRF54LM20A product page, receiving, 3 V
 TX_MA = 10.9               # nRF54LM20A datasheet v1.0, sending at +8 dBm, 3 V; kept for the +5 dBm
-                           # sent by default too, whose figure lies between it and 5,0 mA at 0 dBm
+                           # sent by default too, whose figure lies between it and 5.0 mA at 0 dBm
                            # (the product page)
 RAMP_S = 40e-6             # the radio's fast ramp-up, counted at the receiving current (11.14.8)
 IMU_MA = 0.90              # the highest of the four: the LSM6DSV320X, the hoof's, its gyro and
-                           # low-g 0,67 and its high-g channel 0,225, high-performance, DS14623 Rev 3
-                           # table 4; ICM-42688-P 0,88, six axes in low-noise mode, DS-000347 v1.9
-                           # table 3; ICM-42686-P 0,70, DS-000639; LSM6DSV16X 0,65, high-performance,
+                           # low-g 0.67 and its high-g channel 0.225, high-performance, DS14623 Rev 3
+                           # table 4; ICM-42688-P 0.88, six axes in low-noise mode, DS-000347 v1.9
+                           # table 3; ICM-42686-P 0.70, DS-000639; LSM6DSV16X 0.65, high-performance,
                            # DS13510 Rev 4 table 4
 CPU_MA = 2.6               # the processor running, nRF54LM20A datasheet v1.0
 HFXO_MA = (0.034, 0.063)   # the 32 MHz crystal held through the record, low and high by its size,
-                           # 2,0 × 1,6 or 1,2 × 1,0 mm: nRF54LM20A datasheet v1.0, 11.10.1
+                           # 2.0 × 1.6 or 1.2 × 1.0 mm: nRF54LM20A datasheet v1.0, 11.10.1
 CPU_DUTY = (0.5, 1.0)      # assumed: the share of time it runs, low and high
 CPU_IDLE_MA = 0.0043       # asleep: the nRF54LM20A's System ON idle, woken by the GRTC, 512 KB
-                           # retained — the datasheet v1.0's IONIDLE2, 4,3 µA, given with the LFXO;
+                           # retained — the datasheet v1.0's IONIDLE2, 4.3 µA, given with the LFXO;
                            # the LFRC's own draw is in no sheet, measured on the kit
 AWAKE_S = (0.001, 0.002)   # assumed: the processor awake each second asleep, for the state's period
 LED_ASLEEP_DUTY = (0.0, 0.005)  # dark, or in a set a blink of 50 ms every 10 s (FIRMWARE.md)
@@ -141,9 +141,9 @@ SDNAND_MA = (15, 25)       # Kryska's SD NAND at work, typical and the most (CS'
                            # V1.1, 4, IOP)
 SDNAND_IDLE_MA = (0.150, 0.200)  # standing while switched on, typical and the most (the same, ISTBY);
                            # off between the records by U6, as the Belka's card
-BOARD_MA = 0.0106          # the rest of the board: U5's 6,5 µA, U6's 0,07 µA off, the PMIC's 0,8 µA,
-                           # the two Hall switches' 3,2 µA (BOARD.md, the Belka, from the cell)
-LED_MA = 1.0               # a colour through its 1,5 kΩ from the cell, some 1 mA (BOARD.md, D3)
+BOARD_MA = 0.0106          # the rest of the board: U5's 6.5 µA, U6's 0.07 µA off, the PMIC's 0.8 µA,
+                           # the two Hall switches' 3.2 µA (BOARD.md, the Belka, from the cell)
+LED_MA = 1.0               # a colour through its 1.5 kΩ from the cell, some 1 mA (BOARD.md, D3)
 LED_DUTY = (0.02, 0.02)    # measuring: two blinks of 50 ms every 5 s (FIRMWARE.md)
 WIFI_MA = (56, 260)        # the nRF7002 receiving and sending at its full power, 5 GHz:
                            # its product specification, key features
@@ -154,14 +154,14 @@ USUAL_HZ = 100             # a Belka's rate into the card in ordinary use, 1 kHz
 RAW_HZ = 32000             # Zvjozdočka's raw rate, the ICM-42686-P's most
 
 # --- The reach, rough: free space against the module's budget --------------------------------
-FREQ_HZ = 2.44e9           # the middle of the 2,4 GHz band
+FREQ_HZ = 2.44e9           # the middle of the 2.4 GHz band
 TX_DBM = 5                 # the radio's power out, conducted, by default (the reach, PRINCIPLE.md)
 TX_FULL_DBM = 8            # its full power, a setting: nRF54LM20A datasheet v1.0, 11.14.4
 RX_SENS_DBM = -91.5        # its sensitivity at 2 Mbit/s Bluetooth LE, −93 dBm for packets of 37 B
-                           # or less (nRF54LM20A datasheet v1.0, 11.14.5), less the 1,5 dB the
+                           # or less (nRF54LM20A datasheet v1.0, 11.14.5), less the 1.5 dB the
                            # sheet's 1 Mbit/s figures lose on packets of 128 B and more — the
                            # frame's are 42–267 B; none is given for the proprietary mode
-ANTENNA_DB = 4.24          # the BM20F's antenna, +12,61 dBm radiated from +8,37 dBm out (the BM20C
+ANTENNA_DB = 4.24          # the BM20F's antenna, +12.61 dBm radiated from +8.37 dBm out (the BM20C
                            # series specification v1.00, the models); not counted in the budget
 EIRP_FREE_DBM = 10         # under it EN 300 328 asks neither adaptivity nor a limit to the medium's
                            # use (EN 300 328 V2.2.2, adaptivity and medium utilisation for the
@@ -169,9 +169,9 @@ EIRP_FREE_DBM = 10         # under it EN 300 328 asks neither adaptivity nor a l
 BUDGET_DB = TX_DBM - RX_SENS_DBM  # the budget at the default power
 MU_MAX = 0.10              # above 10 dBm, a non-adaptive equipment's medium utilisation, (P / 100 mW)
                            # × the duty cycle, at most (EN 300 328 V2.2.2, 4.3.2.5.3)
-TX_SEQ_MAX_S = 10e-3       # its Tx-sequence at most, a Tx-gap after it as long and 3,5 ms at least
+TX_SEQ_MAX_S = 10e-3       # its Tx-sequence at most, a Tx-gap after it as long and 3.5 ms at least
 TX_GAP_MIN_S = 3.5e-3      # (EN 300 328 V2.2.2, 4.3.2.4.3)
-BODY_DB = 40               # a person across the path at 2,45 GHz, up to 40 dB: Cotton et al.,
+BODY_DB = 40               # a person across the path at 2.45 GHz, up to 40 dB: Cotton et al.,
                            # UCC; a cow's trunk unknown, the measurement decides
 REACH_M = (                # what is reckoned: the distance, metres
     ("a Belka to a Povodok round a dog", 1),
@@ -182,14 +182,14 @@ REACH_M = (                # what is reckoned: the distance, metres
 
 # --- The clock loop, rough: a simulation; the measurement on two units decides ----------------
 CRYSTAL_PPM = 20           # the carrier within ±20 ppm from -40 to 105 °C with the load set to
-                           # 14,5 pF: Fanstel BM20C series specification v1.00, Crystal
+                           # 14.5 pF: Fanstel BM20C series specification v1.00, Crystal
 WANDER_PPM_MIN = 1.0       # assumed: the crystal's drift a minute as the unit warms on the animal
 SYNC_ERR_S = 0.5e-6        # assumed: the sync's arrival as stamped, a bit at 2 Mbit/s; a Povodok
                            # other than the first locked on the first's sync within it
 SYNC_LOST = 0.10           # assumed: the share of periods a Belka hears none of the syncs
 TICK_S = 62.5e-9           # one tick of the 16 MHz peripheral clock that times CLKIN and the
                            # data-ready stamp: nRF54LM20A datasheet v1.0, 3.3, the peripheral domain
-LOOP_HZ = 0.1              # the loop's natural frequency, damping 0,707 (PRINCIPLE.md, The clock loop)
+LOOP_HZ = 0.1              # the loop's natural frequency, damping 0.707 (PRINCIPLE.md, The clock loop)
 ACQUIRE_S = 1.0            # the first second of syncs measures the frequency (the same)
 GAPS_S = (1, 5, 10)        # no sync this long, for the hold-over; 10 s stops the record,
                            # a setting (the README)

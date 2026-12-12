@@ -81,7 +81,7 @@ void orient_step(struct orient *o, const struct strelka_step *step, float dt)
 		o->bias[i] -= o->ki * e[i] * dt;  /* what the pull keeps correcting is the bias */
 		w[i] += o->kp * e[i] - o->bias[i];
 	}
-	/* q += 0,5 · q ⊗ (0, w) · dt */
+	/* q += 0.5 · q ⊗ (0, w) · dt */
 	dq[0] = 0.5f * (-q[1] * w[0] - q[2] * w[1] - q[3] * w[2]);
 	dq[1] = 0.5f * (q[0] * w[0] + q[2] * w[2] - q[3] * w[1]);
 	dq[2] = 0.5f * (q[0] * w[1] - q[1] * w[2] + q[3] * w[0]);

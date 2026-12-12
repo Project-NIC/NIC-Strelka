@@ -21,7 +21,7 @@ config STRELKA_CELL_EMPTY_MV
 	default 3100
 	help
 	  Under it for ten seconds running, the record is closed and the unit goes off: the
-	  Belka's and Kryska's LiFePO4 cells at 3,10 V (PARTS.md, The cells). The fuel gauge's 0 %
+	  Belka's and Kryska's LiFePO4 cells at 3.10 V (PARTS.md, The cells). The fuel gauge's 0 %
 	  is not trusted until the cell's own model is made (FIRMWARE.md, The PMIC).
 
 # The SDK's MCUmgr reboot hook, on by default on the nRF54L series whenever MPSL is in, calls

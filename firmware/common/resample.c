@@ -3,8 +3,8 @@
 #include "resample.h"
 
 /* the filter's half, from its centre to RESAMPLE_SPAN steps, RESAMPLE_TABLE points a step, 16 384
- * for 1: sinc(0,965 u) × Kaiser(u / 10, β 3,395), u in steps — flat within 1 % to 0,43 of the
- * rate, 40 dB down from 0,57, so that what folds over the rate's half lands above 0,43 alone
+ * for 1: sinc(0.965 u) × Kaiser(u / 10, β 3.395), u in steps — flat within 1 % to 0.43 of the
+ * rate, 40 dB down from 0.57, so that what folds over the rate's half lands above 0.43 alone
  * (Kaiser's formula for 40 dB; the response worked out numerically) */
 static const int16_t kernel[RESAMPLE_SPAN * RESAMPLE_TABLE + 1] = {
 	16384, 16378, 16359, 16328, 16285, 16230, 16162, 16083, 15991, 15888, 15773, 15646, 15508,
@@ -269,7 +269,7 @@ static void take(struct resample *r, const struct resample_in *in)
 		const struct resample_in last = *at_(r, r->count - 1);
 		int64_t gap = at - last.at;
 		/* a bin's instant wanders by up to half a bin with the samples it caught: lost only
-		 * beyond 1,75 of the period */
+		 * beyond 1.75 of the period */
 		int64_t lost = (gap * 4 - 3 * (int64_t)r->period) / (4 * (int64_t)r->period);
 
 		if (gap <= (int64_t)r->max_gap && lost > 0) {

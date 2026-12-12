@@ -22,14 +22,14 @@ def tilt_leak_m(stride_hz):
 
 
 def mm(metres):
-    return f"{metres * 1e3:.2f}".replace(".", ",") + " mm"
+    return f"{metres * 1e3:.2f}" + " mm"
 
 
 def table():
     rows = ["| the motion | its stride | the accelerometer's noise | the gyro's tilt, leaked |",
             "|---|---|---|---|"]
     for name, hz in STRIDES_HZ:
-        stride = f"{hz:g}".replace(".", ",")
+        stride = f"{hz:g}"
         rows.append(f"| {name} | {stride} Hz | {mm(displacement_noise_m(hz))} | "
                     f"{mm(tilt_leak_m(hz))} |")
     return "\n".join(rows)

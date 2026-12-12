@@ -22,7 +22,7 @@ FUNC_NORETURN void power_restart(bool factory);
 bool power_after_factory(void);
 
 /* when magnet A was put on, as near as the unit knows: the moment it was seen in the idle, or
- * the start less the boot's time before the application ran — some 0,3 s, 3 s more on a cable,
+ * the start less the boot's time before the application ran — some 0.3 s, 3 s more on a cable,
  * where MCUboot waits for a command */
 int64_t power_a_since(void);
 

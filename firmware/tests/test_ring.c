@@ -88,7 +88,7 @@ static void test_tables(void)
 	CHECK(imu_gyro_full_scale_of(IMU_LSM6DSV16X, 2000) == 2294);
 	CHECK(imu_gyro_full_scale_of(IMU_42686P, 4000) == 4000);
 	CHECK(imu_temp_centi_of(IMU_LSM6DSV16X, 256) == 2600);
-	CHECK(imu_temp_centi_of(IMU_42686P, 1325) == 3500);   /* 132,48 a degree */
+	CHECK(imu_temp_centi_of(IMU_42686P, 1325) == 3500);   /* 132.48 a degree */
 	/* every sensor on its own clock at its fastest, at every rate; the LSM6DSV320X 2 kHz at most */
 	CHECK(imu_kind(0x73) == IMU_LSM6DSV320X && imu_is_lsm(IMU_LSM6DSV320X));
 	CHECK(!imu_on_grid_of(IMU_LSM6DSV320X, 2000) && !imu_on_grid_of(IMU_LSM6DSV16X, 4000) &&
@@ -111,7 +111,7 @@ static void test_tables(void)
 	CHECK(imu_ranges_ok_of(IMU_LSM6DSV16X, 2, 125) && imu_ranges_ok_of(IMU_LSM6DSV320X, 2, 250));
 	CHECK(imu_ranges_ok_of(IMU_42688P, 2, 125) && imu_ranges_ok_of(IMU_42686P, 2, 125));
 	CHECK(!imu_ranges_ok_of(IMU_42688P, 2, 62) && !imu_ranges_ok_of(IMU_42686P, 4, 31));
-	CHECK(imu_acc_full_scale_of(IMU_LSM6DSV320X, 320) == 341);   /* 10,417 mg a step */
+	CHECK(imu_acc_full_scale_of(IMU_LSM6DSV320X, 320) == 341);   /* 10.417 mg a step */
 	CHECK(imu_acc_full_scale_of(IMU_LSM6DSV320X, 256) == 256);
 	CHECK(imu_acc_full_scale_of(IMU_LSM6DSV16X, 16) == 16 && imu_acc_full_scale_of(IMU_42686P, 32) == 32);
 	CHECK(imu_lsm320_gyro_code(250) == 0x09 && imu_lsm320_gyro_code(4000) == 0x0D);

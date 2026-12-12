@@ -27,17 +27,18 @@ waits for most.
 
 - **One page owns each fact.** A change goes into the page that owns it; another page may repeat
   it, never contradict it.
-- **A page states the design alone**: what is, not what was or what else was weighed. What was
-  set aside and why goes into [`WHY.md`](WHY.md); what is not yet decided into
+- **A page states the design alone:** what is, not what was or what else was weighed. What was set
+  aside and why goes into [`WHY.md`](WHY.md); what is not yet decided into
   [`STATUS.md`](STATUS.md), *What is open*.
-- **Every fact cites its source** — the data sheet with its revision, the standard, the paper —
-  and gives the figure as the source gives it. A figure computed is computed by a script in
-  [`calc/`](calc/), whose output the page carries between its markers.
-- **The form**: English; lines of 100 characters at most outside tables and links; the decimal
-  comma and a space before the unit (3,2 V, 720 mAh); names as [`NAMES.md`](NAMES.md) has them.
-  No prices and no stock: they change faster than the pages; the one figure kept is the README's
-  reference of what a unit should cost, the requirement, not a part's price.
-- **The three READMEs go together**: a change to `README.md` is made in `README.cs.md` and
+- **Every fact cites its source:** the datasheet with its revision, the standard, the paper, a
+  measurement, or a script in [`calc/`](calc/), whose output the page carries between its markers;
+  and gives the figure as the source gives it.
+- **The form:** English; the decimal point and a space before the unit (3.2 V, 720 mAh); lines of
+  100 characters at most outside tables and links; names as [`NAMES.md`](NAMES.md) has them.
+- **Prices are rough,** only an idea of what a thing costs: a part's price beside the part, with
+  where it comes from, and what a whole unit costs in the README once it is known; a price that
+  decides a choice stays in the `WHY.md` that tells it. No stock: it changes faster than the pages.
+- **The three READMEs go together:** a change to `README.md` is made in `README.cs.md` and
   `README.ru.md` too, in the same place.
 - **Links hold:** relative links and `#anchors` keep working; a moved section takes its links with
   it.

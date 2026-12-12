@@ -64,7 +64,7 @@ _Static_assert(sizeof(struct strelka_packet) == 258, "the radio's packet in RAM,
 #define WHO_KIND(who)    ((who) & 0xC0u)
 #define WHO_NUMBER(who)  ((who) & 0x3Fu)
 /* a Povodok's who: its number in bits 1–0; in the first's SYNC, bits 5–2 the flight to the Povodok
- * numbered period % 4, in whole ticks of 62,5 ns, 0 not yet measured (PRINCIPLE.md, The clock
+ * numbered period % 4, in whole ticks of 62.5 ns, 0 not yet measured (PRINCIPLE.md, The clock
  * loop) — zeros in every other packet of a Povodok's. A Povodok not the first sends its SYNC as
  * one repeating, bits 7–6 1: bits 3–2 the first its time comes from, a lower number than its
  * own, bits 5–4 zero — so that whoever hears two takes the lower first's */

@@ -146,7 +146,7 @@ with each test and runs it:
 - the packets' sizes on the air, 18 to 42 B a LIVE, 22 B a SYNC, 26 a MISS or a HERE, a PASS
   filled to its last byte and read back item by item; the SYNC's signature made and checked, a
   changed period or another set's address caught; the period's timetable as `PRINCIPLE.md`
-  computes it; a turn packed into 4 B within 0,003 a component;
+  computes it; a turn packed into 4 B within 0.003 a component;
 - the record's blocks and a whole session composed in C, 130 steps with and without lost ones,
   **byte for byte what [`tools/strelka_record.py`](../tools/strelka_record.py) builds in Python**
   — the firmware and the application hold one reference;
@@ -156,7 +156,7 @@ with each test and runs it:
   and a fragment out of order dropped; **the AES-CCM tags held against Python's `cryptography`
   library**, so that the software AES of the tests is itself checked;
 - the clock loop against a simulated crystal, ±40 ppm at 1, 8 and 32 kHz, a SYNC in ten lost:
-  locked within eleven seconds, the samples within 0,05 µs of the grid over the last ten;
+  locked within eleven seconds, the samples within 0.05 µs of the grid over the last ten;
 - a Belka's side of the link against scripted SYNCs: the record from the period after the first
   SYNC saying it runs, stopped after five saying it does not, paused after ten seconds without
   any and taken up again; the LIVE every period or once a second, trouble first, the items'
@@ -270,7 +270,7 @@ its head that it is built and unrun.
 | image | flash | RAM |
 |---|---|---|
 | Belka | 276 kB of 975, the FLPR's 24 kB at `0x70000` right above the Belka's 384 KB, in the one slot — the merged image signed and sent 418 kB | 106 kB of RAM_00's 256, the filter's 16 kB of samples in it; the card's buffer of 128 kB, the ring's 25 kB and the FLPR's 96 kB in RAM_01 (`FIRMWARE.md`, The sensor on the FLPR) |
-| Kryska | 277 kB of 975, the FLPR's beside it as on the Belka, the signed image 418 kB — built while it still drove the PMIC's BUCK2 and charged to 4,00 V; without them, the supply and the cell the Belka's, not built again | 106 kB of RAM_00's 256 |
+| Kryska | 277 kB of 975, the FLPR's beside it as on the Belka, the signed image 418 kB — built while it still drove the PMIC's BUCK2 and charged to 4.00 V; without them, the supply and the cell the Belka's, not built again | 106 kB of RAM_00's 256 |
 | the FLPR | 24 kB, inside the Belka's image | 29 kB of its 96 |
 | Povodok | 830 kB of 975, the nRF7002's driver and its firmware in it | 461 kB of 511, the network's 128 contexts for a port a Belka and the eight connections' frames in it — the kit decides whether so many ports are kept or opened on demand |
 | MCUboot, each | 89 kB of 968, the watchdog fed | 37 kB |
@@ -341,7 +341,7 @@ rescue; both magnets held on past 10 s bring the PMIC's restart too, and nothing
 CRC-32 over the ID and the attempt — a CRC is linear, so two Belkas that drew one number at one
 attempt drew one number at every attempt and the collision never resolved; the draw is SplitMix64's
 now, `PRINCIPLE.md` with it. A Belka that lost the set began its sweep of the channels in the very
-second another Povodok stood up as the first, so the whole set went deaf for 0,8 s after every
+second another Povodok stood up as the first, so the whole set went deaf for 0.8 s after every
 takeover; the sweep takes the set's own channel every other period now. A Povodok switched on while
 another stood as the first took over with its own time and a stopped record; it listens a second
 first, taking the set's time and state. A PASS from Povodok 0 read as the receiver's own hearing.

@@ -20,7 +20,7 @@ as on the radio and the card.
 
 - **USB or Wi-Fi at 5 GHz, TCP/IP over either.** On the lead Povodok is a network adapter, USB's
   CDC-NCM; on Wi-Fi a client of the access point — a phone's hotspot, a laptop, a building's
-  network — at 5 GHz alone, 2,4 GHz refused for the set's own radio. A phone's hotspot at 5 GHz
+  network — at 5 GHz alone, 2.4 GHz refused for the set's own radio. A phone's hotspot at 5 GHz
   takes the four Povodoks of the network's gathering at once, as Android's do; an iPhone's hotspot
   is not relied on for it.
 - **Found by name, as a printer is.** Every Povodok announces itself on the network by mDNS and
@@ -95,7 +95,7 @@ Then for each Belka, 5 B and its steps:
 | 5– | its steps | 1 or 2, a quaternion of 4 B or a raw step of 12 B each, calibrated by the Belka; under S0's 3 or 6 the raw step's accelerometer the high-g channel's, turned into g by that channel's step ([`PRINCIPLE.md`](PRINCIPLE.md), *The LIVE*) |
 
 <!-- calc:phone-live -->
-With 32 Belkas raw at 100 Hz, 29 B each, a message is 949 B, 47 kB/s, 0,38 Mbit/s; up to 47 Belkas
+With 32 Belkas raw at 100 Hz, 29 B each, a message is 949 B, 47 kB/s, 0.38 Mbit/s; up to 47 Belkas
 go in one message of 1 400 B at most, more in two of the same head, the phone joining them by the
 period.
 <!-- /calc -->

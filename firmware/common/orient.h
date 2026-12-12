@@ -13,7 +13,7 @@
 #include <stdint.h>
 #include "protocol.h"
 
-#define ORIENT_KP_DEFAULT 0.5f  /* 1/s: the tilt's error halved in some 1,4 s */
+#define ORIENT_KP_DEFAULT 0.5f  /* 1/s: the tilt's error halved in some 1.4 s */
 #define ORIENT_KI_DEFAULT 0.05f /* 1/s²: the gyro's bias learned over some 20 s */
 
 struct orient {
@@ -25,7 +25,7 @@ struct orient {
 };
 
 /* gyro_dps the full scale the 32 768 steps make: the range on an ICM, wider on the LSM6DSV16X
- * (imu_gyro_full_scale); the calibration's scale (32 768 for 1,000) and zero, or
+ * (imu_gyro_full_scale); the calibration's scale (32 768 for 1.000) and zero, or
  * NULL for none; kp and ki 0 for the defaults */
 void orient_init(struct orient *o, uint16_t gyro_dps, float kp, float ki);
 /* a step of dt seconds: the gyro's turn integrated, the tilt corrected toward the accelerometer */

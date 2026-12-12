@@ -287,7 +287,7 @@ def smp_requests():
                          "mac": lock_mac(old_hash, nonces[1], app_keys[1][0], povodok_pubs[1])}, {}),
         (read, 64, 0, {}, want_info),
         (write, 64, 1, dict(s=6, rate=100, n=10, acc=2, gyro=125, live=0), {}),  # the finest
-        (write, 64, 1, dict(s=6, rate=100, n=10, acc=2, gyro=62, live=0), {"rc": 3}),  # ±62,5 no
+        (write, 64, 1, dict(s=6, rate=100, n=10, acc=2, gyro=62, live=0), {"rc": 3}),  # ±62.5 no
         (write, 64, 1, dict(s=7, rate=1000, n=10, acc=16, gyro=2000, live=1, stop=15,
                             t=1760000000000000, tz=120, p=123456, net=True,
                             **dict(zip(("units", "kinds"), rec.units_bytes({5: 2, 7: 1})))), {}),

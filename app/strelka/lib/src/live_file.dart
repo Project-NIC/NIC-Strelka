@@ -72,7 +72,7 @@ List<int> accRangesOf(int? whoami) => switch (whoami) {
 
 /// The gyro's ranges, ±°/s, in whole degrees: from ±125 to ±4 000 on the LSM6DSV16X and the
 /// ICM-42686-P, from ±250 on the LSM6DSV320X, to ±2 000 on the ICM-42688-P (the same tables, the
-/// ICMs' table 1) — the ICMs' ±62,5 and below are no whole degrees, and 64/1 takes none of them.
+/// ICMs' table 1) — the ICMs' ±62.5 and below are no whole degrees, and 64/1 takes none of them.
 List<int> gyroRangesOf(int? whoami) => switch (whoami) {
       0x73 => const [250, 500, 1000, 2000, 4000],
       0x47 || 0xDB => const [125, 250, 500, 1000, 2000],

@@ -54,7 +54,7 @@ def rows():
 
 
 def ms(seconds):
-    return f"{seconds * 1e3:.1f} ms".replace(".", ",")
+    return f"{seconds * 1e3:.1f} ms"
 
 
 def miss_s():
@@ -142,13 +142,13 @@ def line_pass():
                 f"none.")
     text = (f"After the {max(BELKAS)} slots, the MISS takes {miss_s() * 1e6:.0f} µs; the "
             f"{POVODOKS - 1} other Povodoks then have "
-            f"{pass_window_s() * 1e3:.2f} ms each".replace(".", ",") +
-            f" and the measurement the period's last {MEASURE_S * 1e3:.1f} ms".replace(".", ",") +
+            f"{pass_window_s() * 1e3:.2f} ms each" +
+            f" and the measurement the period's last {MEASURE_S * 1e3:.1f} ms" +
             f". A Povodok passes {small} missed Belkas in its window at raw {max(LIVE_HZ)} Hz, "
             f"{raw} B each, {passed_a_window(quat)} as quaternions: three Povodoks besides the "
             f"first pass {three} a period, two {two} — " + tail +
             " The MISS and the PASSes take some " +
-            f"{(miss_s() + (POVODOKS - 1) * pass_window_s()) * 1e3:.1f}".replace(".", ",") +
+            f"{(miss_s() + (POVODOKS - 1) * pass_window_s()) * 1e3:.1f}" +
             f" ms of every {PERIOD_S * 1e3:.0f}.")
     return textwrap.fill(text, 100, break_on_hyphens=False)
 
@@ -162,8 +162,7 @@ def line_message():
     text = (f"With {n} Belkas raw at {hz} Hz, {each} B each, a message is {size} B, "
             f"{rate / 1e3:.0f} kB/s, {rate * 8 / 1e6:.2f} Mbit/s; up to {fit} Belkas go in one "
             f"message of {UDP_MAX_BYTES} B at most, more in two of the same head, the phone "
-            f"joining them by the period.").replace(f"{rate * 8 / 1e6:.2f}",
-                                                    f"{rate * 8 / 1e6:.2f}".replace(".", ","))
+            f"joining them by the period.")
     return textwrap.fill(text.replace(f"{UDP_MAX_BYTES} B", f"{UDP_MAX_BYTES:,} B".replace(",", " ")),
                          100, break_on_hyphens=False)
 
@@ -171,7 +170,7 @@ def line_message():
 def line_channels():
     n = min(BELKAS)
     periods = math.ceil(SET_CHANNELS / n)
-    scan = f"{2 * (SET_CHANNELS - 1) * PERIOD_S:.1f}".replace(".", ",")
+    scan = f"{2 * (SET_CHANNELS - 1) * PERIOD_S:.1f}"
     text = (f"{n} Belkas, each measuring a channel a period, go through the set's "
             f"{SET_CHANNELS} in "
             f"{periods} periods, {periods * PERIOD_S * 1e3:.0f} ms; a Belka that lost the set "
@@ -194,8 +193,6 @@ def line_search():
             f"periods: every new Belka is heard once in {periods * PERIOD_S:.1f} s. Two of {n} draw "
             f"the same number {100 * (1 - clash):.1f} % of the time, and draw again.")
     text = text.replace(f"{SEARCH_NUMBERS:,}", f"{SEARCH_NUMBERS:,}".replace(",", " "))
-    text = text.replace(f"{periods * PERIOD_S:.1f} s", f"{periods * PERIOD_S:.1f} s".replace(".", ","))
-    text = text.replace(f"{100 * (1 - clash):.1f} %", f"{100 * (1 - clash):.1f} %".replace(".", ","))
     return textwrap.fill(text, 100, break_on_hyphens=False)
 
 
@@ -208,7 +205,7 @@ def line_out():
     text = (f"Out of Povodok, {n} Belkas at {hz} Hz send {quat / 1e3:.0f} kB/s as quaternions and "
             f"{raw / 1e3:.0f} kB/s raw, {raw * 8 / 1e6:.2f} Mbit/s — under a hundredth of the "
             f"Wi-Fi's {WIFI_BIT_S / 1e6:.0f} Mbit/s on the air and of USB's "
-            f"{USB_BIT_S / 1e6:.0f} Mbit/s.").replace(f"{raw * 8 / 1e6:.2f}", f"{raw * 8 / 1e6:.2f}".replace(".", ","))
+            f"{USB_BIT_S / 1e6:.0f} Mbit/s.")
     return textwrap.fill(text, 100)
 
 

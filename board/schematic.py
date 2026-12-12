@@ -42,7 +42,7 @@ BY_BOARD = {
     "U2": {B: ("Nordic nPM1300-QEAA", "C7501206"), Z: ("Nordic nPM1300-QEAA", "C7501206"),
            K: ("Nordic nPM1300-QEAA", "C7501206"),
            P: ("Nordic nPM1300-QEAA", "C7501206")},
-    "J2": {B: ("JST S3B-PH-SM4-TB", "C265101"), Z: ("JST S3B-PH-SM4-TB", "C265101"), K: ("JST SM03B-SRSS-TB or a like SH, 1,0 mm", ""),
+    "J2": {B: ("JST S3B-PH-SM4-TB", "C265101"), Z: ("JST S3B-PH-SM4-TB", "C265101"), K: ("JST SM03B-SRSS-TB or a like SH, 1.0 mm", ""),
            P: ("JST S3B-PH-SM4-TB", "C265101")},
     "U5": {B: ("TI TPS7A2030PDQNR", "C5220164"), Z: ("TI TPS7A2030PDQNR", "C5220164"),
            K: ("TI TPS7A2030PDQNR", "C5220164"), P: ("TI TPS7A2033PDQNR", "C2871641")},
@@ -50,9 +50,9 @@ BY_BOARD = {
            Z: ("TDK ICM-42686-P", "C19191783"),
            K: ("ST LSM6DSV320X", "C26633007")},
 }
-RES = {"100 kΩ": "C25741", "150 kΩ": "C22807", "10 kΩ": "C25744", "1,0 kΩ": "C11702", "0 Ω": "C17168",
-       "1,5 kΩ": "C25867"}
-CAP = {"100 µF": "C15008", "10 µF": "C13585", "2,2 µF": "C23630", "1 µF": "C28323", "100 nF": "C307331",
+RES = {"100 kΩ": "C25741", "150 kΩ": "C22807", "10 kΩ": "C25744", "1.0 kΩ": "C11702", "0 Ω": "C17168",
+       "1.5 kΩ": "C25867"}
+CAP = {"100 µF": "C15008", "10 µF": "C13585", "2.2 µF": "C23630", "1 µF": "C28323", "100 nF": "C307331",
        "1 nF": "C1523"}
 ICM_ONLY = {"R24", "C19", "C21", "C23", "C24"}   # fitted on Zvjozdočka alone, her ICM's
 BASIC = set(RES.values()) | set(CAP.values()) | {"C14709"}

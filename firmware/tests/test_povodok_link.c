@@ -727,7 +727,7 @@ int main(void)
 	 * a second clears it */
 	{
 		struct povodok_link g, h;
-		const int32_t flight = 3, moved = 5;     /* ticks: 187,5 and 312,5 ns, 56 and 94 m */
+		const int32_t flight = 3, moved = 5;     /* ticks: 187.5 and 312.5 ns, 56 and 94 m */
 		uint8_t said = 0;
 
 		cfg.number = 0;

@@ -2,7 +2,7 @@
  * (PRINCIPLE.md, The LIVE): a file of lines — "i 1 acc×6 gscale×3 gzero×3 range×2 acc_range
  * gyro_range acc_step_ng", or "i 0" for none; "s" and a step's six values — each step answered
  * by its six calibrated, for tools/test_firmware.py to hold against tools/strelka_record.py's
- * live_step. Before the file, the cases a reader can check by eye: a gyro reading 0,7 % high
+ * live_step. Before the file, the cases a reader can check by eye: a gyro reading 0.7 % high
  * brought down, not up; a step lost left lost; the ends held. */
 #include <stdio.h>
 #include "cal.h"

@@ -348,7 +348,7 @@ static int h_sessions(zcbor_state_t *d, zcbor_state_t *e, const struct strelka_o
 {
 	uint32_t from = 0;
 	struct field f[] = { { "from", dec_u32, &from, false } };
-	/* static: some 0,9 KB, too much for MCUmgr's work queue's stack, whose one thread
+	/* static: some 0.9 KB, too much for MCUmgr's work queue's stack, whose one thread
 	 * answers one request at a time */
 	static struct strelka_session_entry list[STRELKA_SESSIONS_A_PAGE];
 	unsigned n = 0;

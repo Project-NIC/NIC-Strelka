@@ -64,7 +64,7 @@ static void run(uint32_t rate_hz, double ppm, double phase, int lost_in)
 }
 
 /* PRINCIPLE.md's hold-over: locked, then 10 s without a SYNC while the crystal wanders 1 ppm a
- * minute; the samples within 1,5 µs of the grid all through the gap */
+ * minute; the samples within 1.5 µs of the grid all through the gap */
 static void gap(uint32_t rate_hz, double ppm)
 {
 	struct loop l;

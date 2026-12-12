@@ -33,7 +33,7 @@
 _Static_assert(TT_SYNC_AIR_US == 88 && TT_SYNC_SLOT_US == 138, "a SYNC, PRINCIPLE.md");
 _Static_assert(TT_SLOTS_AT_US == 582 && TT_SLOT_US == 204, "the slots, PRINCIPLE.md");
 _Static_assert(TT_MISS_AT_US == 13434 && TT_MISS_US == 154, "the MISS, PRINCIPLE.md");
-_Static_assert(TT_PASS_WINDOW_US >= 2070 && TT_PASS_WINDOW_US < 2080, "a PASS window, 2,07 ms");
+_Static_assert(TT_PASS_WINDOW_US >= 2070 && TT_PASS_WINDOW_US < 2080, "a PASS window, 2.07 ms");
 _Static_assert(TT_HERE_AT_US(SEARCH_WINDOWS - 1u) + STRELKA_AIR_US(HERE_BODY_BYTES) +
 	       TT_SYNC_AIR_US < STRELKA_PERIOD_US, "the last HERE ends before the next CALL");
 

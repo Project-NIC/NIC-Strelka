@@ -65,10 +65,10 @@ preamble 2 | address 4 | who 1 | length 1 | S0 1 | period 4 | state 2 | body | C
 |---|---|
 | preamble | 0xAAAA or 0x5555, the radio's own, two bytes with PCNF0.PLEN set to 16 bits — at 2 Mbit/s the radio's default is 8 bits |
 | address | the set's, heard by the set alone — the radio's base of 3 B and its prefix; or the search's, 0x52E6B438, the same in every firmware, for a new Belka |
-| who | bits 7–6 the sender, 0 a Povodok, 1 a Povodok repeating, in its SYNC alone, 2 a Belka, 3 free; bits 5–0 a Belka's number, 1–63, 0 a new Belka; a Povodok's in bits 1–0, 0–3, and in the first Povodok's SYNC bits 5–2 the flight to Povodok k, the period's number mod 4 being k, in ticks of 62,5 ns, 0 not yet measured (*The clock loop*); in a repeating Povodok's SYNC bits 3–2 the first its time comes from, a lower number than its own, bits 5–4 zero; zeros in a Povodok's other packets; the radio's S0 field |
+| who | bits 7–6 the sender, 0 a Povodok, 1 a Povodok repeating, in its SYNC alone, 2 a Belka, 3 free; bits 5–0 a Belka's number, 1–63, 0 a new Belka; a Povodok's in bits 1–0, 0–3, and in the first Povodok's SYNC bits 5–2 the flight to Povodok k, the period's number mod 4 being k, in ticks of 62.5 ns, 0 not yet measured (*The clock loop*); in a repeating Povodok's SYNC bits 3–2 the first its time comes from, a lower number than its own, bits 5–4 zero; zeros in a Povodok's other packets; the radio's S0 field |
 | length | the period, the state and the body, 255 B at most, so that the radio finds the CRC; the radio's LENGTH field |
 | S0 | what the packet carries, two nibbles, below; the radio's S1 field, 8 bits |
-| period | the period's number, the set's common time, the same 4 B the record carries — 2,7 years of periods before it wraps |
+| period | the period's number, the set's common time, the same 4 B the record carries — 2.7 years of periods before it wraps |
 | state | from a Povodok the set's, from a Belka its own, below |
 | body | by the packet, below |
 | CRC | the radio's |
@@ -203,7 +203,7 @@ set's time listens a second on its own channel, then a second on the others, a p
 <!-- calc:radio-channels -->
 32 Belkas, each measuring a channel a period, go through the set's 39 in 2 periods, 40 ms; a Belka
 that lost the set listens a period on each of the set's other 38, the set's own between each, all in
-1,5 s.
+1.5 s.
 <!-- /calc -->
 
 **A Belka takes its time from any SYNC it hears**, of the lowest first it has heard in the last five
@@ -226,7 +226,7 @@ come from the low-g, and in a period the low-g clipped in from the high-g, the w
 the same channel, its S0 then 3 or 6 in the place of 4 or 5: a hoof's strike is seen whole, at the
 high-g's step, the radio the same. The quaternion is "the smallest three": the largest of its four
 components, kept positive, is named by 2 bits and left out, the other three go in 10 bits each,
-±1/√2 as ±511, an error under 0,2° a component. **The slots are fixed:** slot k for the Belka
+±1/√2 as ±511, an error under 0.2° a component. **The slots are fixed:** slot k for the Belka
 numbered k, 1–63, a missing number's slot silent — nothing compacted, nothing sent to the Belkas to
 set it — and every slot as long as the longest LIVE, so that nothing moves when the live view
 changes:
@@ -243,7 +243,7 @@ changes:
 
 <!-- calc:radio-slots -->
 Every slot is 204 µs: the raw steps at 100 Hz, 42 B and 168 µs on the air, and the gap of 36 µs; a
-shorter packet goes in the same slot. The SYNCs and 63 slots take 13,4 ms of the 20 ms period,
+shorter packet goes in the same slot. The SYNCs and 63 slots take 13.4 ms of the 20 ms period,
 whatever the live view; 95 slots would fit.
 <!-- /calc -->
 
@@ -257,16 +257,16 @@ three Povodoks round the animal, up to 30 m apart, hear each other in the open a
 one side or another, the measurement deciding (*The reach*, below); four are the most:
 
 <!-- calc:radio-pass -->
-After the 63 slots, the MISS takes 154 µs; the 3 other Povodoks then have 2,07 ms each and the
-measurement the period's last 0,2 ms. A Povodok passes 16 missed Belkas in its window at raw 100 Hz,
+After the 63 slots, the MISS takes 154 µs; the 3 other Povodoks then have 2.07 ms each and the
+measurement the period's last 0.2 ms. A Povodok passes 16 missed Belkas in its window at raw 100 Hz,
 28 B each, 38 as quaternions: three Povodoks besides the first pass 48 a period, two 32 — every one
-of 32 Belkas even when the first hears none. The MISS and the PASSes take some 6,4 ms of every 20.
+of 32 Belkas even when the first hears none. The MISS and the PASSes take some 6.4 ms of every 20.
 <!-- /calc -->
 
 It is little to pass on:
 
 <!-- calc:radio-out -->
-Out of Povodok, 32 Belkas at 100 Hz send 13 kB/s as quaternions and 38 kB/s raw, 0,31 Mbit/s — under
+Out of Povodok, 32 Belkas at 100 Hz send 13 kB/s as quaternions and 38 kB/s raw, 0.31 Mbit/s — under
 a hundredth of the Wi-Fi's 86 Mbit/s on the air and of USB's 480 Mbit/s.
 <!-- /calc -->
 
@@ -304,7 +304,7 @@ its disk, and a Povodok by its own link ([`FIRMWARE.md`](FIRMWARE.md), *What a u
 <!-- calc:radio-search -->
 A HERE is 26 B, its chip's ID whole; with the gap a window of 140 µs, 138 after the CALL in a
 period, so that its number, one of 65 536, falls in one of 475 periods: every new Belka is heard
-once in 9,5 s. Two of 32 draw the same number 0,8 % of the time, and draw again.
+once in 9.5 s. Two of 32 draw the same number 0.8 % of the time, and draw again.
 <!-- /calc -->
 
 From the nRF54LM20A's sheet (datasheet v1.0): 2 Mbit/s on air; the packet's fields in the order the
@@ -326,7 +326,7 @@ and a card twice the size holds twice as long.
 Each session is a file on the card's own file system: FAT32 on a card of up to 32 GB and exFAT
 above, as the SD standard has them formatted, both read by FatFs in Zephyr; named by the session's
 number and the Belka's. A file stops under 2 GiB and the record goes on in its next part
-([`RECORD.md`](RECORD.md), *The file*): a part holds 1,1 h of the raw 32 kHz, and any examination at
+([`RECORD.md`](RECORD.md), *The file*): a part holds 1.1 h of the raw 32 kHz, and any examination at
 the lower rates; its room is taken in one run at the start and its length saved every 3 s, so that a
 power cut loses 3 s at most. The card is formatted only at the application's word.
 <!-- /calc -->
@@ -339,16 +339,16 @@ power cut loses 3 s at most. The card is formatted only at the application's wor
 | 200 Hz | 27 days |
 | 400 Hz | 13 days |
 | 500 Hz | 11 days |
-| 1 kHz | 5,4 days |
-| 2 kHz | 2,7 days |
-| 4 kHz, raw | 32,4 h |
-| 8 kHz, raw | 16,2 h |
-| 16 kHz, raw | 8,1 h |
-| 32 kHz, raw | 4,0 h |
+| 1 kHz | 5.4 days |
+| 2 kHz | 2.7 days |
+| 4 kHz, raw | 32.4 h |
+| 8 kHz, raw | 16.2 h |
+| 16 kHz, raw | 8.1 h |
+| 32 kHz, raw | 4.0 h |
 <!-- /calc -->
 
 <!-- calc:memory-rate -->
-The card's bus, 8 MHz, carries some 1,0 MB/s against the record's 549 kB/s at the sensor's 32 kHz
+The card's bus, 8 MHz, carries some 1.0 MB/s against the record's 549 kB/s at the sensor's 32 kHz
 raw. The card pauses at the end of a write, busy at most 250 ms for SDHC and 500 ms for SDXC; the
 record waits meanwhile in a buffer of 128 KB of the processor's 512 KB, which bears SDXC's longest
 pause up to some 15 kHz and 239 ms at 32 kHz; a longer pause drops a block, its gap seen in the
@@ -409,9 +409,9 @@ assumed (`calc/params.py`); the first boards decide.
 <!-- calc:download -->
 | the set's record | over the radio, ESB | a Belka on its cable | the set in the dock, at once |
 |---|---|---|---|
-| 32 Belkas × 15 min at 100 Hz, 50 MB | 4 min | 1,5 s | 1,5 s |
-| 32 Belkas × 1 h at 100 Hz, 198 MB | 17 min | 6,2 s | 6,2 s |
-| 32 Belkas × 1 h at 1 kHz, 2,0 GB | 2,8 h | 1 min | 1 min |
+| 32 Belkas × 15 min at 100 Hz, 50 MB | 4 min | 1.5 s | 1.5 s |
+| 32 Belkas × 1 h at 100 Hz, 198 MB | 17 min | 6.2 s | 6.2 s |
+| 32 Belkas × 1 h at 1 kHz, 2.0 GB | 2.8 h | 1 min | 1 min |
 <!-- /calc -->
 
 ## The current — rough
@@ -432,12 +432,12 @@ left out; on its cable Povodok runs on the cable, its cell resting.
 <!-- calc:power -->
 | unit | current, low | current, high | the cell lasts |
 |---|---|---|---|
-| Belka, 100 Hz into its card | 2,6 mA | 5,2 mA | 140 h to 279 h |
-| Belka, 1 kHz into its card | 3,3 mA | 8,2 mA | 88 h to 215 h |
+| Belka, 100 Hz into its card | 2.6 mA | 5.2 mA | 140 h to 279 h |
+| Belka, 1 kHz into its card | 3.3 mA | 8.2 mA | 88 h to 215 h |
 | Zvjozdočka, 32 kHz raw | 30 mA | 104 mA | 7 h to 24 h |
-| Kryska, 400 Hz into its SD NAND | 2,5 mA | 4,4 mA | 23 h to 39 h for each 100 mAh |
-| Kryska, 2 kHz | 3,0 mA | 5,7 mA | 18 h to 34 h for each 100 mAh |
-| Povodok, Wi-Fi off | 4,7 mA | 6,8 mA | 146 h to 212 h for each 1 000 mAh |
+| Kryska, 400 Hz into its SD NAND | 2.5 mA | 4.4 mA | 23 h to 39 h for each 100 mAh |
+| Kryska, 2 kHz | 3.0 mA | 5.7 mA | 18 h to 34 h for each 100 mAh |
+| Povodok, Wi-Fi off | 4.7 mA | 6.8 mA | 146 h to 212 h for each 1 000 mAh |
 | Povodok, Wi-Fi on | 61 mA | 64 mA | 16 h for each 1 000 mAh |
 <!-- /calc -->
 
@@ -463,34 +463,34 @@ where the animal's own body would hide it from the Belkas on its far side. To th
 or the computer, Wi-Fi at 5 GHz or a USB lead: the access point's reach, not the set's.
 
 **The power.** The radio sends +5 dBm by default, under the 10 dBm e.i.r.p. below which the norm for
-the 2,4 GHz band, EN 300 328, asks nothing of a radio's share of the time nor that it listen before
+the 2.4 GHz band, EN 300 328, asks nothing of a radio's share of the time nor that it listen before
 it sends. The full +8 dBm is a setting, for the far case: the set then keeps the norm's terms for
 equipment that does not adapt — no sequence of sending longer than 10 ms, a gap after each as long
-and 3,5 ms at least, its use of the medium under 10 % — which a measurement's timetable keeps, and a
+and 3.5 ms at least, its use of the medium under 10 % — which a measurement's timetable keeps, and a
 download, a Belka sending most of the time, does not: the download goes at the default power alone.
 The channel move is the set's own, against the interference, not the norm's.
 
 <!-- calc:link-power -->
-By default the radio sends +5 dBm, with the BM20F's antenna some +9,2 dBm e.i.r.p., under the 10 dBm
-above which EN 300 328 asks adaptivity or limits on a radio that does not adapt; the budget 96,5 dB
-against −91,5 dBm received. The full +8 dBm, +12,2 dBm e.i.r.p., adds 3 dB. Kryska's BM20M radiates
-some 6 dB less than the BM20F from the same power (+6,65 dBm against +12,61 from +8,37, the BM20C
+By default the radio sends +5 dBm, with the BM20F's antenna some +9.2 dBm e.i.r.p., under the 10 dBm
+above which EN 300 328 asks adaptivity or limits on a radio that does not adapt; the budget 96.5 dB
+against −91.5 dBm received. The full +8 dBm, +12.2 dBm e.i.r.p., adds 3 dB. Kryska's BM20M radiates
+some 6 dB less than the BM20F from the same power (+6.65 dBm against +12.61 from +8.37, the BM20C
 specification v1.00, the model summaries), its e.i.r.p. the further under, its reach the shorter;
 the WM02C20C's own is not yet published.
 <!-- /calc -->
 
 <!-- calc:link-mu -->
-At the full power, 17 mW e.i.r.p., a Belka measuring sends 168 µs a period, a duty cycle of 0,84 %
-and a medium utilisation of 0,14 %, and a Povodok 2,16 ms at most, 10,8 % and 1,8 % — under the 10 %
-the norm allows equipment that does not adapt. The norm's test counts a silence under 3,5 ms into
+At the full power, 17 mW e.i.r.p., a Belka measuring sends 168 µs a period, a duty cycle of 0.84 %
+and a medium utilisation of 0.14 %, and a Povodok 2.16 ms at most, 10.8 % and 1.8 % — under the 10 %
+the norm allows equipment that does not adapt. The norm's test counts a silence under 3.5 ms into
 the sequence, so a Povodok's PASS window and its next SYNC may be one Tx-sequence: the longest the
-third Povodok's, 4,7 ms with what lies between them, under the 10 ms allowed, with the rest of the
+third Povodok's, 4.7 ms with what lies between them, under the 10 ms allowed, with the rest of the
 period silent after it; the duty cycles are what the maker declares. A Belka giving its record by
 ESB sends 88 % of the time, 15 %, so a download goes at the default power alone.
 <!-- /calc -->
 
-The loss in free space at 2,44 GHz against the module's budget at 2 Mbit/s and the default power;
-and what is left when a body stands across the path — a person takes up to 40 dB at 2,45 GHz
+The loss in free space at 2.44 GHz against the module's budget at 2 Mbit/s and the default power;
+and what is left when a body stands across the path — a person takes up to 40 dB at 2.45 GHz
 ([Cotton, McKernan and Scanlon](https://research.ucc.ie/en/publications/received-signal-characteristics-of-outdoor-body-to-body-communica/)),
 and a path straight through a body is lost — about 120 dB over 30 cm, as cited by
 [Wang, Yang, Zhang and Jiang](https://arxiv.org/pdf/1801.09224) — so the wave creeps round it, and
@@ -513,30 +513,30 @@ grid by their stamps ([`FIRMWARE.md`](FIRMWARE.md), *The sensor and its clock*);
 which steers a sensor's clock to the set's SYNCs, is kept in the code and pin 9 on every board, for
 a sensor that wants it. CLKIN, 32 kHz, is 500 ticks of the 16
 MHz peripheral clock, which the module's 32 MHz crystal drives (nRF54LM20A datasheet v1.0, 3.3); one
-period made a tick longer or shorter, 62,5 ns, moves the grid by that much, so a correction of 30
+period made a tick longer or shorter, 62.5 ns, moves the grid by that much, so a correction of 30
 ppm is one tick every 67 of CLKIN's periods. The SYNC's arrival is stamped in hardware, a timer
 captured through DPPI; the SYNC names its Povodok, so the Belka takes off that Povodok's place in
-the period. Its error is taken as 0,5 µs, a bit at 2 Mbit/s, the bridge from the radio's domain to
+the period. Its error is taken as 0.5 µs, a bit at 2 Mbit/s, the bridge from the radio's domain to
 the timer's some 250 to 500 ns and its variation some 125 ns by Nordic's answer (DevZone 129531), a
 Povodok's own lock on the first's within it; on the nRF52832 a timer captured by PPI at a packet's
 address kept a unit within 1 µs of its master while it heard every sync packet, 30 a second
 ([Cappelle et al., 2023](https://arxiv.org/abs/2309.14867), *Results*); stamped by a Bluetooth LE
-stack in the application instead, on the same chip, two units agreed within 2,09 ms on average and
+stack in the application instead, on the same chip, two units agreed within 2.09 ms on average and
 10 ms at most ([Hilmersson and Gummesson,
 2016](https://lup.lub.lu.se/student-papers/search/publication/8884959), table 4.4) — the layer the
 stamp is taken in deciding it. The loop: the first second of SYNCs measures the frequency; then a PI
-loop of 0,1 Hz, damped at 0,707, keeps the phase; a period without a SYNC holds the frequency.
+loop of 0.1 Hz, damped at 0.707, keeps the phase; a period without a SYNC holds the frequency.
 Simulated in `calc/clock.py`, inputs in `calc/params.py`:
 
 <!-- calc:clock -->
 | the case | how far a Belka's samples lie from the set's grid |
 |---|---|
-| free-running, the crystals 40 ppm apart | 2,4 ms a minute |
-| locked within 1 µs, from the first SYNC | 1,0 s |
-| locked, 10 % of the periods without a SYNC | 0,07 µs RMS, 0,21 µs at most |
-| 1 s without a SYNC | 0,16 µs at most |
-| 5 s without a SYNC | 0,59 µs at most |
-| 10 s without a SYNC | 1,5 µs at most |
+| free-running, the crystals 40 ppm apart | 2.4 ms a minute |
+| locked within 1 µs, from the first SYNC | 1.0 s |
+| locked, 10 % of the periods without a SYNC | 0.07 µs RMS, 0.21 µs at most |
+| 1 s without a SYNC | 0.16 µs at most |
+| 5 s without a SYNC | 0.59 µs at most |
+| 10 s without a SYNC | 1.5 µs at most |
 <!-- /calc -->
 
 A sample lasts 10 ms at 100 Hz and 1 ms at the sensor's 1 kHz. Locked, the units agree within a
@@ -575,7 +575,7 @@ enable to its drive being ready and is kept on 45 ms at least, the accelerometer
 
 The motion to be seen is millimetres: the trunk's vertical movement, its two lowest and two
 highest points compared stride by stride; one low-cost IMU agreed with an established system to
-±6,6 mm for MinDiff and ±4,3 mm for MaxDiff ([`ANALYSIS.md`](ANALYSIS.md)). What the sensor's
+±6.6 mm for MinDiff and ±4.3 mm for MaxDiff ([`ANALYSIS.md`](ANALYSIS.md)). What the sensor's
 noise leaves in that displacement, a stride: the accelerometer's white noise integrated twice
 from half the stride's frequency up to half the record's rate, and the gyro's tilt, wandering
 for 10 s, turning a generous 1 g sideways into the vertical (`calc/noise.py`):
@@ -583,9 +583,9 @@ for 10 s, turning a generous 1 g sideways into the vertical (`calc/noise.py`):
 <!-- calc:noise -->
 | the motion | its stride | the accelerometer's noise | the gyro's tilt, leaked |
 |---|---|---|---|
-| a cow at the walk | 0,8 Hz | 0,04 mm | 0,11 mm |
-| a horse at the trot | 1,5 Hz | 0,02 mm | 0,03 mm |
-| a dog at the trot | 2,5 Hz | 0,01 mm | 0,01 mm |
+| a cow at the walk | 0.8 Hz | 0.04 mm | 0.11 mm |
+| a horse at the trot | 1.5 Hz | 0.02 mm | 0.03 mm |
+| a dog at the trot | 2.5 Hz | 0.01 mm | 0.01 mm |
 <!-- /calc -->
 
 **The noise is a hundredth of what is measured, or less**, with any of the sensors; the second
@@ -611,9 +611,9 @@ the cannon of galloping Thoroughbreds read, trial by trial, some 80–210 g at t
 at the cannon, 98 % of the hoof's signal power under 250 Hz ([Bruce et al.,
 2026](https://doi.org/10.1186/s12917-026-05376-0), *Methods* and Fig. 4); on the hoof wall at ±500 g
 and 5 kHz, of 41 183 strides on turf and an artificial track an impact passed 320 g on some axis in
-2,1 %, 4,6 % on turf and 0,3 % on the artificial track, most often on the hind hooves, and 200 g in
-10,4 % — counted from the study's own data ([Horan et al.,
+2.1 %, 4.6 % on turf and 0.3 % on the artificial track, most often on the hind hooves, and 200 g in
+10.4 % — counted from the study's own data ([Horan et al.,
 2022](https://doi.org/10.3390/ani12172161), its supplementary file). The hoof's build so clips at a
 gallop's hardest strikes on turf, as the classic's ±16 g does on the cannon. At the walk the hoof
-reads some 3–5 g and the cannon 1,4–3 g ([Greco-Otto et al.,
+reads some 3–5 g and the cannon 1.4–3 g ([Greco-Otto et al.,
 2019](https://doi.org/10.1186/s12917-019-2075-6), table 1).

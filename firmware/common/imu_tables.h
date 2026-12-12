@@ -49,7 +49,7 @@ const char *imu_sheet_of(uint8_t kind);
 uint8_t imu_acc_channel_of(uint8_t kind, uint16_t acc_g);
 uint32_t imu_acc_step_ng_of(uint8_t kind, uint16_t acc_g);
 uint32_t imu_gyro_step_ndps_of(uint8_t kind, uint16_t gyro_dps);
-/* the temperature register in 0,01 °C, by the chip's own scale */
+/* the temperature register in 0.01 °C, by the chip's own scale */
 int16_t imu_temp_centi_of(uint8_t kind, int16_t raw);
 
 /* the ICMs' codes: GYRO_CONFIG0 / ACCEL_CONFIG0 bits 3:0, and the full-scale steps below the top */

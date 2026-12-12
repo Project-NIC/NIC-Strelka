@@ -205,7 +205,7 @@ int main(void)
 	      TT_MEASURE_AT_US);
 	OK("the period's timetable");
 
-	/* a turn in 4 B: a few quaternions packed and unpacked within 0,003 a component */
+	/* a turn in 4 B: a few quaternions packed and unpacked within 0.003 a component */
 	{
 		const float q[][4] = { { 1, 0, 0, 0 }, { 0.5f, 0.5f, 0.5f, 0.5f },
 				       { -0.7f, 0.1f, 0.7f, 0.1f }, { 0.2f, -0.9f, 0.3f, 0.1f } };

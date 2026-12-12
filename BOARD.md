@@ -43,11 +43,11 @@ the signals, what the processor talks to.
 ## The core — the same on every board
 
 **J1, the contact**, Promax's five-pin magnetic pair, 1 A: the NF2347-05B potted into the lid from
-the inside, IPX5 so by Promax's answer, 27,2 × 8,0 mm, its face 1,2–1,3 mm over its flange of 2,2,
-its body 4,0 under it and its pins 0,5 below,
-some 7,4 mm in all, its pins of 0,6 mm through the board, pads of 1,6 mm on holes of 0,8 (the
-NF2347-05B's drawing); the NC2347-05B on the cable, 26,7 × 7,5 × 7,2 mm
-([Promax](https://promaxpogopin.com/magnetic-connectors/waterproof/)), its five pins at 2,2 mm, pin
+the inside, IPX5 so by Promax's answer, 27.2 × 8.0 mm, its face 1.2–1.3 mm over its flange of 2.2,
+its body 4.0 under it and its pins 0.5 below,
+some 7.4 mm in all, its pins of 0.6 mm through the board, pads of 1.6 mm on holes of 0.8 (the
+NF2347-05B's drawing); the NC2347-05B on the cable, 26.7 × 7.5 × 7.2 mm
+([Promax](https://promaxpogopin.com/magnetic-connectors/waterproof/)), its five pins at 2.2 mm, pin
 1 at the mark on its face (the NC2347-05B's drawing). Its magnets' poles opposite, S at one end
 and N at the other, so the pair mates one way round alone; wired symmetric besides: pin 1 VBUS, 2
 D+, 3 GND, 4 D−, 5 VBUS, so that a plug forced on turned round meets VBUS with VBUS and GND with
@@ -57,15 +57,15 @@ drawings). Kryska carries it for now, a smaller pair of four contacts to be foun
 ([`STATUS.md`](STATUS.md)).
 
 **D1, the TVS at the inlet**, from VBUS to GND: SMF12CA, two-way, standing off 12 V either way,
-breaking down at 13,3–14,7 V, clamping 19,9 V at 10,1 A (Hongjiacheng's SMF sheet, Rev 2.2) —
+breaking down at 13.3–14.7 V, clamping 19.9 V at 10.1 A (Hongjiacheng's SMF sheet, Rev 2.2) —
 under the 22 V U2's VBUS bears (the nPM1300's product specification v1.1, table 5).
 
 **D2, the ESD guard on the USB pair**, at the contact's pads 2 and 4: Hongjiacheng's H5VUT2U in
 SOT-23 — pins 1 and 2 to D+ and D−, 3 to GND, the clamp from pin 1 or 2 to pin 3 — standing off
-5,0 V, breaking down at 6,0–9,0 V, 0,6 pF from a line to GND and 0,3 pF between the lines,
+5.0 V, breaking down at 6.0–9.0 V, 0.6 pF from a line to GND and 0.3 pF between the lines,
 ±20 kV by contact, 9 V clamped at 1 A (its sheet, ESD-NOV.2023-A1), a JLCPCB preferred part;
-the pair's 3,6 V at most lies under its stand-off. TI's
-TPD2E2U06DCKR, in SC-70 with the same pins, 1,5 pF a line, made for USB 2.0's 480 Mbit/s (TI
+the pair's 3.6 V at most lies under its stand-off. TI's
+TPD2E2U06DCKR, in SC-70 with the same pins, 1.5 pF a line, made for USB 2.0's 480 Mbit/s (TI
 SLLSEG9C), is the extended part it replaced.
 
 ### U2 — the PMIC
@@ -88,15 +88,15 @@ LEDs, VBUSOUT and load switch 2 all in use, which the minimal configuration has 
 | 3, 5 | SW1, SW2 | open |
 | 2, 6 | PVSS1, PVSS2 | GND |
 | 17, 16 | VSET1, VSET2 | GND |
-| 19 | VBAT | BAT, the cell's plus: C7 2,2 µF |
+| 19 | VBAT | BAT, the cell's plus: C7 2.2 µF |
 | 18 | NTC | NTC, the cell's thermistor |
 | 15 | SHPHLD | HALL_A, magnet A's switch U8 |
 | 7 | GPIO0 | PMIC_INT, to P0.00 |
 | 8–11 | GPIO1–GPIO4 | open |
 | 12 | VDDIO | the rail, +3V0, on Povodok +3V3: C8 100 nF |
 | 13, 14 | SDA, SCL | SDA, SCL: P0.03 and P0.04, R9 and R8 10 kΩ to the rail |
-| 25 | LED0 | LED_R, through R17 1,5 kΩ to D3's red cathode |
-| 26 | LED1 | LED_G, through R18 1,5 kΩ to D3's green cathode |
+| 25 | LED0 | LED_R, through R17 1.5 kΩ to D3's red cathode |
+| 26 | LED1 | LED_G, through R18 1.5 kΩ to D3's green cathode |
 | 27 | LED2 | open |
 | 23, 24 | CC1, CC2 | open |
 | 28, 29 | LSIN1, LSOUT1 | GND |
@@ -107,26 +107,26 @@ LEDs, VBUSOUT and load switch 2 all in use, which the minimal configuration has 
 - **The power path** (6.2.10): on the cable VBUS feeds VSYS and the cell charges from what is
   left, the board's load first; the cell, once full, is parted from VSYS; off the cable the cell
   feeds VSYS through 160 mΩ (RONCHARGER). VSYS carries VBUS unregulated while the cable is in
-  (6.1.1), 300 mΩ from it (RON), cut above 5,5 V (VBUSOVP): what hangs on VSYS bears it — the
-  LDOs' 6,0 V (SBVS338H, the recommended conditions), the light.
+  (6.1.1), 300 mΩ from it (RON), cut above 5.5 V (VBUSOVP): what hangs on VSYS bears it — the
+  LDOs' 6.0 V (SBVS338H, the recommended conditions), the light.
 - **The USB input** is limited to 100 mA from the PMIC's every reset — its power-on, ship mode left
-  — until the firmware raises it, to 1,5 A at most (6.1.3); a cable plugged in again takes the
+  — until the firmware raises it, to 1.5 A at most (6.1.3); a cable plugged in again takes the
   startup limit the firmware has written, VBUSINILIMSTARTUP (6.1.8.1); CC1 and CC2 are left open,
   the contact having none, "If USB Type-C configuration is not used, CC1 and CC2 can be left
   floating".
-- **VBUSOUT** feeds the module's VBUS, guarded against over- and undervoltage, through 7,5 Ω
-  (6.1.5); the nRF54LM20A takes from it its 3,3 V regulator for the USB's lines alone (its
+- **VBUSOUT** feeds the module's VBUS, guarded against over- and undervoltage, through 7.5 Ω
+  (6.1.5); the nRF54LM20A takes from it its 3.3 V regulator for the USB's lines alone (its
   datasheet v1.0, 5.9.1). Nordic confirms it a common and supported use for an nRF5x's VBUS, the
   sheet's "only for host sensing" (8.3) meaning no generic supply drawn from it (DevZone); the
   regulator's current from VBUS is published nowhere and is measured on the kit
   ([`STATUS.md`](STATUS.md), *Awaiting measurement*). At the module's VBUS, **C4, 10 µF**, some
-  6,9 µF kept at 5,5 V: Nordic's reference puts 4,7 µF at the chip's VBUS behind 2,2 Ω (the
+  6.9 µF kept at 5.5 V: Nordic's reference puts 4.7 µF at the chip's VBUS behind 2.2 Ω (the
   nRF54LM20A datasheet v1.0, figure 189 and table 88, C11 and R1), and Fanstel's evaluation board
-  the same (the BM20C specification v1.00, EV-BM20BC, page 2); VBUSOUT's own 7,5 Ω stands for the
+  the same (the BM20C specification v1.00, EV-BM20BC, page 2); VBUSOUT's own 7.5 Ω stands for the
   resistor. The PMIC's application example puts 1 µF there (figure 54), C3 here, at U2.
 - **The off is ship mode**, 370 nA (IQSHIP, table 4): the cell parted from the board. It is left
   by SHPHLD held low for 96 ms, as reset, 16–3 008 ms as the firmware sets it, or by VBUS rising
-  over 3,9 V (VBUSPOR) — magnet A or the cable (7.4); the firmware enters it, once the cable is
+  over 3.9 V (VBUSPOR) — magnet A or the cable (7.4); the firmware enters it, once the cable is
   out. The cable thus wakes every unit; what each does then is the firmware's
   ([`FIRMWARE.md`](FIRMWARE.md)).
 - **SHPHLD, magnet A**: U8's open drain, pulled up inside by 50 kΩ to the higher of VBAT and VBUS
@@ -136,11 +136,11 @@ LEDs, VBUSOUT and load switch 2 all in use, which the minimal configuration has 
   power-cycles the board (tRESETBUT, 7.5), left on as it is reset: the rescue of a unit whose
   firmware hangs in its glued box ([`FIRMWARE.md`](FIRMWARE.md), *The magnets and the light*).
 - **The charger** is off from power-on until the firmware enables it (BCHGENABLESET, reset 0):
-  LiFePO4 to 3,50–3,65 V, Li-ion to 4,00–4,45 V, in steps of 50 mV, 32–800 mA in steps of 2 mA
-  (6.2.12); its end voltage as reset is 3,60 V, a LiFePO4 one (BCHGVTERM and BCHGVTERMR, reset
-  0x02). A cell under 2,9 V is charged at a tenth of the current, for 10 min at the most; then
+  LiFePO4 to 3.50–3.65 V, Li-ion to 4.00–4.45 V, in steps of 50 mV, 32–800 mA in steps of 2 mA
+  (6.2.12); its end voltage as reset is 3.60 V, a LiFePO4 one (BCHGVTERM and BCHGVTERMR, reset
+  0x02). A cell under 2.9 V is charged at a tenth of the current, for 10 min at the most; then
   the charger stops with its error, cleared by the cable taken out and put in again or by the
-  host (6.2.4, 6.2.7, 6.2.12); BCHGVTRICKLESEL moves the threshold to 2,5 V. The cell's NTC,
+  host (6.2.4, 6.2.7, 6.2.12); BCHGVTRICKLESEL moves the threshold to 2.5 V. The cell's NTC,
   10 kΩ and B 3 380 K between 25 and 50 °C (table 12), stops the charger out of its window; the
   cell feeds up to 1 A, the higher of the two limits, as reset (table 16; BCHGISETDISCHARGEMSB,
   reset 0xCF). Each board's settings are in its section.
@@ -157,38 +157,38 @@ LEDs, VBUSOUT and load switch 2 all in use, which the minimal configuration has 
   the ground plane, no resistor in it.
 - **Its capacitors** are Nordic's (tables 40–42): C1 1 µF at VBUS, C3 1 µF at VBUSOUT, C5 10 µF at
   VSYS and PVDD — the bucks unused wired as its minimal configuration, VOUT1, VOUT2 and PVDD on
-  VSYS, SW1 and SW2 open, VSET1 and VSET2 grounded (figure 58) — C7 2,2 µF at VBAT, C8 100 nF at
+  VSYS, SW1 and SW2 open, VSET1 and VSET2 grounded (figure 58) — C7 2.2 µF at VBAT, C8 100 nF at
   VDDIO.
 - **Load switch 2 feeds the sensor**, LSIN2 on the rail and LSOUT2 the net +3V0_SEN: 200 mΩ,
-  100 mA, its input from 1,0 V to VSYS (6.4.1, table 23), off from a reset and switched by a
+  100 mA, its input from 1.0 V to VSYS (6.4.1, table 23), off from a reset and switched by a
   register over the TWI, no pin of the processor's (6.4). On, the net rises under the switch's
   soft start, 10 mA from a reset; off, it is pulled down through 2 kΩ, RLSPD, once the firmware
-  has set that (LDSWCONFIG, 6.4.3.8). At the 0,9 mA a sensor draws at the most it loses 0,2 mV.
+  has set that (LDSWCONFIG, 6.4.3.8). At the 0.9 mA a sensor draws at the most it loses 0.2 mV.
   Its own current while on is in no table and is measured on the kit ([`STATUS.md`](STATUS.md),
   *Awaiting measurement*). Load switch 1 is not used, its pins grounded; Povodok, with no
   sensor, has both grounded.
-- **From the cell**: running, the PMIC's own 0,8 µA with no buck loaded (IQBAT, table 4); off,
-  370 nA, and U8's 1,6 µA, **some 2 µA** in all.
+- **From the cell**: running, the PMIC's own 0.8 µA with no buck loaded (IQBAT, table 4); off,
+  370 nA, and U8's 1.6 µA, **some 2 µA** in all.
 
 **U8 and U9, the magnets' switches**, TI DRV5032ZE, Hall switches of open drain, SOT-23: pin 1
 VCC, 2 OUT, 3 GND (SLVSDC7H, table 5-1), 100 nF at each VCC (TI: "at least 0.1 µF"). **U8,
 magnet A**, VCC on BAT with C9, so that it works with the board off; its OUT on HALL_A, U2's
 SHPHLD. **U9, magnet B**, VCC on the rail with C10, its OUT, MAG_B, to P0.02, held up by the
-processor pin's own pull-up, 12–16 kΩ (the nRF54LM20A datasheet, 11.7.1), some 0,2 mA only while
+processor pin's own pull-up, 12–16 kΩ (the nRF54LM20A datasheet, 11.7.1), some 0.2 mA only while
 the magnet is held. Both poles, operating from ±33 to ±63 mT and released from ±30 to ±58 mT
-(6.6): a strong magnet held at the mark, not a stray one. The field sampled at 20 Hz (13,3–37),
-a magnet seen within 75 ms; 1,6 µA each at 3 V, 3,5 µA at most. They sit low in the box at its
+(6.6): a strong magnet held at the mark, not a stray one. The field sampled at 20 Hz (13.3–37),
+a magnet seen within 75 ms; 1.6 µA each at 3 V, 3.5 µA at most. They sit low in the box at its
 two opposite sides, each under a mark, some 20 mm or more from the contact in the lid, whose
 magnets could otherwise close them.
 
-**D3, the light**, Lite-On's LTST-C195KGJRKT, red and green in 1,6 × 1,5 mm: pads 1 and 2, the
+**D3, the light**, Lite-On's LTST-C195KGJRKT, red and green in 1.6 × 1.5 mm: pads 1 and 2, the
 anodes, on VSYS; pad 3, the green cathode, to U2's LED1; pad 4, the red cathode, to U2's LED0
-(Lite-On's sheet, the polarity drawing), each cathode through its resistor, **R17 and R18, 1,5 kΩ**.
-U2's drivers hold 5 mA only while their pin keeps 0,5 V (table 25); the resistor takes that from
+(Lite-On's sheet, the polarity drawing), each cathode through its resistor, **R17 and R18, 1.5 kΩ**.
+U2's drivers hold 5 mA only while their pin keeps 0.5 V (table 25); the resistor takes that from
 them, and a driver left so is a switch, as in the open-drain use Nordic gives with a pull-up
 resistor (6.5). The current is then VSYS less the forward voltage, over the resistor: some 1 mA
-from the Belka's LiFePO4 at 3,2 V, the forward voltage at 1 mA taken as some 1,8 V, below the
-sheet's 2,0 V at 20 mA; a little more from a Li-ion cell, some 2 mA on the cable, whose VBUS is
+from the Belka's LiFePO4 at 3.2 V, the forward voltage at 1 mA taken as some 1.8 V, below the
+sheet's 2.0 V at 20 mA; a little more from a Li-ion cell, some 2 mA on the cable, whose VBUS is
 VSYS's supply (6.1.1). A fifth of the light's current on the cell, and so of what its blinks take,
 and some fifth of its brightness, 25–35 mcd at 20 mA (Lite-On's sheet): seen
 indoors, faint in the sun, and less to startle an animal. The value is settled by eye on the kit.
@@ -197,12 +197,12 @@ indoors, faint in the sun, and less to startle an animal. The value is settled b
 lead.
 
 **The SWD pads**, Tag-Connect's TC2030-NL footprint for its TC2030-CTX-NL cable: six pads at
-1,27 mm and three alignment holes, no part: 1 the rail, 2 SWDIO (U1 J3), 3 NRESET (U1 G2), 4
+1.27 mm and three alignment holes, no part: 1 the rail, 2 SWDIO (U1 J3), 3 NRESET (U1 G2), 4
 SWDCLK (U1 K3), 5 GND, 6 unconnected, SWO (Tag-Connect's TC2030-CTX sheet). No paste on its pads,
 no track or via in its keep-out (the TC2030-IDC-NL footprint's notes). The cable's other end,
 ARM's 10-pin Cortex connector, goes on the development kit's Debug out, P13, which programs an
 outside board when the 10-pin's pin 3 is grounded (the kit's guide, 3.3, table 12) — the board fed
-by its own cell or cable, its rail within the 1,8–3,6 V the kit asks, the cable 10 cm at the most
+by its own cell or cable, its rail within the 1.8–3.6 V the kit asks, the cable 10 cm at the most
 (the same, 3.3). SWD serves
 the first programming and the bench; after it the firmware comes over USB through the contact.
 
@@ -257,10 +257,10 @@ domain, whose clock runs from 127 kHz, under the 400 kHz a card asks at its iden
 
 **The antenna**: the module sits at the board's edge, its antenna over a place with no copper on
 either layer, no ground plane under it and no metal within 30 mm of it, no signal line run under
-the module where it can be helped; the BM20M's antenna area 3,7 mm long, past its shield of
-10,3 mm (Fanstel's BM20C specification v1.00, *Mounting BM20C on the Host PCB* and *Notes on
-Antenna and PCB Layout*). Each board's end is sized to its module: the BM20F's 15,2 mm width at its
-antenna, the BM20M's 10,0 × 14,0 mm, the WM02C20C's 24,0 mm of length.
+the module where it can be helped; the BM20M's antenna area 3.7 mm long, past its shield of
+10.3 mm (Fanstel's BM20C specification v1.00, *Mounting BM20C on the Host PCB* and *Notes on
+Antenna and PCB Layout*). Each board's end is sized to its module: the BM20F's 15.2 mm width at its
+antenna, the BM20M's 10.0 × 14.0 mm, the WM02C20C's 24.0 mm of length.
 
 ## The Belka
 
@@ -271,7 +271,7 @@ The BM20F, a LiFePO4 cell, the sensor and the card; U2 the nPM1300, its bucks un
 | VBUS | J1 pins 1 and 5, the contact | D1, the TVS; U2 VBUS (21); TP3 | C1 1 µF and C2 100 nF at U2 |
 | VBUS_MOD | U2 VBUSOUT (22) | U1 VBUS (H7), the processor's USB supply | C3 1 µF at U2; C4 10 µF at H7 |
 | VSYS | U2 VSYS (20), with PVDD (4), VOUT1 (1) and VOUT2 (32) | U5 IN (4) and EN (3); U6 IN (4); D3's anodes; TP1 | C5 10 µF and C6 100 nF at U2; C13 1 µF at U5's input; C16 1 µF at U6's input |
-| BAT | the cell's plus through J2 | U2 VBAT (19); U8 VCC (1) | C7 2,2 µF at U2; C9 100 nF at U8 |
+| BAT | the cell's plus through J2 | U2 VBAT (19); U8 VCC (1) | C7 2.2 µF at U2; C9 100 nF at U8 |
 | NTC | the cell's thermistor through J2 | U2 NTC (18) | — |
 | +3V0 | U5 OUT (1) | U1 VDD (B8, C7, C8); U2 LSIN2 (30); U9 VCC (1); U2 VDDIO (12); R8, R9; the SWD pad 1 | C14 1 µF and C15 100 nF at U5; C11 100 µF and C12 100 nF at U1; C10 100 nF at U9; C8 100 nF at U2's VDDIO |
 | +3V0_SD | U6 OUT (1), its EN (3) from P3.06 | J3 VDD (4); R12–R16; TP2 | C17 1 µF and C18 100 nF at J3 |
@@ -279,31 +279,31 @@ The BM20F, a LiFePO4 cell, the sensor and the card; U2 the nPM1300, its bucks un
 | +3V0_IMU | FB1, the ferrite bead, from +3V0_SEN | U7 VDD (8) | C20 1 µF and C22 100 nF at U7; the pads of C21, C23 and C24, TDK's set, left empty — Zvjozdočka's |
 | GND | one plane | every ground below; the cell's minus through J2 | — |
 
-**U5 and U6, the LDOs**, TI TPS7A2030PDQNR, 3,0 V, X2SON of 1 × 1 mm: 1 OUT, 2 GND, 3 EN, 4 IN,
+**U5 and U6, the LDOs**, TI TPS7A2030PDQNR, 3.0 V, X2SON of 1 × 1 mm: 1 OUT, 2 GND, 3 EN, 4 IN,
 5 the thermal pad, joined to GND on the top layer beside pin 2, no via (SBVS338H, the pin
 functions). U5 has IN and EN on VSYS and runs always: the module, the sensor through the PMIC's
 load switch 2, magnet B's switch,
 the PMIC's VDDIO and the pull-ups; U6 has IN on VSYS and EN from P3.06, held low by 500 kΩ inside
 it until the processor drives it, and feeds the card alone. Each has 1 µF at its input, C13 and
-C16, against TI's 0,47 µF effective at the least (SBVS338H, 5.3, note 2), U6 standing by the card,
+C16, against TI's 0.47 µF effective at the least (SBVS338H, 5.3, note 2), U6 standing by the card,
 away from U2's C5. Each gives 300 mA, limited at
-360–730 mA; 6,5 µA of its own, 8,5 µA at most at 25 °C, 0,07 µA disabled; in dropout 140 mV at
+360–730 mA; 6.5 µA of its own, 8.5 µA at most at 25 °C, 0.07 µA disabled; in dropout 140 mV at
 most at 300 mA. Disabled, each discharges its output through 150 Ω; each starts in
 750–1 150 µs (tSTR). On the cable VSYS stands near VBUS, 5 V: U6 at the card's 100 mA loses
-(5,0 − 3,0) V × 0,1 A = 0,2 W, some 33 °C over its board at 166,1 °C/W (SBVS338H, 5.4).
+(5.0 − 3.0) V × 0.1 A = 0.2 W, some 33 °C over its board at 166.1 °C/W (SBVS338H, 5.4).
 
-**The charge**, set by the firmware: **3,50 V**, for the LiFePO4 cell's life, 93,2 % of its
-capacity against 98,3 % at 3,61 V (TI's SLUAAR1, table 2-1); **300 mA**, under the LFP103042's
+**The charge**, set by the firmware: **3.50 V**, for the LiFePO4 cell's life, 93.2 % of its
+capacity against 98.3 % at 3.61 V (TI's SLUAAR1, table 2-1); **300 mA**, under the LFP103042's
 standard 360 mA ([`PARTS.md`](PARTS.md)); the USB input raised to 500 mA, the charge and the
-board's load within it. The cell is used down to 3,1 V, where the firmware switches the unit off;
-the cell's own board cuts it at 2,3 V.
+board's load within it. The cell is used down to 3.1 V, where the firmware switches the unit off;
+the cell's own board cuts it at 2.3 V.
 
-**From the cell**, the board's supply: running, U2's 0,8 µA, U5's 6,5 µA, U6's 0,07 µA and the
-Hall switches' 3,2 µA, **some 10,6 µA**; off, **some 2 µA** (*U2*).
+**From the cell**, the board's supply: running, U2's 0.8 µA, U5's 6.5 µA, U6's 0.07 µA and the
+Hall switches' 3.2 µA, **some 10.6 µA**; off, **some 2 µA** (*U2*).
 
 ### U7 — the motion sensor
 
-**One land for three sensors**, LGA-14 of 2,5 × 3 mm at a pitch of 0,5 mm, pads of 0,25 × 0,475 mm
+**One land for three sensors**, LGA-14 of 2.5 × 3 mm at a pitch of 0.5 mm, pads of 0.25 × 0.475 mm
 on all three (DS13510 Rev 4, figure 33; DS14623 Rev 3, figure 31; DS-000639 v1.0, 10.2): **ST's
 LSM6DSV16X** for the classic build, **ST's LSM6DSV320X** for the hoof, **TDK's ICM-42686-P** for the
 industrial one, Zvjozdočka, the ICM-42688-P on the ICM's fitting as an option; the firmware tells
@@ -336,14 +336,14 @@ meets 3 mA at most; with the pin's input capacitance, under 10 pF (DS-000639, ta
 an edge by 10 ns at most, against the 5–500 ns CLKIN allows (table 8).
 
 **FB1**, Murata's BLM18PG121SN1D, 120 Ω ±25 % at 100 MHz, 2 A, 50 mΩ at most (Murata's catalog
-C31E12) — some 45 µV at the most a sensor draws, the LSM6DSV320X's 0,9 mA — from +3V0_SEN to
+C31E12) — some 45 µV at the most a sensor draws, the LSM6DSV320X's 0.9 mA — from +3V0_SEN to
 +3V0_IMU,
 with C19 100 nF at its input and C20, C21 1 µF, C22, C23 100 nF and C24 1 nF at the sensor's VDD,
-against TDK's 2,2 µF and 0,1 µF (table 11) and ST's 100 nF at each supply pin (DS13510 and DS14623,
+against TDK's 2.2 µF and 0.1 µF (table 11) and ST's 100 nF at each supply pin (DS13510 and DS14623,
 table 2). **TDK's set — C19, C21, C23 and C24 — is fitted on Zvjozdočka alone**, its pads empty on
 the Belka, which keeps ST's, C22 at VDD and C25 at VDDIO, as Kryska does, and on both **C20, 1 µF,
 at VDD besides**, a margin over ST's 100 nF. Zvjozdočka's two 1 µF, X7R in
-0805, keep some 2,0 µF at 3,0 V, where the basic 2,2 µF, X5R in 0603, keeps some 1,3 µF at 3,5 V
+0805, keep some 2.0 µF at 3.0 V, where the basic 2.2 µF, X5R in 0603, keeps some 1.3 µF at 3.5 V
 (*The capacitors*). **R11** keeps the sensor off the bus while the processor is held in reset or
 programmed; at 100 kΩ it draws some 15 µA on average while the sensor is read at 32 kHz, its CS low
 some half of the time.
@@ -366,7 +366,7 @@ steered sensor again, and is driven by none now: every sensor runs on its own cl
 and its samples are filtered onto the grid ([`FIRMWARE.md`](FIRMWARE.md), *The sensor and its
 clock*).
 
-**The axes are the same on all three.** Seen from above, the package 3 mm wide and 2,5 mm high, its
+**The axes are the same on all three.** Seen from above, the package 3 mm wide and 2.5 mm high, its
 pin 1 at the top left and pins 1–4 down its left side (DS13510 Rev 4, figure 33; DS14623 Rev 3,
 figure 31; DS-000639 v1.0, 10.2): **+X to the right, along the 3 mm side; +Y up; +Z out of the
 package's top** — ST's figure 5 in both its sheets and TDK's figure 16, the ICM-42688-P's alike
@@ -402,8 +402,8 @@ out), on +3V0_SD, not +3V0: "during power down, DAT, CMD, and CLK should be disc
 to logical 0" (the Physical Layer Simplified Specification 9.10, 6.4.1.5), so that a card switched
 off is not fed through its lines; they draw nothing then. **U6 sits beside the slot**, its C17 and
 C18 at pin 4. The card in SPI mode draws up to 100 mA, averaged over a second (ATP, 4.1–4.2).
-U6 starts in 750–1 150 µs (tSTR), within the ramp of 0,1–35 ms the card asks (6.4.1.4); switched
-off, it takes 1,1 µF below 0,5 V through its 150 Ω in some 0,30 ms, 165 µs × ln 6, against the
+U6 starts in 750–1 150 µs (tSTR), within the ramp of 0.1–35 ms the card asks (6.4.1.4); switched
+off, it takes 1.1 µF below 0.5 V through its 150 Ω in some 0.30 ms, 165 µs × ln 6, against the
 1 ms asked (6.4.1.3).
 
 For the firmware: P3.03, P3.08 and P3.10 low or disconnected before EN falls; the card kept off
@@ -430,23 +430,23 @@ supply, U6; U2 the nPM1300, its bucks unused, and U5, the board's LDO, both as t
 | VBUS | J1 pins 1 and 5, the contact | D1, the TVS; U2 VBUS (21); TP3 | C1 1 µF and C2 100 nF at U2 |
 | VBUS_MOD | U2 VBUSOUT (22) | U1 VBUS (H7) | C3 1 µF at U2; C4 10 µF at H7 |
 | VSYS | U2 VSYS (20), with PVDD (4), VOUT1 (1) and VOUT2 (32) | U5 IN (4) and EN (3); U6 IN (4); D3's anodes; TP1 | C5 10 µF and C6 100 nF at U2; C13 1 µF at U5's input; C16 1 µF at U6's input |
-| BAT | the cell's plus through J2 | U2 VBAT (19); U8 VCC (1) | C7 2,2 µF at U2; C9 100 nF at U8 |
+| BAT | the cell's plus through J2 | U2 VBAT (19); U8 VCC (1) | C7 2.2 µF at U2; C9 100 nF at U8 |
 | NTC | the cell's thermistor through J2 | U2 NTC (18) | — |
 | +3V0 | U5 OUT (1) | U1 VDD (B8, C7, C8); U2 LSIN2 (30); U9 VCC (1); U2 VDDIO (12); R8, R9; the SWD pad 1 | C14 1 µF and C15 100 nF at U5; C11 100 µF and C12 100 nF at U1; C10 100 nF at U9; C8 100 nF at U2's VDDIO |
 | +3V0_SEN | U2 LSOUT2 (31), the PMIC's load switch 2, from +3V0 | FB1; U7 VDDIO (5); R11 | C25 100 nF at U7's VDDIO |
 | +3V0_IMU | FB1, from +3V0_SEN | U7 VDD (8) | C20 1 µF and C22 100 nF at U7's VDD: ST's 100 nF (DS14623 Rev 3, table 2) and 1 µF besides |
-| +3V0_SD | U6 OUT (1), its EN (3) from P3.06 | U3 VCC (8); R12–R16; TP2 | C29 2,2 µF and C18 100 nF at U3 |
+| +3V0_SD | U6 OUT (1), its EN (3) from P3.06 | U3 VCC (8); R12–R16; TP2 | C29 2.2 µF and C18 100 nF at U3 |
 | GND | one plane | every ground below; the cell's minus through J2 | — |
 
 **U5, the LDO**, the Belka's TPS7A2030 on VSYS, always on (*The Belka*): the module, the sensor
 through the PMIC's load switch 2, magnet B's switch, the PMIC's VDDIO and the pull-ups; U6 feeds
 the SD NAND alone. In dropout U5 loses 140 mV at most at 300 mA (SBVS338H), Kryska's load far
-under that: +3V0 holds 3,0 V down to a cell little over it and follows the cell below.
+under that: +3V0 holds 3.0 V down to a cell little over it and follows the cell below.
 
-**The charge**, the Belka's **3,50 V**, at 32 mA, the nPM1300's least, between 0 and 45 °C by the
-cell's NTC; the cell, LiFePO4, used down to 3,1 V as the Belka's ([`kryska/`](kryska/README.md)).
+**The charge**, the Belka's **3.50 V**, at 32 mA, the nPM1300's least, between 0 and 45 °C by the
+cell's NTC; the cell, LiFePO4, used down to 3.1 V as the Belka's ([`kryska/`](kryska/README.md)).
 
-**From the cell**, the board's supply, as the Belka's: running, **some 10,6 µA**; off, **some
+**From the cell**, the board's supply, as the Belka's: running, **some 10.6 µA**; off, **some
 2 µA** (*U2*).
 
 ### U7 — the motion sensor
@@ -457,14 +457,14 @@ the PMIC's load switch 2 and +3V0_SEN, FB1, C20 and C22 at VDD, C25 at VDDIO, R1
 pin 9 wired as on every board; pin 11 open, no R24
 — C19, C21, C23 and C24, which
 TDK's ICM asks, left out. **J2** is a
-JST SH of 1,0 mm, three pins, SM03B-SRSS-TB or a like one, 5,0 × 4,25 × 2,9 mm, its pins at 1,0 mm
+JST SH of 1.0 mm, three pins, SM03B-SRSS-TB or a like one, 5.0 × 4.25 × 2.9 mm, its pins at 1.0 mm
 (JST's SR/SZ catalog), on the bottom beside the cell, out of the strip the cell leaves free towards
 the antenna; the cell comes with its SH plug and its NTC.
 
 ### U3 — the SD NAND
 
 **CS's CSNP1GCR01-BOW**, an SD NAND of 1 Gbit — NAND flash and an SD controller in one package,
-its bad blocks and its ECC its own — LGA-8 of 8 × 6 × 0,75 mm (C2691593), in the Belka's card's
+its bad blocks and its ECC its own — LGA-8 of 8 × 6 × 0.75 mm (C2691593), in the Belka's card's
 place: the same pins on SPIM20 in SPI mode, the same supply switched by U6 and the same pull-ups,
 so that the Belka's firmware serves it as its card (its sheet, V1.1, 1.1–1.2). Beside the module's
 body, never under its antenna. The pads by the same sheet, 2.1, in SPI mode:
@@ -478,13 +478,13 @@ body, never under its antenna. The pads by the same sheet, 2.1, in SPI mode:
 | 5 | CMD — DI | SD_DI, P3.08; R14 100 kΩ to +3V0_SD |
 | 6 | SDD0 — DO | SD_DO, P3.09; R15 100 kΩ to +3V0_SD |
 | 7 | SDD1, reserved | R16 100 kΩ to +3V0_SD |
-| 8 | VCC | +3V0_SD; C29 2,2 µF and C18 100 nF |
+| 8 | VCC | +3V0_SD; C29 2.2 µF and C18 100 nF |
 
-Its reference design asks pull-ups of 10–100 kΩ on CMD and every data line, 2,2 µF on VCC and
+Its reference design asks pull-ups of 10–100 kΩ on CMD and every data line, 2.2 µF on VCC and
 0–120 Ω in the clock, here none (6). It works from −30 to +85 °C and draws 150–200 µA standing,
 15–25 mA at work (3; 4): **U6 switches it off** between the records as the Belka's card, so that
 the standing current is paid only while one runs, and the pull-ups sit on +3V0_SD for the card's
-reason (*J3*, above). U6, C16 and the resistors are the Belka's; C29 is the SD NAND's own 2,2 µF,
+reason (*J3*, above). U6, C16 and the resistors are the Belka's; C29 is the SD NAND's own 2.2 µF,
 where the card has its 1 µF.
 
 ## Povodok
@@ -497,30 +497,30 @@ memory, U6, U7, J3 and their parts not on the board.
 | VBUS | J1 pins 1 and 5, the contact | D1, the TVS; U2 VBUS (21); TP3 | C1 1 µF and C2 100 nF at U2 |
 | VBUS_MOD | U2 VBUSOUT (22) | U1 VBUS (H7) | C3 1 µF at U2; C4 10 µF at H7 |
 | VSYS | U2 VSYS (20), with PVDD (4), VOUT1 (1) and VOUT2 (32) | U5 IN (4) and EN (3); D3's anodes; TP1 | C5 10 µF and C6 100 nF at U2; C13 1 µF at U5's input |
-| BAT | the cell's plus through J2 | U2 VBAT (19); U8 VCC (1) | C7 2,2 µF at U2; C9 100 nF at U8 |
+| BAT | the cell's plus through J2 | U2 VBAT (19); U8 VCC (1) | C7 2.2 µF at U2; C9 100 nF at U8 |
 | NTC | the cell's thermistor through J2 | U2 NTC (18) | — |
 | +3V3 | U5 OUT (1) | U1 VDD (B8, C7, C8); U9 VCC (1); U2 VDDIO (12); R8, R9; the SWD pad 1 | C14 1 µF and C15 100 nF at U5; C11 100 µF and C12 100 nF at U1; C10 100 nF at U9; C8 100 nF at U2's VDDIO |
 | GND | one plane | every ground below; the cell's minus through J2 | — |
 
-**U5, the LDO**, TI TPS7A2033PDQNR, 3,3 V, the TPS7A2030's package and pins, 300 mA, limited at
+**U5, the LDO**, TI TPS7A2033PDQNR, 3.3 V, the TPS7A2030's package and pins, 300 mA, limited at
 360–730 mA, 140 mV of dropout at most at 300 mA (SBVS338H), at the voltage Fanstel advises for its
-combos; it holds 3,3 V at the Wi-Fi's peak down to some 3,5 V of the cell, and the module's
-nRF7002 asks 2,9 V at the least ([`PARTS.md`](PARTS.md), *Povodok*). The nRF7002 is not hung on
-VSYS, which rises to some 5 V on the cable, past the module's 3,5 V. **On the cable** U5 drops
-VBUS's 5 V to 3,3 V: at the Wi-Fi's mean some 64 mA, (5,0 − 3,3) V × 0,064 A = 0,11 W, some
-18 °C over its board at 166,1 °C/W (SBVS338H, 5.4); at its peak of some 283 mA — the nRF7002's
-270 mA, the peak Fanstel measured at 3,3 V (the WM02C's specification v1.00; 260 mA sending at its
+combos; it holds 3.3 V at the Wi-Fi's peak down to some 3.5 V of the cell, and the module's
+nRF7002 asks 2.9 V at the least ([`PARTS.md`](PARTS.md), *Povodok*). The nRF7002 is not hung on
+VSYS, which rises to some 5 V on the cable, past the module's 3.5 V. **On the cable** U5 drops
+VBUS's 5 V to 3.3 V: at the Wi-Fi's mean some 64 mA, (5.0 − 3.3) V × 0.064 A = 0.11 W, some
+18 °C over its board at 166.1 °C/W (SBVS338H, 5.4); at its peak of some 283 mA — the nRF7002's
+270 mA, the peak Fanstel measured at 3.3 V (the WM02C's specification v1.00; 260 mA sending at its
 full power at 5 GHz, MCS7, in its product specification v1.1, key features), the
-module's radio 10,9 mA sending at +8 dBm and its processor 2,4 mA at 128 MHz (the nRF54LM20A's
-datasheet v1.0, 11.2.1) — 0,48 W, in the Wi-Fi's bursts alone, within U5's 300 mA. Fanstel feeds
-the module so on its own boards, from a 3,3 V regulator of 300 mA (the same specification).
+module's radio 10.9 mA sending at +8 dBm and its processor 2.4 mA at 128 MHz (the nRF54LM20A's
+datasheet v1.0, 11.2.1) — 0.48 W, in the Wi-Fi's bursts alone, within U5's 300 mA. Fanstel feeds
+the module so on its own boards, from a 3.3 V regulator of 300 mA (the same specification).
 
 **The charge**, set by the firmware for the cell chosen with the box; the USB input raised to
-1,5 A at the start, the Wi-Fi's peaks and the charge within it. **The cable switches it on**: VBUS
+1.5 A at the start, the Wi-Fi's peaks and the charge within it. **The cable switches it on**: VBUS
 takes U2 out of ship mode, and Povodok starts.
 
-**From the cell**, the board's supply: running, U2's 0,8 µA, U5's 6,5 µA and the Hall switches'
-3,2 µA, **some 10,5 µA**; off, **some 2 µA** (*U2*).
+**From the cell**, the board's supply: running, U2's 0.8 µA, U5's 6.5 µA and the Hall switches'
+3.2 µA, **some 10.5 µA**; off, **some 2 µA** (*U2*).
 
 ## The capacitors
 
@@ -532,16 +532,16 @@ every part is a basic one at JLCPCB.
 
 | part | refs | the highest voltage | kept |
 |---|---|---|---|
-| 100 µF 6,3 V X5R 1206, Samsung CL31A107MQHNNNE | C11, the module's VDD | 3,3 V; 3,0 V | 49,2 µF at 3,0 V, some 47 µF at 3,3 V (its data sheet's DC-bias graph); 1,6 mΩ at 100 kHz |
-| 10 µF 50 V X5R 1206, Samsung CL31A106KBHNNNE | C5 VSYS; C4 the module's VBUS | 5,5 V, VBUS's cut | some 6,9 µF at 5,5 V (its data sheet's DC-bias graph), a larger case and a higher rating than Nordic's 0603 of 25 V (table 40) |
-| 2,2 µF 16 V X5R 0603, Samsung CL10A225KO8NNNC | C7, VBAT; C29, Kryska's SD NAND | 3,50 V on LiFePO4, 4,45 V at most; 3,0 V on C29 | some 1,3 µF at 3,50 V and 1,1 µF at 4,45 V (its data sheet's DC-bias graph): Nordic's own case and rating, 0603 of 16 V (table 42), so its loss too |
-| 1 µF 50 V X7R 0805, Samsung CL21B105KBFNNNE | C1, C3, C13, C14, C16, C17, C20, C21 | 5,5 V | 98 % at 5 V |
-| 100 nF 50 V X7R 0402, Samsung CL05B104KB54PNC | C2, C6, C8–C10, C12, C15, C18, C19, C22, C23, C25 | 5,5 V | some 88 % at 5,5 V, 90 % at 5 V (its data sheet's DC-bias graph) |
-| 1 nF 50 V X7R 0402 | C24, nearest the sensor's VDD | 3,0 V | 1 nF |
+| 100 µF 6.3 V X5R 1206, Samsung CL31A107MQHNNNE | C11, the module's VDD | 3.3 V; 3.0 V | 49.2 µF at 3.0 V, some 47 µF at 3.3 V (its data sheet's DC-bias graph); 1.6 mΩ at 100 kHz |
+| 10 µF 50 V X5R 1206, Samsung CL31A106KBHNNNE | C5 VSYS; C4 the module's VBUS | 5.5 V, VBUS's cut | some 6.9 µF at 5.5 V (its data sheet's DC-bias graph), a larger case and a higher rating than Nordic's 0603 of 25 V (table 40) |
+| 2.2 µF 16 V X5R 0603, Samsung CL10A225KO8NNNC | C7, VBAT; C29, Kryska's SD NAND | 3.50 V on LiFePO4, 4.45 V at most; 3.0 V on C29 | some 1.3 µF at 3.50 V and 1.1 µF at 4.45 V (its data sheet's DC-bias graph): Nordic's own case and rating, 0603 of 16 V (table 42), so its loss too |
+| 1 µF 50 V X7R 0805, Samsung CL21B105KBFNNNE | C1, C3, C13, C14, C16, C17, C20, C21 | 5.5 V | 98 % at 5 V |
+| 100 nF 50 V X7R 0402, Samsung CL05B104KB54PNC | C2, C6, C8–C10, C12, C15, C18, C19, C22, C23, C25 | 5.5 V | some 88 % at 5.5 V, 90 % at 5 V (its data sheet's DC-bias graph) |
+| 1 nF 50 V X7R 0402 | C24, nearest the sensor's VDD | 3.0 V | 1 nF |
 
 The 100 µF in 1206 keeps half its value, and has no leakage, which a polymer capacitor of the same
 value has on an always-on rail. The TPS7A2030 and TPS7A2033 ask 1 µF at the input and an
-effective 0,47–200 µF at the output, of 100 mΩ at most (SBVS338H, the recommended operating
+effective 0.47–200 µF at the output, of 100 mΩ at most (SBVS338H, the recommended operating
 conditions): their rail carries some 101 µF, some 50 µF kept. **A 100 nF in 0402 beside every
 larger capacitor, nearest the pin**: the smaller case has the smaller series inductance and keeps
 the impedance down where the larger one has turned inductive. Each has its own via to the ground
@@ -555,27 +555,27 @@ empty. At JLCPCB,
 
 | ref | part | value | package | at JLCPCB | B | Z | K | P |
 |---|---|---|---|---|---|---|---|---|
-| U1 | Fanstel BM20F; BM20M; WM02C20C | the nRF54LM20A module; with the nRF7002 | LGA-90, 10 × 20,8 mm, 15,2 at the antenna; 10,0 × 14,0 mm; 10,0 × 24,0 mm | Fanstel | BM20F | BM20F | BM20M | WM02C20C |
+| U1 | Fanstel BM20F; BM20M; WM02C20C | the nRF54LM20A module; with the nRF7002 | LGA-90, 10 × 20.8 mm, 15.2 at the antenna; 10.0 × 14.0 mm; 10.0 × 24.0 mm | Fanstel | BM20F | BM20F | BM20M | WM02C20C |
 | U2 | Nordic nPM1300-QEAA | the PMIC | QFN32, 5 × 5 mm | extended, C7501206 | ✓ | ✓ | ✓ | ✓ |
 | U3 | CS CSNP1GCR01-BOW | SD NAND, 1 Gbit | LGA-8, 8 × 6 mm | extended, C2691593 | — | — | ✓ | — |
-| U5 | TI TPS7A2030PDQNR; TPS7A2033PDQNR | LDO 3,0 V, +3V0; 3,3 V, +3V3 | X2SON-4, 1 × 1 mm | extended, C5220164; C2871641 | 3,0 V | 3,0 V | 3,0 V | 3,3 V |
-| U6 | TI TPS7A2030PDQNR | LDO 3,0 V, +3V0_SD | X2SON-4, 1 × 1 mm | extended, C5220164 | ✓ | ✓ | ✓ | — |
-| U7 | ST LSM6DSV16X; ST LSM6DSV320X; TDK ICM-42686-P | the motion sensor: the classic build; the hoof; the industrial, Zvjozdočka | LGA-14, 2,5 × 3 mm | extended, C5267406; C26633007; C19191783 | LSM6DSV16X | ICM-42686-P | LSM6DSV320X | — |
+| U5 | TI TPS7A2030PDQNR; TPS7A2033PDQNR | LDO 3.0 V, +3V0; 3.3 V, +3V3 | X2SON-4, 1 × 1 mm | extended, C5220164; C2871641 | 3.0 V | 3.0 V | 3.0 V | 3.3 V |
+| U6 | TI TPS7A2030PDQNR | LDO 3.0 V, +3V0_SD | X2SON-4, 1 × 1 mm | extended, C5220164 | ✓ | ✓ | ✓ | — |
+| U7 | ST LSM6DSV16X; ST LSM6DSV320X; TDK ICM-42686-P | the motion sensor: the classic build; the hoof; the industrial, Zvjozdočka | LGA-14, 2.5 × 3 mm | extended, C5267406; C26633007; C19191783 | LSM6DSV16X | ICM-42686-P | LSM6DSV320X | — |
 | U8, U9 | TI DRV5032ZEDBZR | Hall switch, ±63 mT at most | SOT-23 | extended, C266118 | ✓ | ✓ | ✓ | ✓ |
 | D1 | Hongjiacheng SMF12CA | two-way TVS, 12 V | SOD-123FL | preferred, C19077507 | ✓ | ✓ | ✓ | ✓ |
 | D2 | Hongjiacheng H5VUT2U | ESD on the USB pair | SOT-23 | preferred, C20615824 | ✓ | ✓ | ✓ | ✓ |
-| D3 | Lite-On LTST-C195KGJRKT | red and green | 1,6 × 1,5 mm | extended, C125104 | ✓ | ✓ | ✓ | ✓ |
+| D3 | Lite-On LTST-C195KGJRKT | red and green | 1.6 × 1.5 mm | extended, C125104 | ✓ | ✓ | ✓ | ✓ |
 | FB1 | Murata BLM18PG121SN1D | 120 Ω at 100 MHz | 0603 | basic, C14709 | ✓ | ✓ | ✓ | — |
 | R8, R9 | resistor | 10 kΩ 1 % | 0402 | basic, C25744 | ✓ | ✓ | ✓ | ✓ |
 | R11 | resistor | 100 kΩ 1 % | 0402 | basic, C25741 | ✓ | ✓ | ✓ | — |
 | R12–R16 | resistor | 100 kΩ 1 % | 0402 | basic, C25741 | ✓ | ✓ | ✓ | — |
-| R23 | resistor | 1,0 kΩ 1 % | 0402 | basic, C11702 | ✓ | ✓ | ✓ | — |
-| R17, R18 | resistor | 1,5 kΩ 1 % | 0402 | basic, C25867 | ✓ | ✓ | ✓ | ✓ |
+| R23 | resistor | 1.0 kΩ 1 % | 0402 | basic, C11702 | ✓ | ✓ | ✓ | — |
+| R17, R18 | resistor | 1.5 kΩ 1 % | 0402 | basic, C25867 | ✓ | ✓ | ✓ | ✓ |
 | R24 | resistor | 0 Ω | 0402 | basic, C17168 | — | ✓ | — | — |
-| C11 | capacitor | 100 µF 6,3 V X5R | 1206 | basic, C15008 | ✓ | ✓ | ✓ | ✓ |
+| C11 | capacitor | 100 µF 6.3 V X5R | 1206 | basic, C15008 | ✓ | ✓ | ✓ | ✓ |
 | C4, C5 | capacitor | 10 µF 50 V X5R | 1206 | basic, C13585 | ✓ | ✓ | ✓ | ✓ |
-| C7 | capacitor | 2,2 µF 16 V X5R | 0603 | basic, C23630 | ✓ | ✓ | ✓ | ✓ |
-| C29 | capacitor | 2,2 µF 16 V X5R | 0603 | basic, C23630 | — | — | ✓ | — |
+| C7 | capacitor | 2.2 µF 16 V X5R | 0603 | basic, C23630 | ✓ | ✓ | ✓ | ✓ |
+| C29 | capacitor | 2.2 µF 16 V X5R | 0603 | basic, C23630 | — | — | ✓ | — |
 | C1, C3 | capacitor | 1 µF 50 V X7R | 0805 | basic, C28323 | ✓ | ✓ | ✓ | ✓ |
 | C13, C14 | capacitor | 1 µF 50 V X7R | 0805 | basic, C28323 | ✓ | ✓ | ✓ | ✓ |
 | C20 | capacitor | 1 µF 50 V X7R | 0805 | basic, C28323 | ✓ | ✓ | ✓ | — |
@@ -589,7 +589,7 @@ empty. At JLCPCB,
 | C18 | capacitor | 100 nF 50 V X7R | 0402 | basic, C307331 | ✓ | ✓ | ✓ | — |
 | C24 | capacitor | 1 nF 50 V X7R | 0402 | basic, C1523 | — | ✓ | — | — |
 | J1 | Promax NF2347-05B; NC2347-05B on the cable | the five-pin magnetic contact, in the lid | — | bought elsewhere | ✓ | ✓ | ✓ | ✓ |
-| J2 | JST S3B-PH-SM4-TB; SM03B-SRSS-TB or a like SH | the cell, 3 pins, 2 mm; on Kryska 1,0 mm | SMD, right angle | extended, C265101; the SH's code chosen when drawn | PH | PH | SH | PH |
+| J2 | JST S3B-PH-SM4-TB; SM03B-SRSS-TB or a like SH | the cell, 3 pins, 2 mm; on Kryska 1.0 mm | SMD, right angle | extended, C265101; the SH's code chosen when drawn | PH | PH | SH | PH |
 | J3 | Megastar ZX-TF-281.6J | microSD slot | SMD | extended, C7419839 | ✓ | ✓ | — | — |
 | — | the cell, with its protection board and a 10 kΩ NTC | LiFePO4, LTOPOW's LFP103042, 720 mAh; LiFePO4, by Kryska's box; Li-ion or Li-poly | — | bought elsewhere | LFP103042 | LFP103042 | by its box | by its box |
 | TC1; TP1, TP3 | Tag-Connect TC2030-NL; test pads | pads | — | copper only | ✓ | ✓ | ✓ | ✓ |
@@ -612,18 +612,18 @@ schematic's netlist against the board's by `board/netcheck.py`.
 
 | ref | the land | LCSC's footprint | hold against |
 |---|---|---|---|
-| U1 | LGA-90, ten columns A–K, no I, by nine rows: round pads of Ø 0,4 mm at 0,9 mm both ways, column A's centres 0,95 mm from the side, row 9 open to the edge, 0,4 mm wide; one land for the BM20F, the BM20M and the WM02C20C (Fanstel's BM20C specification v1.00, *Mechanical Drawings*; the WM02C20C's draft 0.82) | none: drawn from Fanstel's drawing | A1 at the corner beside the antenna's end, seen from above; the antenna's area beyond row 1 kept clear of copper on both layers (*U1*, *The antenna*) |
-| U2 | QFN32 of 5 × 5 mm, 0,5 mm pitch, pads 0,25 × 0,4 mm, the exposed pad 3,5 × 3,5 mm (the nPM1300's specification v1.1, table 37) | C7501206 | pin 1's corner; the exposed pad's size and its vias to the ground plane, as Nordic's layout (9.3.5) |
-| U3 | LGA-8 of 8 × 6 × 0,75 mm, 1,27 mm pitch (CS's sheet V1.1, 2.2) | C2691593 | the pads' numbers against the sheet's 2.1 (*U3*) |
+| U1 | LGA-90, ten columns A–K, no I, by nine rows: round pads of Ø 0.4 mm at 0.9 mm both ways, column A's centres 0.95 mm from the side, row 9 open to the edge, 0.4 mm wide; one land for the BM20F, the BM20M and the WM02C20C (Fanstel's BM20C specification v1.00, *Mechanical Drawings*; the WM02C20C's draft 0.82) | none: drawn from Fanstel's drawing | A1 at the corner beside the antenna's end, seen from above; the antenna's area beyond row 1 kept clear of copper on both layers (*U1*, *The antenna*) |
+| U2 | QFN32 of 5 × 5 mm, 0.5 mm pitch, pads 0.25 × 0.4 mm, the exposed pad 3.5 × 3.5 mm (the nPM1300's specification v1.1, table 37) | C7501206 | pin 1's corner; the exposed pad's size and its vias to the ground plane, as Nordic's layout (9.3.5) |
+| U3 | LGA-8 of 8 × 6 × 0.75 mm, 1.27 mm pitch (CS's sheet V1.1, 2.2) | C2691593 | the pads' numbers against the sheet's 2.1 (*U3*) |
 | U5, U6 | X2SON-4 of 1 × 1 mm, the thermal pad 5 (TI's SBVS338H, DQN0004A) | C5220164; C2871641 | 1 OUT, 2 GND, 3 EN, 4 IN, the thermal pad on GND |
-| U7 | LGA-14 of 2,5 × 3 mm, 0,5 mm pitch, pads 0,25 × 0,475 mm, one land for the three sensors (DS13510 Rev 4, figure 33; DS14623 Rev 3, figure 31; DS-000639 v1.0, 10.2) | C5267406 | pin 1 at the top left, X along the 3 mm side, square to the board's edges, the axes on the silkscreen (*U7*) |
+| U7 | LGA-14 of 2.5 × 3 mm, 0.5 mm pitch, pads 0.25 × 0.475 mm, one land for the three sensors (DS13510 Rev 4, figure 33; DS14623 Rev 3, figure 31; DS-000639 v1.0, 10.2) | C5267406 | pin 1 at the top left, X along the 3 mm side, square to the board's edges, the axes on the silkscreen (*U7*) |
 | U8, U9 | SOT-23 (TI's DBZ) | C266118 | 1 VCC, 2 OUT, 3 GND (SLVSDC7H, table 5-1) |
 | D1 | SOD-123FL | C19077507 | two-way: either way round |
 | D2 | SOT-23 | C20615824 | 1 and 2 the lines, 3 GND (its sheet's function diagram) |
-| D3 | four pads in 1,6 × 1,5 mm, 0,6 × 0,4 mm each (Lite-On's sheet, the package's drawing) | C125104 | the pads' numbers: 1 and 2 the anodes, 3 the green cathode, 4 the red, by Lite-On's polarity drawing — a two-colour LED's footprint is numbered otherwise often |
+| D3 | four pads in 1.6 × 1.5 mm, 0.6 × 0.4 mm each (Lite-On's sheet, the package's drawing) | C125104 | the pads' numbers: 1 and 2 the anodes, 3 the green cathode, 4 the red, by Lite-On's polarity drawing — a two-colour LED's footprint is numbered otherwise often |
 | FB1, resistors, capacitors | 0402, 0603, 0805 and 1206 as the bill says | their codes' | the case the bill names |
-| J1 | five pins of Ø 0,6 mm through the board at 2,2 mm, pads of Ø 1,6 mm on holes of Ø 0,8 mm (Promax's NF2347-05B drawing) | none: drawn from Promax's drawing | pin 1 at its mark; the magnets' poles as the cable's half meets them (*J1*) |
-| J2 | the Belka's and Povodok's JST S3B-PH-SM4-TB; Kryska's SM03B-SRSS-TB, 5,0 × 4,25 × 2,9 mm, pins at 1,0 mm (JST's SR/SZ catalog) | C265101; Kryska's chosen when drawn | BAT, GND, NTC in the order of the cell's lead |
+| J1 | five pins of Ø 0.6 mm through the board at 2.2 mm, pads of Ø 1.6 mm on holes of Ø 0.8 mm (Promax's NF2347-05B drawing) | none: drawn from Promax's drawing | pin 1 at its mark; the magnets' poles as the cable's half meets them (*J1*) |
+| J2 | the Belka's and Povodok's JST S3B-PH-SM4-TB; Kryska's SM03B-SRSS-TB, 5.0 × 4.25 × 2.9 mm, pins at 1.0 mm (JST's SR/SZ catalog) | C265101; Kryska's chosen when drawn | BAT, GND, NTC in the order of the cell's lead |
 | J3 | Megastar's ZX-TF-281.6J, its recommended land on its drawing | C7419839 | the contacts' numbers and the shell's four pads (*J3*) |
-| TC1 | Tag-Connect's TC2030-NL: six pads at 1,27 mm and three holes, no paste (its TC2030-IDC-NL footprint) | none: Tag-Connect's | pad 1 by Tag-Connect's drawing; no track or via in its keep-out |
+| TC1 | Tag-Connect's TC2030-NL: six pads at 1.27 mm and three holes, no paste (its TC2030-IDC-NL footprint) | none: Tag-Connect's | pad 1 by Tag-Connect's drawing; no track or via in its keep-out |
 | TP1–TP3 | a bare pad for a probe | none | the net beside it on the silkscreen |

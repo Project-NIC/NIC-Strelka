@@ -33,23 +33,23 @@
 <text x='830' y='388' font-size='14' text-anchor='middle' font-weight='bold' fill='#1f2328' font-family='DejaVu Sans, Arial, sans-serif'>Povodok</text>
 <rect x='30' y='400' width='130' height='66' rx='8' fill='#f6f8fa' stroke='#1f2328' stroke-width='1.4'/>
 <text x='95.0' y='420.0' font-size='14' text-anchor='middle' font-weight='bold' fill='#1f2328' font-family='DejaVu Sans, Arial, sans-serif'>U5</text>
-<text x='95.0' y='438.0' font-size='12' text-anchor='middle' font-weight='normal' fill='#57606a' font-family='DejaVu Sans, Arial, sans-serif'>LDO, 3,0 V,</text>
+<text x='95.0' y='438.0' font-size='12' text-anchor='middle' font-weight='normal' fill='#57606a' font-family='DejaVu Sans, Arial, sans-serif'>LDO, 3.0 V,</text>
 <text x='95.0' y='456.0' font-size='12' text-anchor='middle' font-weight='normal' fill='#57606a' font-family='DejaVu Sans, Arial, sans-serif'>always on</text>
 <rect x='180' y='400' width='130' height='66' rx='8' fill='#f6f8fa' stroke='#1f2328' stroke-width='1.4'/>
 <text x='245.0' y='420.0' font-size='14' text-anchor='middle' font-weight='bold' fill='#1f2328' font-family='DejaVu Sans, Arial, sans-serif'>U6</text>
-<text x='245.0' y='438.0' font-size='12' text-anchor='middle' font-weight='normal' fill='#57606a' font-family='DejaVu Sans, Arial, sans-serif'>LDO, 3,0 V, on by</text>
+<text x='245.0' y='438.0' font-size='12' text-anchor='middle' font-weight='normal' fill='#57606a' font-family='DejaVu Sans, Arial, sans-serif'>LDO, 3.0 V, on by</text>
 <text x='245.0' y='456.0' font-size='12' text-anchor='middle' font-weight='normal' fill='#57606a' font-family='DejaVu Sans, Arial, sans-serif'>the processor</text>
 <rect x='360' y='400' width='130' height='66' rx='8' fill='#f6f8fa' stroke='#1f2328' stroke-width='1.4'/>
 <text x='425.0' y='420.0' font-size='14' text-anchor='middle' font-weight='bold' fill='#1f2328' font-family='DejaVu Sans, Arial, sans-serif'>U5</text>
-<text x='425.0' y='438.0' font-size='12' text-anchor='middle' font-weight='normal' fill='#57606a' font-family='DejaVu Sans, Arial, sans-serif'>LDO, 3,0 V,</text>
+<text x='425.0' y='438.0' font-size='12' text-anchor='middle' font-weight='normal' fill='#57606a' font-family='DejaVu Sans, Arial, sans-serif'>LDO, 3.0 V,</text>
 <text x='425.0' y='456.0' font-size='12' text-anchor='middle' font-weight='normal' fill='#57606a' font-family='DejaVu Sans, Arial, sans-serif'>always on</text>
 <rect x='510' y='400' width='130' height='66' rx='8' fill='#f6f8fa' stroke='#1f2328' stroke-width='1.4'/>
 <text x='575.0' y='420.0' font-size='14' text-anchor='middle' font-weight='bold' fill='#1f2328' font-family='DejaVu Sans, Arial, sans-serif'>U6</text>
-<text x='575.0' y='438.0' font-size='12' text-anchor='middle' font-weight='normal' fill='#57606a' font-family='DejaVu Sans, Arial, sans-serif'>LDO, 3,0 V, on by</text>
+<text x='575.0' y='438.0' font-size='12' text-anchor='middle' font-weight='normal' fill='#57606a' font-family='DejaVu Sans, Arial, sans-serif'>LDO, 3.0 V, on by</text>
 <text x='575.0' y='456.0' font-size='12' text-anchor='middle' font-weight='normal' fill='#57606a' font-family='DejaVu Sans, Arial, sans-serif'>the processor</text>
 <rect x='690' y='400' width='280' height='66' rx='8' fill='#f6f8fa' stroke='#1f2328' stroke-width='1.4'/>
 <text x='830.0' y='429.0' font-size='14' text-anchor='middle' font-weight='bold' fill='#1f2328' font-family='DejaVu Sans, Arial, sans-serif'>U5</text>
-<text x='830.0' y='447.0' font-size='12' text-anchor='middle' font-weight='normal' fill='#57606a' font-family='DejaVu Sans, Arial, sans-serif'>LDO, 3,3 V, always on</text>
+<text x='830.0' y='447.0' font-size='12' text-anchor='middle' font-weight='normal' fill='#57606a' font-family='DejaVu Sans, Arial, sans-serif'>LDO, 3.3 V, always on</text>
 <rect x='30' y='560' width='130' height='96' rx='8' fill='#f6f8fa' stroke='#1f2328' stroke-width='1.4'/>
 <text x='95.0' y='586.0' font-size='14' text-anchor='middle' font-weight='bold' fill='#1f2328' font-family='DejaVu Sans, Arial, sans-serif'>U1, the BM20F</text>
 <text x='95.0' y='604.0' font-size='12' text-anchor='middle' font-weight='normal' fill='#57606a' font-family='DejaVu Sans, Arial, sans-serif'>U7, the sensor;</text>

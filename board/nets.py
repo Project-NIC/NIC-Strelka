@@ -112,7 +112,7 @@ U3 = ("U3", "CS CSNP1GCR01-BOW, SD NAND of 1 Gbit, in SPI mode — Kryska", [
 
 
 def u5(b):
-    name = ("TI TPS7A2033, LDO 3,3 V, +3V3" if b == P else "TI TPS7A2030, LDO 3,0 V, +3V0")
+    name = ("TI TPS7A2033, LDO 3.3 V, +3V3" if b == P else "TI TPS7A2030, LDO 3.0 V, +3V0")
     return ("U5", name, [
         ("4", "IN", "VSYS"),
         ("2", "GND", "GND"),
@@ -123,7 +123,7 @@ def u5(b):
     ])
 
 
-U6 = ("U6", "TI TPS7A2030, LDO 3,0 V, +3V0_SD — the Belka and Kryska", [
+U6 = ("U6", "TI TPS7A2030, LDO 3.0 V, +3V0_SD — the Belka and Kryska", [
     ("4", "IN", "VSYS"),
     ("2", "GND", "GND"),
     ("3", "EN", "SD_EN"),
@@ -208,22 +208,22 @@ GROUPS = [
         ("cap", "C16", "1 µF 50 V 0805, at U6's input", "VSYS", "GND", (B, K)),
         ("led", "D3a", "LTST-C195KGJRKT red, pads 2→4", "VSYS", "LED_RK", ALL),
         ("led", "D3b", "LTST-C195KGJRKT green, pads 1→3", "VSYS", "LED_GK", ALL),
-        ("res", "R17", "1,5 kΩ — the red's current, some 1 mA", "LED_RK", "LED_R", ALL),
-        ("res", "R18", "1,5 kΩ — the green's current, some 1 mA", "LED_GK", "LED_G", ALL),
+        ("res", "R17", "1.5 kΩ — the red's current, some 1 mA", "LED_RK", "LED_R", ALL),
+        ("res", "R18", "1.5 kΩ — the green's current, some 1 mA", "LED_GK", "LED_G", ALL),
         ("pad", "TP1", "VSYS", "VSYS", None, ALL),
     ]),
     ("BAT — the cell's plus, and magnet A", [
         ("conn", "J2", "JST S3B-PH-SM4-TB: BAT · GND · NTC", None, None, (B, P)),
-        ("conn", "J2", "JST SH, 1,0 mm, SM03B-SRSS-TB or a like one: BAT · GND · NTC", None, None,
+        ("conn", "J2", "JST SH, 1.0 mm, SM03B-SRSS-TB or a like one: BAT · GND · NTC", None, None,
          (K,)),
-        ("cap", "C7", "2,2 µF 16 V 0603, at U2's VBAT", "BAT", "GND", ALL),
+        ("cap", "C7", "2.2 µF 16 V 0603, at U2's VBAT", "BAT", "GND", ALL),
         ("sw", "U8", "DRV5032ZE, magnet A: 1 VCC BAT · 2 OUT · 3 GND", "HALL_A", "GND", ALL),
         ("cap", "C9", "100 nF 0402, at U8's VCC", "BAT", "GND", ALL),
     ]),
     ("RAIL — the board's rail, U5's", [
         ("cap", "C14", "1 µF 50 V 0805, at U5", R, "GND", ALL),
         ("cap", "C15", "100 nF 0402, at U5", R, "GND", ALL),
-        ("cap", "C11", "100 µF 6,3 V 1206, at U1", R, "GND", ALL),
+        ("cap", "C11", "100 µF 6.3 V 1206, at U1", R, "GND", ALL),
         ("cap", "C12", "100 nF 0402, at U1", R, "GND", ALL),
         ("cap", "C8", "100 nF 0402, at U2's VDDIO", R, "GND", ALL),
         ("cap", "C10", "100 nF 0402, at U9", R, "GND", ALL),
@@ -241,7 +241,7 @@ GROUPS = [
     ]),
     ("+3V0_SD — U6's rail, the Belka's card, Kryska's SD NAND", [
         ("cap", "C17", "1 µF 50 V 0805, at J3", "+3V0_SD", "GND", (B,)),
-        ("cap", "C29", "2,2 µF 16 V 0603, at U3, the SD NAND's own", "+3V0_SD", "GND", (K,)),
+        ("cap", "C29", "2.2 µF 16 V 0603, at U3, the SD NAND's own", "+3V0_SD", "GND", (K,)),
         ("cap", "C18", "100 nF 0402, at J3 or U3", "+3V0_SD", "GND", (B, K)),
         ("res", "R12", "100 kΩ", "+3V0_SD", "SD_DAT2", (B, K)),
         ("res", "R13", "100 kΩ", "+3V0_SD", "SD_CS", (B, K)),
@@ -260,7 +260,7 @@ GROUPS = [
         ("cap", "C22", "100 nF 0402", "+3V0_IMU", "GND", (B, K)),
         ("cap", "C23", "100 nF 0402 — Zvjozdočka's", "+3V0_IMU", "GND", (B,)),
         ("cap", "C24", "1 nF 50 V 0402, nearest VDD — Zvjozdočka's", "+3V0_IMU", "GND", (B,)),
-        ("res", "R23", "1,0 kΩ, pin 9's guard", "IMU_CLKIN", "IMU_PIN9", (B, K)),
+        ("res", "R23", "1.0 kΩ, pin 9's guard", "IMU_CLKIN", "IMU_PIN9", (B, K)),
         ("res", "R24", "0 Ω — an ICM alone, Zvjozdočka's", "IMU_PIN11", "GND", (B,)),
     ]),
 ]

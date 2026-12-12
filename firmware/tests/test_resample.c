@@ -118,30 +118,30 @@ int main(void)
 	}
 	OK("a constant drawn exactly from 7 680 and 32 000 Hz, binned or not, the sensor 1 % off");
 
-	/* a sine at a tenth of the rate into memory: within 0,2 % of its amplitude */
+	/* a sine at a tenth of the rate into memory: within 0.2 % of its amplitude */
 	g = run(7680, 0.01, 1000, 10, 10, 10000, 3, -1, -1, -1);
 	CHECK(g.err_max < 20 && g.same);
 	g = run(7680, -0.01, 2000, 1, 200, 10000, 1, -1, -1, -1);
 	CHECK(g.err_max < 20);
 	g = run(32000, 0.01, 2000, 1, 200, 10000, 1, -1, -1, -1);
 	CHECK(g.err_max < 20);
-	OK("a sine at a tenth of the rate within 0,2 %, at 100 Hz and 2 kHz");
+	OK("a sine at a tenth of the rate within 0.2 %, at 100 Hz and 2 kHz");
 
-	/* at 0,42 of the rate, near the band's edge: within 1 % */
+	/* at 0.42 of the rate, near the band's edge: within 1 % */
 	g = run(7680, 0.01, 1000, 10, 42, 10000, 3, -1, -1, -1);
 	CHECK(g.err_max < 100);
 	g = run(32000, 0.01, 2000, 1, 840, 10000, 1, -1, -1, -1);
 	CHECK(g.err_max < 100);
-	OK("at 0,42 of the rate within 1 %");
+	OK("at 0.42 of the rate within 1 %");
 
-	/* above the rate's half, 0,6 of it: held under -40 dB, its amplitude 10 000 */
+	/* above the rate's half, 0.6 of it: held under -40 dB, its amplitude 10 000 */
 	g = run(7680, 0.01, 1000, 10, 60, 10000, 3, -1, -1, -1);
 	CHECK(g.err_max < 100);
 	g = run(7680, 0.01, 2000, 1, 1200, 10000, 1, -1, -1, -1);
 	CHECK(g.err_max < 100);
 	g = run(32000, 0.01, 2000, 1, 1200, 10000, 1, -1, -1, -1);
 	CHECK(g.err_max < 100);
-	OK("a sine at 0,6 of the rate held under -40 dB, no alias drawn");
+	OK("a sine at 0.6 of the rate held under -40 dB, no alias drawn");
 
 	/* a sample lost: hardly felt; five lost from 7 680 at 2 kHz, or 100 from 7 680 at 100 Hz:
 	 * the steps whose centre falls in the gap missing */

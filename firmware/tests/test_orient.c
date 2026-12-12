@@ -99,8 +99,8 @@ int main(void)
 	OK("a turn of 90° integrated within 2°");
 
 	/* a gyro bias of 2 °/s on x, the sensor still: the tilt drifts no further than the pull
-	 * lets it, under 4° at ten seconds, and the bias learned takes it away — under 0,5° at
-	 * thirty seconds, the bias known within 0,1 °/s */
+	 * lets it, under 4° at ten seconds, and the bias learned takes it away — under 0.5° at
+	 * thirty seconds, the bias known within 0.1 °/s */
 	orient_init(&o, 2000, 0, 0);
 	truth[0] = 1; truth[1] = truth[2] = truth[3] = 0;
 	for (int i = 0; i < 1000; i++) {
@@ -167,7 +167,7 @@ int main(void)
 	}
 	OK("a rocking at 1 Hz followed within 3°");
 
-	/* the packing's step is below the filter's error: a turn packed and unpacked within 0,3° */
+	/* the packing's step is below the filter's error: a turn packed and unpacked within 0.3° */
 	orient_quat(&o, q);
 	{
 		float back[4];

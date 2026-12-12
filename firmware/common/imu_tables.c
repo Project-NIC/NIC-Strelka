@@ -262,7 +262,7 @@ bool imu_ranges_ok_of(uint8_t kind, uint16_t acc_g, uint16_t gyro_dps)
 	if (kind == IMU_LSM6DSV320X) {
 		return lsm_acc_index(acc_g) >= 0 && imu_lsm320_gyro_code(gyro_dps) >= 0;
 	}
-	/* the ICMs' gyro down to ±125 °/s: their ±62,5, ±31,25 and ±15,625 are no whole degrees */
+	/* the ICMs' gyro down to ±125 °/s: their ±62.5, ±31.25 and ±15.625 are no whole degrees */
 	return imu_icm_fs_code(acc_g, imu_acc_g_max_of(kind), kind == IMU_42686P ? 5 : 4) >= 0 &&
 	       gyro_dps >= 125 && imu_icm_fs_code(gyro_dps, imu_gyro_dps_max_of(kind), 8) >= 0;
 }
@@ -345,6 +345,6 @@ int16_t imu_temp_centi_of(uint8_t kind, int16_t raw)
 		 * table 5 and its note 3) */
 		return (int16_t)(2500 + (int32_t)raw * 100 / 256);
 	}
-	/* TEMP_DATA / 132,48 + 25 (DS-000347, 14.6) */
+	/* TEMP_DATA / 132.48 + 25 (DS-000347, 14.6) */
 	return (int16_t)(2500 + (int32_t)raw * 10000 / 13248);
 }

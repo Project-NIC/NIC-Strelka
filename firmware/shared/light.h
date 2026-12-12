@@ -1,5 +1,5 @@
 /* NIC-Strelka — the two-coloured light, red and green, both for orange, each sunk by one of the
- * PMIC's LED drivers through 1,5 kΩ, some 1 mA: red LED0, green LED1 (FIRMWARE.md, The magnets and
+ * PMIC's LED drivers through 1.5 kΩ, some 1 mA: red LED0, green LED1 (FIRMWARE.md, The magnets and
  * the light; The PMIC; BOARD.md, D3). In a set a blink of 50 ms every 10 s, measuring two of 50 ms
  * every 5 s, sparing the cell; fast 100 ms in 200 ms, a blink 500 ms in 1 s. The charge's own
  * light is the PMIC's: LIGHT_CHARGER gives both drivers back to the charger, green while it

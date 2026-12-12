@@ -4,8 +4,8 @@
  * they are first summed into bins of an eighth of a step, each bin its samples' mean at their mean
  * instant. Each step of the record is then drawn by a low-pass filter at its centre, from the bins
  * or samples within ten steps on either side, each weighted by its true distance — a windowed
- * sinc, Kaiser's window for 40 dB, flat within 1 % to 0,43 of the rate into memory and 40 dB down
- * from 0,57, so that what folds over its half lands above 0,43 alone — and the weights' sum
+ * sinc, Kaiser's window for 40 dB, flat within 1 % to 0.43 of the rate into memory and 40 dB down
+ * from 0.57, so that what folds over its half lands above 0.43 alone — and the weights' sum
  * divided out, so that a sensor's clock off by a per cent, a sample lost or a sample late changes
  * the weights and not the answer's scale; the step's N points on the grid given the same value.
  * A sample lost, the gap up to `max_gap`, is put back first on the straight line between its

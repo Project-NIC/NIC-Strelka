@@ -45,7 +45,7 @@ struct rec_session {        /* what the head and the constants say of the sessio
 	uint32_t time_period;
 	int16_t tz_min;         /* the head keeps it in quarter hours */
 	const char *sensor;     /* its name */
-	int16_t cal_temp;       /* 0,01 °C */
+	int16_t cal_temp;       /* 0.01 °C */
 	uint32_t cal_time;      /* s since 1970; 0 none */
 	struct rec_imu imu;
 };

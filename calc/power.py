@@ -88,7 +88,7 @@ ROWS = (
 
 
 def fmt_ma(ma):
-    return (f"{ma:.0f} mA" if ma >= 10 else f"{ma:.1f} mA").replace(".", ",")
+    return (f"{ma:.0f} mA" if ma >= 10 else f"{ma:.1f} mA")
 
 
 def table():

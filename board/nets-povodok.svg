@@ -151,7 +151,7 @@
 <text x='984' y='486' font-size='10' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>AVSS  pad</text>
 <text x='1032' y='486' font-size='11' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
 <rect x='720' y='574' width='270' height='96' fill='#fff' stroke='#222' stroke-width='1.5'/>
-<text x='684' y='566' font-size='12' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>U5 — TI TPS7A2033, LDO 3,3 V, +3V3</text>
+<text x='684' y='566' font-size='12' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>U5 — TI TPS7A2033, LDO 3.3 V, +3V3</text>
 <line x1='684' y1='594' x2='720' y2='594' stroke='#222' stroke-width='1.2'/>
 <text x='726' y='598' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>4  IN</text>
 <text x='678' y='598' font-size='11' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>VSYS</text>
@@ -212,7 +212,7 @@
 <text x='146' y='1060' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>+3V3</text>
 <text x='214' y='1060' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
 <text x='38' y='1060' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>C11</text>
-<text x='300' y='1060' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>100 µF 6,3 V 1206, at U1</text>
+<text x='300' y='1060' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>100 µF 6.3 V 1206, at U1</text>
 <line x1='150' y1='1082' x2='170' y2='1082' stroke='#222' stroke-width='1.5' fill='none'/><line x1='190' y1='1082' x2='210' y2='1082' stroke='#222' stroke-width='1.5' fill='none'/><line x1='177' y1='1073' x2='177' y2='1091' stroke='#222' stroke-width='1.5' fill='none'/><line x1='183' y1='1073' x2='183' y2='1091' stroke='#222' stroke-width='1.5' fill='none'/>
 <text x='146' y='1086' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>+3V3</text>
 <text x='214' y='1086' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
@@ -264,7 +264,7 @@
 <text x='736' y='930' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>BAT</text>
 <text x='804' y='930' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
 <text x='628' y='930' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>C7</text>
-<text x='890' y='930' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>2,2 µF 16 V 0603, at U2's VBAT</text>
+<text x='890' y='930' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>2.2 µF 16 V 0603, at U2's VBAT</text>
 <line x1='740' y1='952' x2='760' y2='952' stroke='#222' stroke-width='1.5' fill='none'/><line x1='780' y1='952' x2='800' y2='952' stroke='#222' stroke-width='1.5' fill='none'/><line x1='760' y1='952' x2='778' y2='943' stroke='#222' stroke-width='1.5' fill='none'/><circle cx='760' cy='952' r='2' fill='#222'/><circle cx='780' cy='952' r='2' fill='#222'/>
 <text x='736' y='956' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>HALL_A</text>
 <text x='804' y='956' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
@@ -306,12 +306,12 @@
 <text x='1326' y='928' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>LED_RK</text>
 <text x='1394' y='928' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>LED_R</text>
 <text x='1218' y='928' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>R17</text>
-<text x='1480' y='928' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>1,5 kΩ — the red's current, some 1 mA</text>
+<text x='1480' y='928' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>1.5 kΩ — the red's current, some 1 mA</text>
 <line x1='1330' y1='950' x2='1350' y2='950' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1370' y1='950' x2='1390' y2='950' stroke='#222' stroke-width='1.5' fill='none'/><rect x='1350' y='945' width='20' height='10' stroke='#222' stroke-width='1.5' fill='none'/>
 <text x='1326' y='954' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>LED_GK</text>
 <text x='1394' y='954' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>LED_G</text>
 <text x='1218' y='954' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>R18</text>
-<text x='1480' y='954' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>1,5 kΩ — the green's current, some 1 mA</text>
+<text x='1480' y='954' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>1.5 kΩ — the green's current, some 1 mA</text>
 <line x1='1330' y1='976' x2='1354' y2='976' stroke='#222' stroke-width='1.5' fill='none'/><circle cx='1360' cy='976' r='6' stroke='#222' stroke-width='1.5' fill='none'/>
 <text x='1326' y='980' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>VSYS</text>
 <text x='1218' y='980' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>TP1</text>

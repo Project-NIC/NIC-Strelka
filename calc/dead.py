@@ -44,7 +44,7 @@ DEAD = (
     (r"NCP361|BQ25170|TPS62933|LM66200|MAX17055|BAT54",
      "the supply set by resistors alone, now the nPM1300"),
     (r"\bVBUCK\b|ideal diodes?|(?-i:(?<!/)\bHOLD\b)|P1\.23|CHG_STAT|CHG_PG",
-     "the buck at 3,93 V, the ideal diodes as the switch, the hold and the charger's pins, now the "
+     "the buck at 3.93 V, the ideal diodes as the switch, the hold and the charger's pins, now the "
      "PMIC's power path, ship mode and interrupt"),
     (r"\bBudk", "the box's old name, now Korabl"),
     (r"\bDezik\b|\bCygan\b|first boards, Zvjozd", "the kits' and the prototypes' names: the test "

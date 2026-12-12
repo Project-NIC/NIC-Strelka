@@ -12,10 +12,10 @@ the unit lay still on it, six i16 each; a turn the raw steps between one face an
   — the head's acc[2i] and acc[2i+1], from which a reader takes the zero, their mean, and the g,
   half their difference.
 - The gyro's zero: its mean over the six faces, at rest.
-- The gyro's scale, an axis's 32 768 for 1,000: a turn about one axis alone — nine tenths of the
+- The gyro's scale, an axis's 32 768 for 1.000: a turn about one axis alone — nine tenths of the
   turn's integrated rate on it — measures that axis: its angle integrated by the sensor's nominal
   step against the angle between gravity, by the accelerometer just calibrated, on the face before
-  and on the face after. The turns of an axis averaged; an axis no turn measured keeps 1,000.
+  and on the face after. The turns of an axis averaged; an axis no turn measured keeps 1.000.
 
 A face is still when no axis of the accelerometer spreads by more than 0.02 g and the gyro, less
 its mean, by more than 2 °/s, its standard deviation; and it is the face asked when the axis

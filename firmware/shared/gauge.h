@@ -20,7 +20,7 @@ bool gauge_present(void);          /* the PMIC answered and the library runs */
 void gauge_service(void);          /* once a second */
 uint8_t gauge_pct(void);           /* the state of charge, 0–100 */
 uint16_t gauge_mv(void);           /* the cell's voltage */
-int16_t gauge_temp_centi(void);    /* the cell's temperature by its NTC, 0,01 °C */
+int16_t gauge_temp_centi(void);    /* the cell's temperature by its NTC, 0.01 °C */
 /* the cell empty: under the unit's end voltage, CONFIG_STRELKA_CELL_EMPTY_MV, for ten seconds
  * running — by its voltage, the gauge's 0 % not trusted until the cell's own model is made */
 bool gauge_empty(void);

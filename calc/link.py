@@ -30,7 +30,7 @@ def table():
 
 
 def dec(value, fmt):
-    return format(value, fmt).replace(".", ",").replace("-", "−")
+    return format(value, fmt).replace("-", "−")
 
 
 def line_power():
@@ -41,7 +41,7 @@ def line_power():
             f"received. The full {dec(TX_FULL_DBM, '+d')} dBm, "
             f"{dec(TX_FULL_DBM + ANTENNA_DB, '+.1f')} dBm e.i.r.p., adds "
             f"{TX_FULL_DBM - TX_DBM} dB. Kryska's BM20M radiates some 6 dB less than the BM20F "
-            f"from the same power (+6,65 dBm against +12,61 from +8,37, the BM20C specification "
+            f"from the same power (+6.65 dBm against +12.61 from +8.37, the BM20C specification "
             f"v1.00, the model summaries), its e.i.r.p. the further under, its reach the shorter; "
             f"the WM02C20C's own is not yet published.")
     return textwrap.fill(text, 100, break_on_hyphens=False)
@@ -53,7 +53,7 @@ def line_mu():
     povodok = air_s(sync_bytes()) + pass_window_s()
     esb = packets_a_second() * PERIOD_S * air_s(ESB_HEAD_BYTES + ESB_PAYLOAD_BYTES)
     # a Povodok's PASS window and its next SYNC are one Tx-sequence where the silence between
-    # them is under 3,5 ms, as the norm's test counts it (EN 300 328 V2.2.2, 5.4.2.2.1.3): the
+    # them is under 3.5 ms, as the norm's test counts it (EN 300 328 V2.2.2, 5.4.2.2.1.3): the
     # longest over the Povodoks that pass, the windows in the numbers' order before the
     # measurement at the period's end
     sequence, longest = 0.0, 0
