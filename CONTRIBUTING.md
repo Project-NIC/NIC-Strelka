@@ -33,8 +33,8 @@ waits for most.
 - **Every fact cites its source:** the datasheet with its revision, the standard, the paper, a
   measurement, or a script in [`calc/`](calc/), whose output the page carries between its markers;
   and gives the figure as the source gives it.
-- **The form:** English; the decimal point and a space before the unit (3.2 V, 720 mAh); lines of
-  100 characters at most outside tables and links; names as [`NAMES.md`](NAMES.md) has them.
+- **The form:** English; the decimal point, a space between thousands and before the unit (3.2 V,
+  12 000 mAh); lines of 100 characters at most outside tables and links; names as [`NAMES.md`](NAMES.md) has them.
 - **Prices are rough,** only an idea of what a thing costs: a part's price beside the part, with
   where it comes from, and what a whole unit costs in the README once it is known; a price that
   decides a choice stays in the `WHY.md` that tells it. No stock: it changes faster than the pages.
