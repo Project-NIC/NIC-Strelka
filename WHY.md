@@ -2,7 +2,7 @@
 
 # Why not
 
-**So that nobody takes it up again without knowing.**
+**The graveyard: what was weighed and set aside, and why.**
 
 ↑ [NIC-Strelka](README.md)
 
