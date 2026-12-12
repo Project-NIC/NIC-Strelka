@@ -116,26 +116,26 @@ Belka Belka  Belka …  Belka       каждая слышит любой Povodok
 <summary>Системы, которые измеряют движущееся животное инерциальными датчиками на его теле:
 дешёвые наборы, для лошади, для собаки, для коровы</summary>
 
-- **Дешёвые наборы — то, что Strelka заменяет.** Беспроводные блоки с MPU-9250, которые продают
-  по четыре в наборе, вроде WitMotion WT901BLECL: Bluetooth LE 5.0, выход до 200 Гц, около 48 $
-  за блок
+- **Дешёвые наборы — то, что Strelka заменяет.** Беспроводные блоки с MPU-9250, которые продают по
+  четыре в наборе, вроде WitMotion WT901BLECL: Bluetooth LE 5.0, выход до 200 Гц, около 48 $ за блок
   ([RobotShop](https://www.robotshop.com/products/witmotion-witmotion-wt901blecl-mpu9250-high-precision-9-axis-gyroscope-accelerometer-magnetometer-3-axis-bluetooth-ahrs-imu-sensor-arduino)),
   не больше четырёх одновременно
   ([Desertcart](https://desertcart.lk/products/511015272-bluetooth-5-0-accelerometer-inclinometer-wt-9011-dcl-mpu-9250-high-precision-9-axis-gyroscope-angle-xy-0-2-accuracy-magnetometer-with-kalman-filter-low-power-3-axis-ahrs-imu-sensor-for-arduino)).
 - **Лошадь.** Equinosis Lameness Locator, который продают ветеринарам: датчики на голове, тазу и
-  правой передней ноге, данные идут потоком на планшет, пока лошадь бежит рысью
-  ([University of Adelaide](https://www.adelaide.edu.au/vet/ua/media/528/Client-Brochure_2019-web.pdf),
-  [Horse Sport](https://horsesport.com/magazine/business/pinpointing-lameness-with-technology/)).
+  правой передней ноге, данные идут потоком на планшет, пока лошадь бежит рысью ([University of
+  Adelaide](https://www.adelaide.edu.au/vet/ua/media/528/Client-Brochure_2019-web.pdf), [Horse
+  Sport](https://horsesport.com/magazine/business/pinpointing-lameness-with-technology/)).
   EquiMoves, исследовательская система: до восьми синхронизированных датчиков на затылке, холке,
-  крестце, грудине и каждой ноге
-  ([Bosch et al., *Sensors* 2018](https://doi.org/10.3390/s18030850)).
-- **Собака.** Системы, продаваемой для собак, не найдено. Lameness Locator с изменённой
-  программой опробовали на собаках, бегущих рысью ([Stenman, SLU 2019](https://stud.epsilon.slu.se/14611/));
-  GaitKeeper — исследовательская система ([PMC5335924](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5335924/)).
-- **Корова.** Только исследования: акселерометры на задних ногах на четырёх фермах
-  ([*Animal* 2015](https://resolve.cambridge.org/core/journals/animal/article/abs/lameness-detection-via-legmounted-accelerometers-on-dairy-cows-on-four-commercial-farms/2B43F96D169CE6C73F559435AE828915)),
-  девять датчиков на теле коров с вызванной хромотой передней ноги
-  ([Leclercq et al., *Animal* 2025](https://pub.epsilon.slu.se/id/document/20449105)).
+  крестце, грудине и каждой ноге ([Bosch et al., *Sensors*
+  2018](https://doi.org/10.3390/s18030850)).
+- **Собака.** Системы, продаваемой для собак, не найдено. Lameness Locator с изменённой программой
+  опробовали на собаках, бегущих рысью ([Stenman, SLU 2019](https://stud.epsilon.slu.se/14611/));
+  GaitKeeper — исследовательская система
+  ([PMC5335924](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5335924/)).
+- **Корова.** Только исследования: акселерометры на задних ногах на четырёх фермах ([*Animal*
+  2015](https://resolve.cambridge.org/core/journals/animal/article/abs/lameness-detection-via-legmounted-accelerometers-on-dairy-cows-on-four-commercial-farms/2B43F96D169CE6C73F559435AE828915)),
+  девять датчиков на теле коров с вызванной хромотой передней ноги ([Leclercq et al., *Animal*
+  2025](https://pub.epsilon.slu.se/id/document/20449105)).
 
 </details>
 

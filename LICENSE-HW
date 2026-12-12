@@ -3,10 +3,12 @@ CERN Open Hardware Licence Version 2 - Permissive (CERN-OHL-P v2)
 Copyright (c) 2026 NIC — Native Intellect Community
 Project-NIC/NIC-Strelka
 
-The hardware design, the pages that describe the units and their boards, the drawings and the
-pictures, is licensed under the CERN-OHL-P v2 (https://ohwr.org/cern_ohl_p_v2.txt), whose full
-text follows. The software — `calc/`, `analysis/`, `tools/`, `firmware/` and `board/nets.py` — is
-under the MIT licence in LICENSE.
+The hardware design — the documents that describe the units and their boards, the drawings and
+the pictures — is licensed under the CERN-OHL-P v2 (https://ohwr.org/cern_ohl_p_v2.txt), whose
+full text follows. The software — `calc/`, `analysis/`, `tools/`, `firmware/` and `board/nets.py`
+— is under the MIT licence in LICENSE.
+
+Source location: https://github.com/Project-NIC/NIC-Strelka
 
 ----------------------------------------------------------------------------------------------------
 

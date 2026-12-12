@@ -2,8 +2,7 @@
 
 # The board
 
-**Materinka, the base board of each unit: one core drawn the same on each, the schematic as
-nets, pin by pin, the values and the bill of materials.**
+**Materinka, the base board of each unit: the schematic as nets, the values and the parts.**
 
 ↑ [NIC-Strelka](README.md)
 

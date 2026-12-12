@@ -10,12 +10,13 @@
 
 ---
 
-Strelka and Belka flew on Korabl-Sputnik 2 on 19 August 1960 and were the first to come back
-alive from orbit; Pušinka was one of Strelka's puppies, given to the Kennedys
+Strelka and Belka flew on Korabl-Sputnik 2 on 19 August 1960 and were the first to come back alive
+from orbit; Pušinka was one of Strelka's puppies, given to the Kennedys
 ([Wikipedia](https://en.wikipedia.org/wiki/Belka_and_Strelka)); the other dogs flew too and came
 back ([Wikipedia](https://en.wikipedia.org/wiki/Soviet_space_dogs)). The rest of the names are
-Russian words, written in Latin letters the Czech way, and Koroljov the chief designer who built
-the rocket and the ship ([Wikipedia](https://en.wikipedia.org/wiki/Sergei_Korolev)). The names are a joke and nothing more.
+Russian words, written in Latin letters the Czech way, and Koroljov the chief designer who built the
+rocket and the ship ([Wikipedia](https://en.wikipedia.org/wiki/Sergei_Korolev)). The names are a
+joke and nothing more.
 
 <table align="center"><tr>
 <td align="center"><img src="NIC-Strelka.jpg" height="170"/><br/>Strelka</td>
@@ -35,7 +36,7 @@ the rocket and the ship ([Wikipedia](https://en.wikipedia.org/wiki/Sergei_Korole
 <td align="center"><img src="pictures/koroljov.jpg" height="170"/><br/>Koroljov</td>
 </tr></table>
 
-| name | meaning | why |
+| name | meaning | what it is |
 |---|---|---|
 | **Strelka** | the dog, "little arrow" | the project: the units ride on an animal, as she rode on the rocket. The project's name only, no part carries it |
 | [**Belka**](PARTS.md) | the dog, "squirrel" | the unit on the animal: there are many of them, as there were two dogs |
