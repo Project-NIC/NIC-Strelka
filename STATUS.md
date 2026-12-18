@@ -137,7 +137,7 @@ kinds of source, and each page says which:
 - the sensor under CLKIN's one-tick steps, and the loop's lock on two units,
 - the USB PHY's current on VBUS, and VBUSOUT's drop under it,
 - the PMIC's own current with its load switch 2 on, in no table of its specification,
-- Povodok's +3V3 at the Wi-Fi's bursts, U5 near its 300 mA, and how long a burst lasts,
+- Povodok's +3V3 at the Wi-Fi's bursts, how long a burst lasts, and U5's heat on its board,
 - the crystal's wander on the animal, assumed 1 ppm a minute,
 - the body's shadow on a cow, and the reach,
 - the e.i.r.p., and at the full power the power in any 1 MHz,

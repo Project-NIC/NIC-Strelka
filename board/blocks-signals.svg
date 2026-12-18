@@ -13,7 +13,7 @@
 <text x='500.0' y='344.0' font-size='12' text-anchor='middle' font-weight='normal' fill='#57606a' font-family='DejaVu Sans, Arial, sans-serif'>the sensor read by</text>
 <text x='500.0' y='362.0' font-size='12' text-anchor='middle' font-weight='normal' fill='#57606a' font-family='DejaVu Sans, Arial, sans-serif'>its second core, the FLPR</text>
 <rect x='760' y='40' width='220' height='60' rx='8' fill='#f6f8fa' stroke='#1f2328' stroke-width='1.4'/>
-<text x='870.0' y='66.0' font-size='14' text-anchor='middle' font-weight='bold' fill='#1f2328' font-family='DejaVu Sans, Arial, sans-serif'>U8</text>
+<text x='870.0' y='66.0' font-size='14' text-anchor='middle' font-weight='bold' fill='#1f2328' font-family='DejaVu Sans, Arial, sans-serif'>U8, Q1</text>
 <text x='870.0' y='84.0' font-size='12' text-anchor='middle' font-weight='normal' fill='#57606a' font-family='DejaVu Sans, Arial, sans-serif'>magnet A</text>
 <rect x='760' y='140' width='220' height='80' rx='8' fill='#f6f8fa' stroke='#1f2328' stroke-width='1.4'/>
 <text x='870.0' y='167.0' font-size='14' text-anchor='middle' font-weight='bold' fill='#1f2328' font-family='DejaVu Sans, Arial, sans-serif'>U2</text>

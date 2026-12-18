@@ -19,6 +19,8 @@ DEAD = (
     (r"half a block|half-block|\bhalves\b", "the download in halves, now in thirds"),
     (r"AN7002Q|Raytac", "Raytac's Wi-Fi module, now Fanstel's WM02C20C"),
     (r"TLV755|TPS22918|BQ25306|BQ25628|BQ25190|MAX17262", "a part replaced"),
+    (r"SMF12CA|C19077507", "the two-way TVS, now the one-way SMF12A"),
+    (r"TPS7A2033|C2871641", "Povodok's LDO in X2SON, now the AP7361C with its pad"),
     (r"CRC-16", "the record's CRC-16, now CRC-32"),
     (r"(?<!-)nPM1304", "Kryska's nPM1304, now the nPM1300 on every board"),
     (r"at every power-on", "the gyro's zero at power-on, now after the warm-up"),

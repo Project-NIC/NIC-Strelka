@@ -9,7 +9,8 @@ from memory import bytes_a_second
 from params import (AWAKE_S, BELKAS, BOARD_MA, CARD_BIT_S, CARD_BUSY_FACTOR, CARD_IDLE_MA,
                     CARD_WRITE_MA, CELL_MAH, KRYSKA_PER_MAH,
                     KRYSKA_TOP_HZ, KRYSKA_USUAL_HZ, PER_MAH, RAW_HZ, USUAL_HZ, CPU_DUTY, CPU_IDLE_MA, CPU_MA,
-                    HFXO_MA, IMU_MA, LED_ASLEEP_DUTY, LED_DUTY, LED_MA, LIVE_HZ, LIVE_OFF_EVERY_S, PERIOD_S, QUATERNION_BYTES, RAMP_S,
+                    HFXO_MA, IMU_MA, LED_ASLEEP_DUTY, LED_DUTY, LED_MA, LIVE_HZ, LIVE_OFF_EVERY_S, PERIOD_S,
+                    POVODOK_BOARD_MA, QUATERNION_BYTES, RAMP_S,
                     RX_MA, SDNAND_IDLE_MA, SDNAND_MA, STEP_BYTES, SYNC_GUARD_S, TX_MA, WIFI_BIT_S,
                     WIFI_MA)
 from radio import air_s, live_bytes, packet_bytes, pass_window_s, sync_bytes, syncs_s
@@ -66,7 +67,7 @@ def current_ma(unit, case, hz=0):
     if unit == "Kryska":
         return common + IMU_MA + sdnand_ma(hz, case) + belka_radio_ma(case)
     wifi = wifi_ma(case) if unit.endswith("on") else 0
-    return common + povodok_radio_ma(case) + wifi
+    return common - BOARD_MA + POVODOK_BOARD_MA + povodok_radio_ma(case) + wifi
 
 
 def hz_name(hz):

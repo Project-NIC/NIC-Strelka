@@ -29,8 +29,9 @@ B, Z, K, P = nets.B, nets.Z, nets.K, nets.P
 LCSC = {
     "U3": ("CS CSNP1GCR01-BOW", "C2691593"), "U6": ("TI TPS7A2030PDQNR", "C5220164"),
     "U8": ("TI DRV5032ZEDBZR", "C266118"), "U9": ("TI DRV5032ZEDBZR", "C266118"),
-    "D1": ("Hongjiacheng SMF12CA", "C19077507"), "D2": ("Hongjiacheng H5VUT2U", "C20615824"),
+    "D1": ("Hongjiacheng SMF12A", "C19077506"), "D2": ("Hongjiacheng H5VUT2U", "C20615824"),
     "D3": ("Lite-On LTST-C195KGJRKT", "C125104"),
+    "Q1": ("AOS AO3400A", "C20917"),
     "FB1": ("Murata BLM18PG121SN1D", "C14709"),
     "J1": ("Promax NF2347-05B", ""),
     "J3": ("Megastar ZX-TF-281.6J", "C7419839"),
@@ -45,7 +46,7 @@ BY_BOARD = {
     "J2": {B: ("JST S3B-PH-SM4-TB", "C265101"), Z: ("JST S3B-PH-SM4-TB", "C265101"), K: ("JST SM03B-SRSS-TB or a like SH, 1.0 mm", ""),
            P: ("JST S3B-PH-SM4-TB", "C265101")},
     "U5": {B: ("TI TPS7A2030PDQNR", "C5220164"), Z: ("TI TPS7A2030PDQNR", "C5220164"),
-           K: ("TI TPS7A2030PDQNR", "C5220164"), P: ("TI TPS7A2033PDQNR", "C2871641")},
+           K: ("TI TPS7A2030PDQNR", "C5220164"), P: ("Diodes AP7361C-33FGE-7", "C151007")},
     "U7": {B: ("ST LSM6DSV16X", "C5267406"),
            Z: ("TDK ICM-42686-P", "C19191783"),
            K: ("ST LSM6DSV320X", "C26633007")},
@@ -55,8 +56,8 @@ RES = {"100 kΩ": "C25741", "150 kΩ": "C22807", "10 kΩ": "C25744", "1.0 kΩ": 
 CAP = {"100 µF": "C15008", "10 µF": "C13585", "2.2 µF": "C23630", "1 µF": "C28323", "100 nF": "C307331",
        "1 nF": "C1523"}
 ICM_ONLY = {"R24", "C19", "C21", "C23", "C24"}   # fitted on Zvjozdočka alone, her ICM's
-BASIC = set(RES.values()) | set(CAP.values()) | {"C14709"}
-PREFERRED = {"C19077507", "C20615824"}
+BASIC = set(RES.values()) | set(CAP.values()) | {"C14709", "C20917"}
+PREFERRED = {"C19077506", "C20615824"}
 
 
 def code(ref, b):
@@ -102,7 +103,12 @@ def parts(b):
             a, c = net_name(a), net_name(c)
             if title.startswith("SWD"):
                 swd.append((ref, value, a))
-            elif kind in ("cap", "res", "ind", "bead", "tvs2"):
+            elif kind == "tvs":
+                out.append((ref, LCSC[ref][0], LCSC[ref][1], [("1", "A", a), ("2", "K", c)]))
+            elif kind == "fet":
+                out.append((ref, LCSC[ref][0], LCSC[ref][1],
+                            [("1", "G", "BAT"), ("2", "S", a), ("3", "D", c)]))
+            elif kind in ("cap", "res", "ind", "bead"):
                 short, lcsc = passive(kind, value)
                 if ref in LCSC:
                     short, lcsc = LCSC[ref]

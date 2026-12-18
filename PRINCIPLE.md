@@ -437,7 +437,7 @@ left out; on its cable Povodok runs on the cable, its cell resting.
 | Zvjozdočka, 32 kHz raw | 30 mA | 104 mA | 7 h to 24 h |
 | Kryska, 400 Hz into its SD NAND | 2.5 mA | 4.4 mA | 23 h to 39 h for each 100 mAh |
 | Kryska, 2 kHz | 3.0 mA | 5.7 mA | 18 h to 34 h for each 100 mAh |
-| Povodok, Wi-Fi off | 4.7 mA | 6.8 mA | 146 h to 212 h for each 1 000 mAh |
+| Povodok, Wi-Fi off | 4.8 mA | 6.9 mA | 145 h to 210 h for each 1 000 mAh |
 | Povodok, Wi-Fi on | 61 mA | 64 mA | 16 h for each 1 000 mAh |
 <!-- /calc -->
 

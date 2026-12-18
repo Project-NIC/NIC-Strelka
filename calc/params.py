@@ -143,6 +143,8 @@ SDNAND_IDLE_MA = (0.150, 0.200)  # standing while switched on, typical and the m
                            # off between the records by U6, as the Belka's card
 BOARD_MA = 0.0106          # the rest of the board: U5's 6.5 µA, U6's 0.07 µA off, the PMIC's 0.8 µA,
                            # the two Hall switches' 3.2 µA (BOARD.md, the Belka, from the cell)
+POVODOK_BOARD_MA = 0.064   # Povodok's: U5's 60 µA, the PMIC's 0.8 µA, the two Hall switches' 3.2 µA
+                           # (BOARD.md, Povodok, from the cell)
 LED_MA = 1.0               # a colour through its 1.5 kΩ from the cell, some 1 mA (BOARD.md, D3)
 LED_DUTY = (0.02, 0.02)    # measuring: two blinks of 50 ms every 5 s (FIRMWARE.md)
 WIFI_MA = (56, 260)        # the nRF7002 receiving and sending at its full power, 5 GHz:

@@ -62,7 +62,7 @@ def u2(b):
         ("21", "VBUS", "VBUS"),
         ("19", "VBAT", "BAT"),
         ("18", "NTC", "NTC"),
-        ("15", "SHPHLD", "HALL_A"),
+        ("15", "SHPHLD", "SHPHLD"),
         ("12", "VDDIO", RAIL[b]),
         ("13", "SDA", "SDA"),
         ("14", "SCL", "SCL"),
@@ -112,8 +112,20 @@ U3 = ("U3", "CS CSNP1GCR01-BOW, SD NAND of 1 Gbit, in SPI mode — Kryska", [
 
 
 def u5(b):
-    name = ("TI TPS7A2033, LDO 3.3 V, +3V3" if b == P else "TI TPS7A2030, LDO 3.0 V, +3V0")
-    return ("U5", name, [
+    if b == P:
+        return ("U5", "Diodes AP7361C-33FGE-7, LDO 3.3 V, +3V3", [
+            ("8", "IN", "VSYS"),
+            ("4", "GND", "GND"),
+            ("5", "EN", "VSYS"),
+            ("3", "NC", None),
+        ], [
+            ("1", "OUT", "+3V3"),
+            ("2", "NC", None),
+            ("6", "NC", None),
+            ("7", "NC", None),
+            ("9", "pad", "GND"),
+        ])
+    return ("U5", "TI TPS7A2030, LDO 3.0 V, +3V0", [
         ("4", "IN", "VSYS"),
         ("2", "GND", "GND"),
         ("3", "EN", "VSYS"),
@@ -191,7 +203,7 @@ R = "RAIL"        # the board's rail, +3V0 or +3V3
 GROUPS = [
     ("VBUS — the inlet", [
         ("conn", "J1", "5-pin magnetic contact: 1 VBUS · 2 D+ · 3 GND · 4 D− · 5 VBUS", None, None, ALL),
-        ("tvs2", "D1", "SMF12CA, two-way, 12 V stand-off", "GND", "VBUS", ALL),
+        ("tvs", "D1", "SMF12A, one-way, 12 V stand-off: 1 A GND · 2 K VBUS", "GND", "VBUS", ALL),
         ("esd", "D2", "H5VUT2U: 1–2 on D+, D−, 3 GND", "USB_DP/DM", "GND", ALL),
         ("cap", "C1", "1 µF 50 V 0805, at U2's VBUS", "VBUS", "GND", ALL),
         ("cap", "C2", "100 nF 0402, at U2's VBUS", "VBUS", "GND", ALL),
@@ -204,7 +216,8 @@ GROUPS = [
     ("VSYS — the power path's output, and the light", [
         ("cap", "C5", "10 µF 50 V 1206, at U2's VSYS and PVDD", "VSYS", "GND", ALL),
         ("cap", "C6", "100 nF 0402, at U2's VSYS", "VSYS", "GND", ALL),
-        ("cap", "C13", "1 µF 50 V 0805, at U5's input", "VSYS", "GND", ALL),
+        ("cap", "C13", "1 µF 50 V 0805, at U5's input", "VSYS", "GND", (B, K)),
+        ("cap", "C13", "10 µF 50 V 1206, at U5's input", "VSYS", "GND", (P,)),
         ("cap", "C16", "1 µF 50 V 0805, at U6's input", "VSYS", "GND", (B, K)),
         ("led", "D3a", "LTST-C195KGJRKT red, pads 2→4", "VSYS", "LED_RK", ALL),
         ("led", "D3b", "LTST-C195KGJRKT green, pads 1→3", "VSYS", "LED_GK", ALL),
@@ -219,9 +232,12 @@ GROUPS = [
         ("cap", "C7", "2.2 µF 16 V 0603, at U2's VBAT", "BAT", "GND", ALL),
         ("sw", "U8", "DRV5032ZE, magnet A: 1 VCC BAT · 2 OUT · 3 GND", "HALL_A", "GND", ALL),
         ("cap", "C9", "100 nF 0402, at U8's VCC", "BAT", "GND", ALL),
+        ("res", "R25", "10 kΩ — U8's output held up to the cell", "BAT", "HALL_A", ALL),
+        ("fet", "Q1", "AO3400A, the gate on BAT: 1 G BAT · 2 S · 3 D", "HALL_A", "SHPHLD", ALL),
     ]),
     ("RAIL — the board's rail, U5's", [
-        ("cap", "C14", "1 µF 50 V 0805, at U5", R, "GND", ALL),
+        ("cap", "C14", "1 µF 50 V 0805, at U5", R, "GND", (B, K)),
+        ("cap", "C14", "10 µF 50 V 1206, at U5", R, "GND", (P,)),
         ("cap", "C15", "100 nF 0402, at U5", R, "GND", ALL),
         ("cap", "C11", "100 µF 6.3 V 1206, at U1", R, "GND", ALL),
         ("cap", "C12", "100 nF 0402, at U1", R, "GND", ALL),

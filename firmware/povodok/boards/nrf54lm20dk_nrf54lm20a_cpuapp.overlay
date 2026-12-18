@@ -114,13 +114,13 @@
 		pmic-int-pin = <0>;
 
 		/* a Li-ion cell to 4.00 V, some 80 %; 200 mA until its cell is chosen; the USB input
-		 * 1.5 A, the Wi-Fi's peaks and the charge within it */
+		 * 900 mA, under the contact's 1 A a pin, the Wi-Fi's peaks and the charge within it */
 		pmic_charger: charger {
 			compatible = "nordic,npm1300-charger";
 			term-microvolt = <4000000>;
 			current-microamp = <200000>;
 			dischg-limit-microamp = <1000000>;
-			vbus-limit-microamp = <1500000>;
+			vbus-limit-microamp = <900000>;
 			thermistor-ohms = <10000>;
 			thermistor-beta = <3380>;
 			thermistor-cold-millidegrees = <0>;

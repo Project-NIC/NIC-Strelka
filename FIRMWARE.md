@@ -620,8 +620,9 @@ the switch alone and powers the sensor down by its registers.
   of 10 kΩ, B 3 380 K between 25 and 50 °C (the nPM1300's product specification v1.1, table 12); no
   charge under 0 °C, half the current up to 10 °C, the full one to 45 °C, the same end voltage from
   40 °C, none above; the cell feeding up to 1 A; **the USB input raised to 500 mA** on the Belka and
-  Kryska, **to 1.5 A** on Povodok, a ceiling, its draw itself — the Wi-Fi's peaks, some 283 mA, and
-  the charge — within a computer port's 500 mA of USB 2.0 — the firmware raises it at every start,
+  Kryska, **to 900 mA** on Povodok, 990 mA at the limit's worst and so under the contact's 1 A a
+  pin, a ceiling, its draw itself — the Wi-Fi's peaks, some 283 mA, and the charge — within a
+  computer port's 500 mA of USB 2.0 — the firmware raises it at every start,
   VBUSINILIM0 with TASKUPDATEILIMSW, and the driver writes it as the startup limit,
   VBUSINILIMSTARTUP, so that a cable plugged in again keeps it (6.1.8). The charger is enabled at
   every start, `charging-enable`; off from the PMIC's power-on until then, so that a firmware that

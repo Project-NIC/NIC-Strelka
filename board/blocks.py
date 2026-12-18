@@ -84,7 +84,7 @@ def supply():
         box(330, 50, 320, 120, "U2, the PMIC", "Nordic's nPM1300,", "on every board:",
             "the charge, the power path, the off"),
         box(820, 60, 160, 70, "J2", "the cell, with", "its NTC"),
-        box(820, 180, 160, 60, "U8", "magnet A, on", "the cell"),
+        box(820, 180, 160, 60, "U8, Q1", "magnet A, on", "the cell"),
         box(20, 250, 220, 56, "U1's VBUS", "the module's USB supply"),
         box(560, 230, 200, 56, "D3, the light", "on U2's LED0, LED1"),
         text(170, 388, "the Belka", 14, weight="bold"),
@@ -143,7 +143,7 @@ def signals():
         (465, box(20, 435, 220, 60, "U3", "the flash, Kryska's", belka=True), "SPI"),
     ]
     out += [
-        box(760, 40, 220, 60, "U8", "magnet A"),
+        box(760, 40, 220, 60, "U8, Q1", "magnet A"),
         box(760, 140, 220, 80, "U2", "the PMIC: the charge,", "the off, the gauge's measures"),
         box(760, 260, 220, 60, "D3", "the light, red and green"),
         box(760, 360, 220, 60, "U9", "magnet B"),

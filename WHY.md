@@ -392,6 +392,22 @@ What was considered and set aside, and why — so that nobody takes it up again 
   of 0.1 to 300 mA in its power-save mode (ETR0341-013, figure 9). TI's TLV757P, Diodes' AP2112,
   Richtek's RT9013 and RT9080, onsemi's NCP161 and TI's LP5912 and TLV1117LV are no lower in
   dropout than the TLV755P; TI's TLV758P is not in JLCPCB's assembly libraries.
+- **Magnet A's switch straight on SHPHLD**: its output bears its own supply, the cell, and 0.3 V
+  over it (SLVSDC7H, 6.1), and SHPHLD is pulled up inside the PMIC to the higher of the cell and
+  the cable (the nPM1300's specification, 7.5), to 5 V with the cable in. An N-channel MOSFET
+  with its gate on the cell stands between them.
+- **A two-way TVS at the inlet, the SMF12CA**: it breaks down at 13.3 V either way, so a negative
+  surge pulls VBUS that far below ground before it conducts, where U2's VBUS bears 0.3 V below
+  it; the contact wired symmetric never turns VBUS round, and nothing asks the second way.
+- **TI's TPS7A2033 for Povodok's +3V3**, the Belka's LDO at 3.3 V in the same X2SON of 1 × 1 mm:
+  300 mA against the load's 283 mA with every part at its most, and 166.1 °C/W (SBVS338H, 5.4),
+  some 80 °C over the air at that load held on the cable's 5.0 V and 103 °C at 5.5 V. **TI's
+  LP5912** bears 10 µF at its output at the most (SNVSA77D, the recommended operating
+  conditions), under the module's 100 µF; **TI's TLV757P** an input of 5.5 V at the most, VSYS's
+  own highest with nothing to spare. The AP7361C's SOT-223 and SOT89-5 are larger and no cooler
+  than its U-DFN3030-8.
+- **A ceiling of 1.5 A on Povodok's USB input**, the PMIC's highest: the contact carries 1 A a
+  pin, and the ground returns through one.
 - **ADI's MAX17262H**, the gauge with its sense resistor inside, in the cell's plus: its balls at
   0.4 mm would ask JLCPCB's Standard assembly. The MAX17055 counts on an outside 20 mΩ in the
   cell's minus and comes in a TDFN.

@@ -19,7 +19,7 @@
 <text x='900.0' y='100.0' font-size='12' text-anchor='middle' font-weight='normal' fill='#57606a' font-family='DejaVu Sans, Arial, sans-serif'>the cell, with</text>
 <text x='900.0' y='118.0' font-size='12' text-anchor='middle' font-weight='normal' fill='#57606a' font-family='DejaVu Sans, Arial, sans-serif'>its NTC</text>
 <rect x='820' y='180' width='160' height='60' rx='8' fill='#f6f8fa' stroke='#1f2328' stroke-width='1.4'/>
-<text x='900.0' y='197.0' font-size='14' text-anchor='middle' font-weight='bold' fill='#1f2328' font-family='DejaVu Sans, Arial, sans-serif'>U8</text>
+<text x='900.0' y='197.0' font-size='14' text-anchor='middle' font-weight='bold' fill='#1f2328' font-family='DejaVu Sans, Arial, sans-serif'>U8, Q1</text>
 <text x='900.0' y='215.0' font-size='12' text-anchor='middle' font-weight='normal' fill='#57606a' font-family='DejaVu Sans, Arial, sans-serif'>magnet A, on</text>
 <text x='900.0' y='233.0' font-size='12' text-anchor='middle' font-weight='normal' fill='#57606a' font-family='DejaVu Sans, Arial, sans-serif'>the cell</text>
 <rect x='20' y='250' width='220' height='56' rx='8' fill='#f6f8fa' stroke='#1f2328' stroke-width='1.4'/>
