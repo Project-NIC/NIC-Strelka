@@ -7,6 +7,7 @@
 #include <errno.h>
 #include <string.h>
 #include <zephyr/kernel.h>
+#include <zephyr/device.h>
 #include <zephyr/drivers/spi.h>
 #include <zephyr/logging/log.h>
 #include "imu.h"
@@ -115,6 +116,11 @@ int imu_init(void)
 {
 	uint8_t id = 0;
 
+	/* SPIM21 and its CS set up now, its init deferred in the devicetree: the sensor's supply is
+	 * on by now (FIRMWARE.md, The PMIC); -EALREADY on a later call */
+	if (!device_is_ready(bus.bus)) {
+		(void)device_init(bus.bus);
+	}
 	if (!spi_is_ready_dt(&bus)) {
 		return -ENODEV;
 	}

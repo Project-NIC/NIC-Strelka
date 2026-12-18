@@ -343,7 +343,8 @@ loop polls the stamp ([`firmware/README.md`](firmware/README.md)).
 | 20–21 | the samples passed u16, a stamp more than a sample after the last | the FLPR |
 | 22–23 | the accelerometer's range u16, ±g: up to 320 on the hoof's sensor | the main core |
 | 24–25 | the high-g channel's range u16, ±g, both channels kept; 0 none | the main core |
-| 26–31 | free | — |
+| 26 | the sensor's supply: 1 once on and the sensor's start waited, the FLPR silent till then | the main core |
+| 27–31 | free | — |
 
 A sample: the data-ready's stamp u32, TIMER22's ticks of 16 MHz, made 64-bit by the main core
 against its own count, the timer wrapping every 268 s; the accelerometer's x, y, z i16; the
@@ -433,9 +434,16 @@ its LED0 and LED1 (*The PMIC*).
 | the sensor's data-ready, INT1 | P3.01 | E6 | GPIOTE20, which serves P1 and P3 (the instances' table), to a timer of the same domain, captured in hardware |
 | CLKIN, to the sensor's pin 9 | P3.00 | K5 | made by a timer of the same domain through GPIOTE20; wired on every board, driven by none while every sensor runs on its own clock |
 | the Belka's card, Kryska's SD NAND: CLK, DI, DO, CS | P3.03, P3.08, P3.09, P3.10 | A7, D4, K7, K2 | SPIM20 in the peripheral domain, CLK on P3's other clock pin; the card's identification at 400 kHz, then 8 Mbit/s (11.19.1) |
-| the card's supply, U6's EN | P3.06 | D8 | an output; U6 holds it low by 500 kΩ until it is driven |
+| the card's supply, U6's EN | P3.06 | D8 | the SD stack's `pwr-gpios`, on when the card is first used; U6 holds it low by 500 kΩ until then |
 
-P1.04–P1.14 are free on the BM20F and the BM20M and given a pull.
+P1.04–P1.14 are free on the BM20F and the BM20M, left as from the reset.
+
+**The card's lines while its supply is off** are low or let go, as the board asks
+([`BOARD.md`](BOARD.md), *J3*): SPIM20, the slot and the disk are set up by `card_init`, not at
+the boot (`zephyr,deferred-init`), so that the SPI driver does not hold CS high into a card not
+yet powered. Whether Zephyr's SD stack lets the lines go at its own power-off and keeps the card
+off 10 ms before it starts it again is read in its source at the build; the asleep state, not in
+the code yet, drives CS, CLK and DI low before EN falls.
 
 **Povodok alone**, the WM02C20C, its nRF7002 on pins inside the module, as Fanstel's example
 wires it (the BM20C series' specification, the pin table and its Wi-Fi overlay):
@@ -450,13 +458,15 @@ wires it (the BM20C series' specification, the pin table and its Wi-Fi overlay):
 The kit's own Wi-Fi shield, the nRF7002-EB II, sits on other pins of the nRF54LM20 DK, so the
 module's overlay repins it to these — the nRF54L15 DK's pinout, which Fanstel copied.
 
-The sensor's and the card's pins, P3.00–P3.10, are free on Povodok's board and given a pull.
+The sensor's and the card's pins, P3.00–P3.10, are free on Povodok's board, left as from the
+reset.
 
 - **The 32 MHz crystal's load capacitance is set to 14.5 pF** in the chip, Fanstel's setting
   for ±20 ppm on the carrier from −40 to 105 °C (the series' specification, *Crystal*); the
   development kit keeps its own 15 pF. The module's 32.768 kHz crystal is never started.
-- **Left free:** every other GPIO, given a pull. **Left unconnected:** P1.01 and P1.02, the NFC
-  pins from reset (8.9.1).
+- **Left free:** every other GPIO, as from the reset: an input with its buffer disconnected
+  (PIN_CNF, reset 0x00000002, 8.9.8.10), as the datasheet asks of a pin not used as an input
+  (8.9.1). **Left unconnected:** P1.01 and P1.02, the NFC pins from reset (8.9.1).
 - **The SYNC's arrival** is an event of the radio's domain; it reaches TIMER22, the peripheral
   domain's free timer and the one timer of the set's time, through the DPPI's bridge, PPIB11 to
   PPIB21, with a delay the datasheet does not promise constant across the domains (6.1). Nordic's
@@ -606,11 +616,16 @@ A, both the PMIC's, are dead then, and the PMIC's own 10 s on magnet A, its hard
 rescue if the PMIC itself runs.
 
 **The sensor's supply is the PMIC's load switch 2** ([`BOARD.md`](BOARD.md), *U7*), off from the
-PMIC's reset, switched by its own tasks over the TWI. The firmware sets its pull-down, switches
-it on at the start before the sensor is first spoken to, off when the unit falls asleep and on
-again when it wakes: off, the sensor's lines driven low or left without a pull-up first; on, the
-sensor's start waited and its registers written anew. **Not in the code yet:** the code leaves
-the switch alone and powers the sensor down by its registers.
+PMIC's reset, switched by its own tasks over the TWI. At the start the firmware sets its
+pull-down and switches it on, waits 30 ms — the LSM6DSV16X's gyroscope (DS13510 Rev 4, table 4,
+Ton); the ICM-42686-P's registers answer within 1 ms of its supply (DS-000639 v1.0, power-on
+reset), and ST's sheet gives no such time — and only then speaks to the sensor. SPIM21 is set up
+then, not at the boot (`zephyr,deferred-init`), so that its CS and its clock, both high at rest,
+do not feed the sensor through its pins before its supply; the FLPR, which Nordic's launcher
+starts before the main core's `main`, waits for the ring's byte 26. The switch goes off when the
+unit falls asleep and on again when it wakes: off, the sensor's lines driven low or left without
+a pull-up first; on, the sensor's start waited and its registers written anew. **Not in the code
+yet:** the off and the on around the sleep, which come with the asleep state itself.
 
 - **The charge**, the charger's node, the cell kept between some 20 and 80 % where its chemistry
   lets it, LiFePO4 at 3.50 V at the most: **the Belka** 3.50 V and 300 mA, the LFP103042's standard

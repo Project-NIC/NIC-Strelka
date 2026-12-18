@@ -1245,6 +1245,17 @@ int main(void)
 	clock_on_data_ready(on_data_ready);
 #endif
 	boot_step(BOOT_B_CLOCK, rc);
+	/* the sensor's supply, the PMIC's load switch 2, off from the PMIC's reset: on now, then
+	 * the sensor's start waited — the LSM6DSV16X's gyroscope 30 ms (DS13510 Rev 4, table 4,
+	 * Ton), the ICM-42686-P's registers 1 ms (DS-000639 v1.0, power-on reset) — before the
+	 * sensor is spoken to (FIRMWARE.md, The PMIC); with no PMIC, the kit's, it has its own */
+	if (pmic_present() && pmic_switch_on(2) != 0) {
+		LOG_ERR("the sensor's supply not switched on");
+	}
+	k_msleep(30);
+#if defined(CONFIG_STRELKA_SENSOR_FLPR)
+	imu_powered();
+#endif
 	rc = imu_init();
 	if (rc) {
 		fault = FAULT_SENSOR_SILENT;

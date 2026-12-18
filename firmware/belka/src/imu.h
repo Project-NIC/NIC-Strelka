@@ -52,5 +52,7 @@ bool imu_ranges_ok(uint16_t acc_g, uint16_t gyro_dps);
 int imu_ring_pop(struct strelka_step *step, int16_t *hg, uint64_t *stamp, bool *acc_out,
 		 bool *gyro_out);
 uint32_t imu_dropped(void);
+/* the sensor's supply on and its start waited: the FLPR may speak to it */
+void imu_powered(void);
 
 #endif

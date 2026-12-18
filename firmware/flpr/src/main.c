@@ -94,6 +94,13 @@ int main(void)
 	 * last, so that the main core reads the rest set */
 	r->head.state = RING_OFF;
 	RING_FENCE();
+	/* the sensor's supply switched on by the main core and its start waited first: Nordic's
+	 * launcher starts this core before the main core's main, and until then no line of SPIM21's
+	 * is driven (FIRMWARE.md, The PMIC) */
+	while (r->head.powered == 0u) {
+		k_sleep(K_MSEC(1));
+	}
+	RING_FENCE();
 	r->head.sensor = imu_init() ? 0 : imu_whoami();
 
 	for (;;) {

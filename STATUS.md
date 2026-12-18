@@ -74,29 +74,31 @@ kinds of source, and each page says which:
 - **the firmware's code:** the protocol's and the record's code, the inside link's logic on both
   sides and SMP with Strelka's group 64 are written and checked on the host, the link against a
   simulated set of 32 Belkas and 4 Povodoks; the Belka, Kryska and Povodok build against the SDK
-  with MCUboot ([`firmware/README.md`](firmware/README.md)); the radio under the link and SMP over
-  ESB are not written, and nothing has run on hardware; the LSM6DSV16X's reading is written beside
-  the ICMs', its ODR-triggered mode by ST's AN5763, its axes the ICM's on the shared land by both
-  sheets; every sensor on its own clock at its fastest, its samples filtered onto the set's grid by
-  their stamps — bins, then a windowed sinc for 40 dB in the main core, held on the host — the
-  LSM6DSV320X's, both of its accelerometer channels kept at once where the session asks, the high-g
-  in a stream of its own and the live view's period from it where the low-g clipped; the record in
-  NIC-SDK's format MUF, its head describing each group of its data by name, unit, step and range,
-  its calibration in the constants, so that a channel added is a group more and the format the same;
-  a boot log, the last 64 starts with each step and how each run ended, kept apart from the record
-  ([`FIRMWARE.md`](FIRMWARE.md), *The boot log*); the three ways of gathering — by the set's radio,
-  one station, by the network — the network's in the link's logic and the whole set's simulation,
-  the application's joining of the Povodoks' messages still to write; the set given by the cable, a
-  file on a Belka's disk and 64/19 to a Povodok; a Belka asleep with the live view off, off by
-  itself with every Povodok gone; the sensor read by the FLPR, its program merged into the Belka's
-  image and signed as one, the main core's reading kept as the fallback; a Belka's disk read-only on
-  the cable while it is in a set, opened by the application's word with the password given again, by
-  a patch to Zephyr's disk class; ESB's turns with the frame by Nordic's way, `esb_init()` and
-  `esb_disable()` every period, the Belka's MPSL never started, and Povodok's released by
-  `bt_disable()`, the clock's DPPI channels through `nrfx_gppi` — in the code and built, the turns
-  themselves in `shared/link.h` as its shape, not yet as code; the PMIC through the SDK's drivers —
-  the charge, ship mode as the off, the cable's wake and idle, magnet A on its SHPHLD, the light on
-  its LEDs, Nordic's fuel gauge with the SDK sample's cell model — built,
+  with MCUboot ([`firmware/README.md`](firmware/README.md)); the radio under the link, SMP over ESB
+  and the states of power are not written, and nothing has run on hardware; the sensor's switch, the
+  card's late set-up and the FLPR's wait for the sensor's supply are written, not built; the
+  LSM6DSV16X's reading is written beside the ICMs', its ODR-triggered mode by ST's AN5763, its axes
+  the ICM's on the shared land by both sheets; every sensor on its own clock at its fastest, its
+  samples filtered onto the set's grid by their stamps — bins, then a windowed sinc for 40 dB in the
+  main core, held on the host — the LSM6DSV320X's, both of its accelerometer channels kept at once
+  where the session asks, the high-g in a stream of its own and the live view's period from it where
+  the low-g clipped; the record in NIC-SDK's format MUF, its head describing each group of its data
+  by name, unit, step and range, its calibration in the constants, so that a channel added is a
+  group more and the format the same; a boot log, the last 64 starts with each step and how each run
+  ended, kept apart from the record ([`FIRMWARE.md`](FIRMWARE.md), *The boot log*); the three ways
+  of gathering — by the set's radio, one station, by the network — the network's in the link's logic
+  and the whole set's simulation, the application's joining of the Povodoks' messages still to
+  write; the set given by the cable, a file on a Belka's disk and 64/19 to a Povodok; a Belka asleep
+  with the live view off, off by itself with every Povodok gone; the sensor read by the FLPR, its
+  program merged into the Belka's image and signed as one, the main core's reading kept as the
+  fallback; a Belka's disk read-only on the cable while it is in a set, opened by the application's
+  word with the password given again, by a patch to Zephyr's disk class; ESB's turns with the frame
+  by Nordic's way, `esb_init()` and `esb_disable()` every period, the Belka's MPSL never started,
+  and Povodok's released by `bt_disable()`, the clock's DPPI channels through `nrfx_gppi` — in the
+  code and built, the turns themselves in `shared/link.h` as its shape, not yet as code; the PMIC
+  through the SDK's drivers — the charge, ship mode as the off, the cable's wake and idle, magnet A
+  on its SHPHLD, the light on its LEDs, Nordic's fuel gauge with the SDK sample's cell model —
+  built,
 - **on the development kits and the first boards:** ESB on the nRF54LM20A as the primary transmitter
   — as the receiver it has run on Nordic's kit beside an nRF54L15 — and its turns with Strelka's
   frame, the times of `esb_init()` and `esb_disable()` measured; SMP over TCP; phones taking Povodok

@@ -40,5 +40,9 @@ int pmic_led(unsigned led, bool on);     /* in the host's mode */
 /* ship mode, the off: the cell parted from the board; only with the cable out (7.4). Returns only
  * if the PMIC did not take it */
 int pmic_ship(void);
+/* load switch n, 1 or 2, on and off by its tasks; on sets its pull-down on LSOUT too. -ENODEV
+ * with no PMIC */
+int pmic_switch_on(unsigned n);
+int pmic_switch_off(unsigned n);
 
 #endif

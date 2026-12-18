@@ -87,6 +87,9 @@
 	pinctrl-1 = <&spi21_sleep>;
 	pinctrl-names = "default", "sleep";
 	cs-gpios = <&gpio3 2 GPIO_ACTIVE_LOW>;
+	/* set up by imu_init, not at the boot: CS and SCK, high at rest, not driven before the
+	 * sensor's supply is on (FIRMWARE.md, The PMIC) */
+	zephyr,deferred-init;
 
 	icm4268x: icm4268x@0 {
 		compatible = "strelka,icm4268x";

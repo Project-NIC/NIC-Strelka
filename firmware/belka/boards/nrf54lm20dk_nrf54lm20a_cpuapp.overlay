@@ -75,6 +75,9 @@
 	pinctrl-1 = <&spi21_sleep>;
 	pinctrl-names = "default", "sleep";
 	cs-gpios = <&gpio3 2 GPIO_ACTIVE_LOW>;
+	/* set up by imu_init, not at the boot: CS and SCK, high at rest, not driven before the
+	 * sensor's supply is on (FIRMWARE.md, The PMIC) */
+	zephyr,deferred-init;
 
 	icm4268x: icm4268x@0 {
 		compatible = "strelka,icm4268x";
@@ -91,6 +94,9 @@
 	pinctrl-1 = <&spi20_sleep>;
 	pinctrl-names = "default", "sleep";
 	cs-gpios = <&gpio3 10 GPIO_ACTIVE_LOW>;
+	/* SPIM20, the slot and the disk set up by card_init, not at the boot: CS not held high into
+	 * a card not yet powered (FIRMWARE.md, The pins) */
+	zephyr,deferred-init;
 
 	/* the card in SPI mode: Zephyr's SD stack identifies it at 400 kHz and runs it at 8 MHz,
 	 * the most SPIM20 gives; its supply, U6, switched by P3.06 (BOARD.md, The card) */
@@ -100,10 +106,12 @@
 		status = "okay";
 		spi-max-frequency = <8000000>;
 		pwr-gpios = <&gpio3 6 GPIO_ACTIVE_HIGH>;
+		zephyr,deferred-init;
 
 		mmc {
 			compatible = "zephyr,sdmmc-disk";
 			disk-name = "SD";
+			zephyr,deferred-init;
 			status = "okay";
 		};
 	};

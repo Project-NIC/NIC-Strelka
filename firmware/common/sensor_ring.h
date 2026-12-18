@@ -41,7 +41,9 @@ struct ring_head {                      /* bytes, the writer */
 	volatile uint16_t missed;       /* 20-21, FLPR: data-readies passed between two reads */
 	volatile uint16_t acc_g;        /* 22-23, main: ±g, up to 320 on the hoof's sensor */
 	volatile uint16_t hg;           /* 24-25, main: both channels kept, the high-g's ±g; 0 none */
-	uint8_t spare[6];               /* 26-31 */
+	volatile uint8_t powered;       /* 26, main: 1 once the sensor's supply is on and its start
+					 * waited; until then the FLPR leaves the sensor alone */
+	uint8_t spare[5];               /* 27-31 */
 };
 
 struct ring_sample {
@@ -65,6 +67,7 @@ _Static_assert(offsetof(struct ring_head, read) == 16, "read at 16");
 _Static_assert(offsetof(struct ring_head, missed) == 20, "missed at 20");
 _Static_assert(offsetof(struct ring_head, acc_g) == 22, "the accelerometer's range at 22");
 _Static_assert(offsetof(struct ring_head, hg) == 24, "the high-g's range at 24");
+_Static_assert(offsetof(struct ring_head, powered) == 26, "the sensor's supply at 26");
 _Static_assert(sizeof(struct ring_sample) == 24, "a sample is 24 B");
 
 /* the fence between the data and the count that publishes it, on either core */

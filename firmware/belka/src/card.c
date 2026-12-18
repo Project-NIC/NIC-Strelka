@@ -3,6 +3,7 @@
 #include <string.h>
 #include <zephyr/kernel.h>
 #include <zephyr/devicetree.h>
+#include <zephyr/device.h>
 #include <zephyr/fs/fs.h>
 #include <zephyr/storage/disk_access.h>
 #include <zephyr/sys/byteorder.h>
@@ -248,7 +249,15 @@ static void cut_unfinished(void)
 
 int card_init(void)
 {
-	int rc = disk_access_init(DISK);
+	int rc;
+
+	/* SPIM20, the slot and the disk set up now, in this order, their init deferred in the
+	 * devicetree: until now CS was let go, not held high into a card not yet powered
+	 * (FIRMWARE.md, The pins) */
+	(void)device_init(DEVICE_DT_GET(DT_NODELABEL(spi20)));
+	(void)device_init(DEVICE_DT_GET(DT_NODELABEL(sdhc0)));
+	(void)device_init(DEVICE_DT_GET(DT_CHILD(DT_NODELABEL(sdhc0), mmc)));
+	rc = disk_access_init(DISK);
 
 	if (rc) {
 		fault = FAULT_NO_CARD;

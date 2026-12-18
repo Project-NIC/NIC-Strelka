@@ -1,7 +1,8 @@
 /* NIC-Strelka — the PMIC (pmic.h). The registers named are the nPM1300's product specification
  * v1.1's: SHPHLDSTATUS 0x0B05 (7.4.2.6), LEDDRVnMODESEL 0x0A00 + n and LEDDRVnSET/CLR 0x0A03 +
  * 2n (6.5.2), the MAIN block's events, their CLR at +1 and INTENCLR at +3 of each group (7.7.1),
- * the charger's status and error through the SDK's sensor (6.2.14). The processor's soft reset
+ * the charger's status and error through the SDK's sensor (6.2.14), the load switches' tasks at
+ * 0x0800–0x0803 and LDSWCONFIG 0x0807 (6.4.3, 6.4.3.8). The processor's soft reset
  * does not reset the PMIC: what the last run left enabled and pending is cleared at the start,
  * so that a stale event does not hold PMIC_INT high and hide every edge after it. The LEDs are
  * written here through the MFD rather than by the SDK's LED driver, which keeps the modes it is
@@ -23,6 +24,8 @@ LOG_MODULE_REGISTER(pmic, LOG_LEVEL_INF);
 #define ERRLOG_RSTCAUSE    0x03u
 #define SHIP_SHPHLDSTATUS  0x05u
 #define LED_BASE           0x0Au
+#define LDSW_BASE          0x08u
+#define LDSW_CONFIG        0x07u   /* LDSWCONFIG: bit 5 + n LDSW[n]ACTIVEDISCHARGE (6.4.3.8) */
 #define LED_MODE           0x00u
 #define LED_SET            0x03u
 #define LED_CLR            0x04u
@@ -198,4 +201,30 @@ int pmic_ship(void)
 	}
 	/* taken, the cell is parted from the board and nothing runs on after this */
 	return regulator_parent_ship_mode(regulators);
+}
+
+/* load switch n on, TASKLDSW1SET 0x0800, TASKLDSW2SET 0x0802 (6.4.3); its pull-down set first,
+ * LDSW[n]ACTIVEDISCHARGE, so that when off its LSOUT falls through RLSPD; the soft start left as
+ * from the reset, on at 10 mA (LDSWCONFIG, 6.4.3.8) */
+int pmic_switch_on(unsigned n)
+{
+	uint8_t cfg;
+
+	if (!ready || n < 1u || n > 2u) {
+		return -ENODEV;
+	}
+	if (mfd_npm13xx_reg_read(mfd, LDSW_BASE, LDSW_CONFIG, &cfg) != 0 ||
+	    mfd_npm13xx_reg_write(mfd, LDSW_BASE, LDSW_CONFIG, cfg | BIT(5u + n)) != 0) {
+		return -EIO;
+	}
+	return mfd_npm13xx_reg_write(mfd, LDSW_BASE, (uint8_t)(2u * n - 2u), 1u);
+}
+
+/* load switch n off, TASKLDSW1CLR 0x0801, TASKLDSW2CLR 0x0803 (6.4.3) */
+int pmic_switch_off(unsigned n)
+{
+	if (!ready || n < 1u || n > 2u) {
+		return -ENODEV;
+	}
+	return mfd_npm13xx_reg_write(mfd, LDSW_BASE, (uint8_t)(2u * n - 1u), 1u);
 }

@@ -266,7 +266,9 @@ module.
 Joined: 38 pads of 90 on the Belka, Zvjozdočka and Kryska, 27 on Povodok. **Left open:**
 P1.04–P1.14, unconnected on the WM02C20C, whose nRF7002 they control inside the module, and free on
 the BM20F and the BM20M; A2, which feeds the power amplifier of the BM20NE and BM20XE alone; NFC
-(C4, A8) and every other GPIO, each given a pull by the firmware.
+(C4, A8) and every other GPIO, each left as from the reset, an input with its buffer
+disconnected (PIN_CNF, reset 0x00000002, 8.9.8.10), as the datasheet asks of a pin not used as an
+input (8.9.1).
 
 **Why the pins are where they are**: a peripheral takes its pins on one port (8.9.3); SCK and SCL
 sit on clock pins (tables 79 and 83) — P3 has two, P3.04 for the sensor's clock and P3.03 for the

@@ -389,7 +389,11 @@ in `STATUS.md`.
    in the place of the SDK sample's (`FIRMWARE.md`, The PMIC);
 7. the FLPR idle between two data-readies, woken by the data-ready's interrupt — GPIOTE20's
    second line or the VPR's event interface, the kit's to settle — its loop polling the stamp at
-   the core's full speed until then (`FIRMWARE.md`, The sensor on the FLPR).
+   the core's full speed until then (`FIRMWARE.md`, The sensor on the FLPR);
+8. the states of power, the link's verdict taken by the main core's loop: asleep, the sensor's
+   supply and the card's off, their lines driven low or let go first, the crystal let go; awake,
+   both on again, the sensor's start waited and its registers written anew (`FIRMWARE.md`, The
+   power; The PMIC) — until then the Belka stays awake.
 
 ## Building
 

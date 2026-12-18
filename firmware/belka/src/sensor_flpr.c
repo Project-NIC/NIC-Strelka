@@ -46,6 +46,12 @@ static int send(uint8_t cmd)
 	return -ETIMEDOUT;
 }
 
+void imu_powered(void)
+{
+	RING_FENCE();
+	r->head.powered = 1u;
+}
+
 int imu_init(void)
 {
 	for (int ms = 0; ms < 500 && r->head.sensor == RING_NOT_YET; ms++) {
