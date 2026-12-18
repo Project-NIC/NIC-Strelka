@@ -64,8 +64,6 @@ kinds of source, and each page says which:
 - **Povodok's ports**, one a Belka, 64 at once: kept, or opened on demand, as the kit's memory
   says; and the MIC's cost a fragment, measured on the kit, lowering the download's pace if it
   tells,
-- **Povodok's supply**: L1's code at JLCPCB, a 2.2 µH of 2 A at the least by saturation, and
-  R19's class there ([`BOARD.md`](BOARD.md), *Povodok*),
 - **Kryska's contact**, the Belka's pair for now: a smaller magnetic pair of four contacts — VBUS,
   D+, D−, GND — its magnets' poles opposite so it mates one way alone, its drawing asked of a
   seller,

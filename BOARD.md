@@ -552,8 +552,10 @@ brings more, up to the cut. Fanstel feeds the module on its own boards from a 3.
 300 mA (the WM02C's specification).
 
 **L1, 2.2 µH**, TI's value, saturating at 2 A at the least with the input current unlimited
-(6.3): Murata's DFE252012F-2R2M, 3.3 A and 82 mΩ, in TI's own curves (table 8-5), or a like one,
-its code chosen when drawn. **C13, 10 µF**, at VIN, and **C14 and C26, 10 µF each**, at VOUT,
+(6.3): Murata's DFE252012F-2R2M, 3.3 A and 82 mΩ, in TI's own curves (table 8-5); here its
+sibling **DFE252012P-2R2M=P2**, in the same 2.5 × 2.0 × 1.2 mm: 3.0 A at the least by saturation,
+2.2 A by heat and 84 mΩ at the most (Murata's DFE252012P sheet, its standard part numbers), some
+1.9 times U5's 1.6 A peak. **C13, 10 µF**, at VIN, and **C14 and C26, 10 µF each**, at VOUT,
 with C15 nearest it (*The capacitors*). The capacitors at U5's pins first, the coil after them,
 both loops short and wide on the top layer (10.1); CFG3's track short, the pin bearing 10 pF at
 the most (6.3).
@@ -614,7 +616,7 @@ empty. At JLCPCB,
 | U2 | Nordic nPM1300-QEAA | the PMIC | QFN32, 5 × 5 mm | extended, C7501206 | ✓ | ✓ | ✓ | ✓ |
 | U3 | CS CSNP1GCR01-BOW | SD NAND, 1 Gbit | LGA-8, 8 × 6 mm | extended, C2691593 | — | — | ✓ | — |
 | U5 | TI TPS7A2030PDQNR; TI TPS63900DSKR | LDO 3.0 V, +3V0; buck-boost 3.3 V, +3V3 | X2SON-4, 1 × 1 mm; WSON-10, 2.5 × 2.5 mm | extended, C5220164; C1518762 | 3.0 V | 3.0 V | 3.0 V | 3.3 V |
-| L1 | Murata DFE252012F-2R2M or a like one | 2.2 µH, 2 A at the least by saturation | 2.5 × 2.0 × 1.2 mm | the code chosen when drawn | — | — | — | ✓ |
+| L1 | Murata DFE252012P-2R2M=P2 | 2.2 µH, 3.0 A by saturation, 84 mΩ at the most | 2.5 × 2.0 × 1.2 mm | extended, C391305 | — | — | — | ✓ |
 | U6 | TI TPS7A2030PDQNR | LDO 3.0 V, +3V0_SD | X2SON-4, 1 × 1 mm | extended, C5220164 | ✓ | ✓ | ✓ | — |
 | U7 | ST LSM6DSV16X; ST LSM6DSV320X; TDK ICM-42686-P | the motion sensor: the classic build; the hoof; the industrial, Zvjozdočka | LGA-14, 2.5 × 3 mm | extended, C5267406; C26633007; C19191783 | LSM6DSV16X | ICM-42686-P | LSM6DSV320X | — |
 | U8, U9 | TI DRV5032ZEDBZR | Hall switch, ±63 mT at most | SOT-23 | extended, C266118 | ✓ | ✓ | ✓ | ✓ |
@@ -630,7 +632,7 @@ empty. At JLCPCB,
 | R23 | resistor | 1.0 kΩ 1 % | 0402 | basic, C11702 | ✓ | ✓ | ✓ | — |
 | R17, R18 | resistor | 1.5 kΩ 1 % | 0402 | basic, C25867 | ✓ | ✓ | ✓ | ✓ |
 | R24 | resistor | 0 Ω | 0402 | basic, C17168 | — | ✓ | — | — |
-| R19 | resistor | 16.2 kΩ 1 %, ±100 ppm/°C | 0402 | C27176, its class not yet confirmed | — | — | — | ✓ |
+| R19 | resistor | 16.2 kΩ 1 %, ±100 ppm/°C | 0402 | extended, C27176 | — | — | — | ✓ |
 | C11 | capacitor | 100 µF 6.3 V X5R | 1206 | basic, C15008 | ✓ | ✓ | ✓ | ✓ |
 | C4, C5 | capacitor | 10 µF 50 V X5R | 1206 | basic, C13585 | ✓ | ✓ | ✓ | ✓ |
 | C13, C14, C26 | capacitor | 10 µF 50 V X5R | 1206 | basic, C13585 | — | — | — | ✓ |
@@ -658,7 +660,7 @@ empty. At JLCPCB,
 <!-- calc:board-count -->
 **The Belka**: 46 parts placed, of 20 kinds, 11 of them basic and 2 preferred; **Zvjozdočka**: 51
 parts placed, of 22 kinds, 13 of them basic and 2 preferred; **Kryska**: 45 parts placed, of 19
-kinds, 11 of them basic and 2 preferred; **Povodok**: 32 parts placed, of 17 kinds, 9 of them basic
+kinds, 11 of them basic and 2 preferred; **Povodok**: 33 parts placed, of 18 kinds, 9 of them basic
 and 2 preferred; the module and the contact in the lid aside — Zvjozdočka the Belka's board, her
 ICM, R24 and TDK's capacitors fitted, their pads empty on the Belka.
 <!-- /calc -->
@@ -677,7 +679,7 @@ schematic's netlist against the board's by `board/netcheck.py`.
 | U3 | LGA-8 of 8 × 6 × 0.75 mm, 1.27 mm pitch (CS's sheet V1.1, 2.2) | C2691593 | the pads' numbers against the sheet's 2.1 (*U3*) |
 | U5, U6 | X2SON-4 of 1 × 1 mm, the thermal pad 5 (TI's SBVS338H, DQN0004A) | C5220164 | 1 OUT, 2 GND, 3 EN, 4 IN, the thermal pad on GND |
 | U5, Povodok's | WSON-10 (DSK) of 2.5 × 2.5 mm, 0.5 mm pitch, the thermal pad (TI's SLVSET3D, the package outline) | C1518762 | 1 EN, 2 SEL, 3 CFG1, 4 CFG2, 5 CFG3, 6 VOUT, 7 LX2, 8 GND, 9 LX1, 10 VIN, the pad on GND (table 5-1); the capacitors and the coil as TI's layout (10.1, 10.2) |
-| L1 | 2.5 × 2.0 mm, its maker's land | its code's, chosen when drawn | beside U5, after the capacitors (*Povodok*) |
+| L1 | 2.5 × 2.0 mm, Murata's recommended land (its DFE252012P sheet) | C391305 | beside U5, after the capacitors (*Povodok*) |
 | U7 | LGA-14 of 2.5 × 3 mm, 0.5 mm pitch, pads 0.25 × 0.475 mm, one land for the three sensors (DS13510 Rev 4, figure 33; DS14623 Rev 3, figure 31; DS-000639 v1.0, 10.2) | C5267406 | pin 1 at the top left, X along the 3 mm side, square to the board's edges, the axes on the silkscreen (*U7*) |
 | U8, U9 | SOT-23 (TI's DBZ) | C266118 | 1 VCC, 2 OUT, 3 GND (SLVSDC7H, table 5-1) |
 | Q1 | SOT-23 | C20917 | 1 G, 2 S, 3 D (AOS's sheet, Rev 3.1, the top view) |

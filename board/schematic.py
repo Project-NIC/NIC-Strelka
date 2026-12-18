@@ -33,7 +33,7 @@ LCSC = {
     "D3": ("Lite-On LTST-C195KGJRKT", "C125104"),
     "Q1": ("AOS AO3400A", "C20917"),
     "FB1": ("Murata BLM18PG121SN1D", "C14709"), "FB2": ("Murata BLM18PG121SN1D", "C14709"),
-    "L1": ("Murata DFE252012F-2R2M or a like 2.2 µH", ""),
+    "L1": ("Murata DFE252012P-2R2M=P2", "C391305"),
     "J1": ("Promax NF2347-05B", ""),
     "J3": ("Megastar ZX-TF-281.6J", "C7419839"),
     "TC1": ("Tag-Connect TC2030-NL", ""), "TP1": ("test pad", ""), "TP2": ("test pad", ""),
@@ -57,8 +57,8 @@ RES = {"100 kΩ": "C25741", "150 kΩ": "C22807", "10 kΩ": "C25744", "1.0 kΩ": 
 CAP = {"100 µF": "C15008", "10 µF": "C13585", "2.2 µF": "C23630", "1 µF": "C28323", "100 nF": "C307331",
        "1 nF": "C1523"}
 ICM_ONLY = {"R24", "C19", "C21", "C23", "C24"}   # fitted on Zvjozdočka alone, her ICM's
-UNCONFIRMED = {"C27176"}   # its class at JLCPCB not yet confirmed, counted as extended
-BASIC = (set(RES.values()) | set(CAP.values()) | {"C14709", "C20917"}) - UNCONFIRMED
+NOT_BASIC = {"C27176"}   # the 16.2 kΩ, extended at JLCPCB
+BASIC = (set(RES.values()) | set(CAP.values()) | {"C14709", "C20917"}) - NOT_BASIC
 PREFERRED = {"C19077506", "C20615824"}
 
 
