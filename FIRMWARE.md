@@ -613,20 +613,19 @@ sensor's start waited and its registers written anew. **Not in the code yet:** t
 the switch alone and powers the sensor down by its registers.
 
 - **The charge**, the charger's node, the cell kept between some 20 and 80 % where its chemistry
-  lets it, LiFePO4 at 3.50 V at the most, Li-ion and Li-poly at some 80 % by their curves: **the
-  Belka** 3.50 V and 300 mA, the LFP103042's standard charge under its 360 mA; **Kryska** 3.50 V
-  as the Belka, at 32 mA, the nPM1300's least; **Povodok** 4.00 V, some
-  80 % of a Li-ion cell, the build's 200 mA until its cell is chosen. On every board the cell's NTC
-  of 10 kΩ, B 3 380 K between 25 and 50 °C (the nPM1300's product specification v1.1, table 12); no
-  charge under 0 °C, half the current up to 10 °C, the full one to 45 °C, the same end voltage from
-  40 °C, none above; the cell feeding up to 1 A; **the USB input raised to 500 mA** on the Belka and
-  Kryska, **to 900 mA** on Povodok, 990 mA at the limit's worst and so under the contact's 1 A a
-  pin, a ceiling, its draw itself — the Wi-Fi's peaks, some 283 mA, and the charge — within a
-  computer port's 500 mA of USB 2.0 — the firmware raises it at every start,
-  VBUSINILIM0 with TASKUPDATEILIMSW, and the driver writes it as the startup limit,
-  VBUSINILIMSTARTUP, so that a cable plugged in again keeps it (6.1.8). The charger is enabled at
-  every start, `charging-enable`; off from the PMIC's power-on until then, so that a firmware that
-  never runs leaves its cell uncharged, never overcharged.
+  lets it, LiFePO4 at 3.50 V at the most: **the Belka** 3.50 V and 300 mA, the LFP103042's standard
+  charge under its 360 mA; **Kryska** 3.50 V as the Belka, at 32 mA, the nPM1300's least;
+  **Povodok** 3.50 V as the Belka, the build's 200 mA until its cell is chosen. On every board the
+  cell's NTC of 10 kΩ, B 3 380 K between 25 and 50 °C (the nPM1300's product specification v1.1,
+  table 12); no charge under 0 °C, half the current up to 10 °C, the full one to 45 °C, the same end
+  voltage from 40 °C, none above; the cell feeding up to 1 A; **the USB input raised to 500 mA** on
+  the Belka and Kryska, **to 900 mA** on Povodok, 990 mA at the limit's worst and so under the
+  contact's 1 A a pin, a ceiling, its draw itself — the Wi-Fi's peaks, some 283 mA, and the charge —
+  within a computer port's 500 mA of USB 2.0 — the firmware raises it at every start, VBUSINILIM0
+  with TASKUPDATEILIMSW, and the driver writes it as the startup limit, VBUSINILIMSTARTUP, so that a
+  cable plugged in again keeps it (6.1.8). The charger is enabled at every start, `charging-enable`;
+  off from the PMIC's power-on until then, so that a firmware that never runs leaves its cell
+  uncharged, never overcharged.
 - **The off is ship mode**, 370 nA: the cell parted from the board, by the SDK's
   `regulator_parent_ship_mode()` on the PMIC's regulators, which writes TASKENTERSHIPMODE. The
   firmware enters it once the cable is out — with the cable in, the PMIC is not to be put there
@@ -681,8 +680,8 @@ the switch alone and powers the sensor down by its registers.
   cell to the end voltages of LiFePO4, 3.50–3.65 V, since its v1.3.0 (its changelog); until then
   the build carries the SDK sample's model, a Li-ion cell's, which reads a LiFePO4 cell wrongly.
 - **The cell empty**: under its end voltage for ten seconds running — 3.10 V on the Belka's and
-  Kryska's LiFePO4 ([`PARTS.md`](PARTS.md), *The cells*), 3.30 V on Povodok's until its cell is
-  chosen, `CONFIG_STRELKA_CELL_EMPTY_MV` — the record is closed, its end saying *the cell low*, and
+  Kryska's and Povodok's LiFePO4 ([`PARTS.md`](PARTS.md), *The cells*),
+  `CONFIG_STRELKA_CELL_EMPTY_MV` — the record is closed, its end saying *the cell low*, and
   the unit goes off. The gauge's 0 % is not trusted for it, even with the cell's own model: "LFP
   cells have a relatively flat OCV curve", the gauge on them "still possible with reduced accuracy",
   no figure given (Nordic's

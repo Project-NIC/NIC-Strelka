@@ -32,7 +32,8 @@ LCSC = {
     "D1": ("Hongjiacheng SMF12A", "C19077506"), "D2": ("Hongjiacheng H5VUT2U", "C20615824"),
     "D3": ("Lite-On LTST-C195KGJRKT", "C125104"),
     "Q1": ("AOS AO3400A", "C20917"),
-    "FB1": ("Murata BLM18PG121SN1D", "C14709"),
+    "FB1": ("Murata BLM18PG121SN1D", "C14709"), "FB2": ("Murata BLM18PG121SN1D", "C14709"),
+    "L1": ("Murata DFE252012F-2R2M or a like 2.2 µH", ""),
     "J1": ("Promax NF2347-05B", ""),
     "J3": ("Megastar ZX-TF-281.6J", "C7419839"),
     "TC1": ("Tag-Connect TC2030-NL", ""), "TP1": ("test pad", ""), "TP2": ("test pad", ""),
@@ -46,17 +47,18 @@ BY_BOARD = {
     "J2": {B: ("JST S3B-PH-SM4-TB", "C265101"), Z: ("JST S3B-PH-SM4-TB", "C265101"), K: ("JST SM03B-SRSS-TB or a like SH, 1.0 mm", ""),
            P: ("JST S3B-PH-SM4-TB", "C265101")},
     "U5": {B: ("TI TPS7A2030PDQNR", "C5220164"), Z: ("TI TPS7A2030PDQNR", "C5220164"),
-           K: ("TI TPS7A2030PDQNR", "C5220164"), P: ("Diodes AP7361C-33FGE-7", "C151007")},
+           K: ("TI TPS7A2030PDQNR", "C5220164"), P: ("TI TPS63900DSKR", "C1518762")},
     "U7": {B: ("ST LSM6DSV16X", "C5267406"),
            Z: ("TDK ICM-42686-P", "C19191783"),
            K: ("ST LSM6DSV320X", "C26633007")},
 }
 RES = {"100 kΩ": "C25741", "150 kΩ": "C22807", "10 kΩ": "C25744", "1.0 kΩ": "C11702", "0 Ω": "C17168",
-       "1.5 kΩ": "C25867"}
+       "1.5 kΩ": "C25867", "16.2 kΩ": "C27176"}
 CAP = {"100 µF": "C15008", "10 µF": "C13585", "2.2 µF": "C23630", "1 µF": "C28323", "100 nF": "C307331",
        "1 nF": "C1523"}
 ICM_ONLY = {"R24", "C19", "C21", "C23", "C24"}   # fitted on Zvjozdočka alone, her ICM's
-BASIC = set(RES.values()) | set(CAP.values()) | {"C14709", "C20917"}
+UNCONFIRMED = {"C27176"}   # its class at JLCPCB not yet confirmed, counted as extended
+BASIC = (set(RES.values()) | set(CAP.values()) | {"C14709", "C20917"}) - UNCONFIRMED
 PREFERRED = {"C19077506", "C20615824"}
 
 

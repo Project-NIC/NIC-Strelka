@@ -32,15 +32,15 @@ differ by the module, the rails, the sensor and the memory. B is the Belka, K Kr
 | memory | the user's own microSD card in SPI mode, in Megastar's ZX-TF-281.6J slot | SMD, 14.4 × 13.6 mm | extended (C7419839) | the whole record, a card of up to 2 TB | ✓ | — | — |
 | memory on the board | CS CSNP1GCR01-BOW, an SD NAND of 1 Gbit, an SD card's NAND and controller in one package | LGA-8, 8 × 6 mm | extended (C2691593) | 128 MB served as the Belka's card, the same files and firmware | — | ✓ | — |
 | PMIC | Nordic nPM1300, on every board | QFN32, 5 × 5 mm | extended (C7501206) | the charge, the power path, the off in ship mode, the cell measured for the fuel gauge, the module's VBUS guarded, the light | ✓ | ✓ | ✓ |
-| supply | TI TPS7A2030, 3.0 V, 300 mA, 6.5 µA of its own; Diodes AP7361C-33FGE-7, 3.3 V, 1 A, 60 µA of its own | X2SON-4, 1 × 1 mm; U-DFN3030-8, 3 × 3 mm | extended (C5220164; C151007) | +3V0 for the Belka and Kryska and +3V0_SD for their memory; +3V3 for Povodok's Wi-Fi | two at 3.0 V | two at 3.0 V | one at 3.3 V |
-| the sensor's filter | ferrite bead Murata BLM18PG121SN1D, 120 Ω at 100 MHz, 50 mΩ | 0603 | basic (C14709) | the rail's ripple kept off the sensor | ✓ | ✓ | — |
+| supply | TI TPS7A2030, an LDO, 3.0 V, 300 mA, 6.5 µA of its own; TI TPS63900, a buck-boost, 3.3 V, 0.4 A, 0.075 µA of its own, with a coil of 2.2 µH | X2SON-4, 1 × 1 mm; WSON-10, 2.5 × 2.5 mm | extended (C5220164; C1518762); the coil's code chosen when drawn | +3V0 for the Belka and Kryska and +3V0_SD for their memory; +3V3 for Povodok's Wi-Fi | two at 3.0 V | two at 3.0 V | one at 3.3 V |
+| the filters | ferrite bead Murata BLM18PG121SN1D, 120 Ω at 100 MHz, 50 mΩ | 0603 | basic (C14709) | the rail's ripple kept off the sensor; on Povodok the converter's off the module | ✓ | ✓ | ✓ |
 | light | Lite-On LTST-C195KGJRKT, red and green, on the PMIC's LED drivers | 1.6 × 1.5 mm | extended (C125104) | the charge shown by the PMIC itself, the rest by the firmware | ✓ | ✓ | ✓ |
 | the magnets' switches | TI DRV5032ZEDBZR, two, Hall switches of open drain, ±63 mT at most | SOT-23 | extended (C266118) | the unit switched on and worked by a strong magnet through the closed box | ✓ | ✓ | ✓ |
 | magnet A's level | AOS AO3400A, an N-channel MOSFET, with a resistor of 10 kΩ | SOT-23 | basic (C20917) | the cable's 5 V on the PMIC's SHPHLD kept from magnet A's switch, which lives on the cell | ✓ | ✓ | ✓ |
 | the cell's connector | JST S3B-PH-SM4-TB, 3 pins at 2 mm, 2 A, 100 V, −25 to 85 °C (JST's PH drawing) | SMD, side entry | extended (C265101) | BAT, GND and the cell's NTC | ✓ | ✓ | ✓ |
 | the inlet's guard | Hongjiacheng's SMF12A, a one-way TVS, and its H5VUT2U on the USB pair | SOD-123FL; SOT-23 | preferred (C19077506, C20615824) | a surge and a discharge; the processor's VBUS guarded by the PMIC | ✓ | ✓ | ✓ |
-| capacitors, resistors | 100 µF 6.3 V 1206; 10 µF 50 V 1206; 2.2 µF 16 V 0603; 1 µF 50 V 0805; 100 nF and 1 nF 50 V 0402; 150 kΩ 0603; 100 kΩ, 10 kΩ, 1.0 kΩ and 0 Ω 0402 | — | basic | what each keeps at its voltage; 3.0 V from VSET2 | ✓ | ✓ | ✓ |
-| cell | the Belka: LTOPOW LFP103042, LiFePO4, 3.2 V, 720 mAh; Kryska: LiFePO4, by its box; Povodok: Li-ion or Li-poly; each with its protection board and a 10 kΩ NTC | the Belka's a pouch of 10 × 30 × 42 mm; the others chosen with their boxes | not there | the Belka's fifteen minutes a charge and far more; the others as their boxes hold | ✓ | ✓ | ✓ |
+| capacitors, resistors | 100 µF 6.3 V 1206; 10 µF 50 V 1206; 2.2 µF 16 V 0603; 1 µF 50 V 0805; 100 nF and 1 nF 50 V 0402; 150 kΩ 0603; 100 kΩ, 16.2 kΩ, 10 kΩ, 1.0 kΩ and 0 Ω 0402 | — | basic; the 16.2 kΩ's class not yet confirmed | what each keeps at its voltage; 3.0 V from VSET2 | ✓ | ✓ | ✓ |
+| cell | the Belka: LTOPOW LFP103042, LiFePO4, 3.2 V, 720 mAh; Kryska and Povodok: LiFePO4, by their boxes; each with its protection board and a 10 kΩ NTC | the Belka's a pouch of 10 × 30 × 42 mm; the others chosen with their boxes | not there | the Belka's fifteen minutes a charge and far more; the others as their boxes hold | ✓ | ✓ | ✓ |
 | box | Hammond 1551GFLGY, ABS, IP54, with flanges, glued shut; a hole over the light, filled with clear resin; Ugoljok's built sturdier, of a laminate or the like | 50 × 35 × 20 mm | not there | water, mud and a kick; the strap on the flanges | ✓ | its own, by its board, sturdy as standard | by its board |
 | inlet | a five-pin magnetic pogo pair, Promax NF2347-05B potted in the lid (IPX5) and NC2347-05B on the cable, 1 A, wired symmetric | 27.2 × 8.0 × 7.2 mm | not there | the charge either way round, and USB | ✓ | for now | ✓ |
 | SWD | Tag-Connect's TC2030-NL pads, for its TC2030-CTX-NL cable | pads only | copper | the first firmware | ✓ | ✓ | ✓ |
@@ -128,8 +128,8 @@ pin table, column WM20:
 - **One supply, VDD 1.7–3.5 V**, the nRF7002 fed from it inside; the nRF7002 draws up to
   260 mA sending at its full power on 5 GHz (its product specification), 270 mA at the peak
   Fanstel measured, some 283 mA with the module's processor and radio (`BOARD.md`, *Povodok*),
-  which the +3V3 LDO of 1 A carries held, its heat on the cable taken by its pad; Fanstel's own
-  boards feed the module from one of 300 mA; the module switches the nRF7002's supply off
+  which the +3V3 buck-boost of 0.4 A carries; Fanstel's own boards feed the module from a
+  regulator of 300 mA; the module switches the nRF7002's supply off
   inside, Toshiba's TCK127BG, under the processor's P1.05.
 - 10.0 × 24.0 mm by the draft, Fanstel's product page giving 10.0 × 25.2 and 14.0 mm at the
   antennas; two chip antennas. The same module comes with two U.FL, the WM02E20E, or with pads
@@ -181,9 +181,9 @@ of 5 × 5 mm, Kryska's too ([`kryska/`](kryska/README.md)). From its product spe
 
 **TI's TPS7A2030**, an LDO of 3.0 V from VSYS: **U5** on the Belka and Kryska, +3V0 for the
 module, the sensor, magnet B's switch and the PMIC's VDDIO, and **U6** for the card or the SD NAND
-alone, switched by the processor. **Diodes' AP7361C-33FGE-7**, an LDO of 3.3 V and 1 A, is **U5**
-on Povodok, +3V3 for the WM02C20C. From the TPS7A20's data sheet, SBVS338H, and the AP7361C's,
-DS37274 Rev. 5-2:
+alone, switched by the processor. **TI's TPS63900**, a buck-boost of 3.3 V and 0.4 A, is **U5** on
+Povodok, +3V3 for the WM02C20C. From the TPS7A20's data sheet, SBVS338H, and the TPS63900's,
+SLVSET3D:
 
 - 300 mA, limited at 360–730 mA; **6.5 µA of its own**, 8.5 µA at most at 25 °C and 10 µA at
   −40 to 85 °C; 0.07 µA disabled; in dropout 140 mV at most at 300 mA in its X2SON; an input of
@@ -192,23 +192,26 @@ DS37274 Rev. 5-2:
   inside by 500 kΩ until it is driven.
 - **The X2SON of 1 × 1 mm**: four pads at 0.65 mm in its corners and the thermal pad between
   them, joined to GND on the top layer beside pin 2, no via; TI allows it floating as well.
-- **Povodok's AP7361C**: 1 A, limited at 1.1 A at the least and 1.5 A typically, folded back to
-  400 mA into a short; an input of 2.2–6.0 V; in dropout 140 mV at most at 300 mA, 340 mV
-  typically at 1 A; **60 µA of its own**, 80 µA at most; its EN held low inside by 3 MΩ, the
-  output discharged through 100 Ω when off; shut down at 150 °C; an output capacitor of 2.2 µF
-  at the least, ceramic, no upper limit named. **Its U-DFN3030-8 of 3 × 3 mm** has an exposed
-  pad, 70 °C/W on the sheet's board of 2 inches square: Povodok's load of 283 mA held on the
-  cable heats it 0.48–0.62 W, some 34–44 °C over the air ([`BOARD.md`](BOARD.md), *Povodok*).
+- **Povodok's TPS63900**: 0.4 A from an input of 2.0 V and more, of 1.8–5.5 V, 5.9 V at the
+  most; below, at and above its output in one mode, so no dropout; **0.075 µA of its own**, 1 µA
+  at most, 60 nA disabled; its voltage and input current set by resistors on its CFG pins, read
+  as it starts, 3.3 V and unlimited here; its coil's peak limited at 1.33–1.6 A; some 88–92 % from
+  10 µA to 300 mA at 3.3 V out (figure 8-7); at least 5 µF at its input and 10 µF at its output,
+  effective, no upper limit; 64.6 °C/W in its WSON-10 of 2.5 × 2.5 mm: Povodok's load of 283 mA
+  held on the cable heats it some 0.13 W, some 8 °C over the air ([`BOARD.md`](BOARD.md),
+  *Povodok*).
 - **Why 3.0 V on the Belka**: the BM20F bears 1.7–3.6 V (its specification, the pin table) and the
   LiFePO4 cell gives 3.1–3.5 V while it is used; an LDO drops 140 mV at most, so +3V0 holds
   3.0 V down to some 3.15 V of the cell. **Why 3.3 V on Povodok**: Fanstel advises it for its
-  combos, the module bearing 1.7–3.5 V and its nRF7002 asking 2.9 V at the least, and a Li-ion
-  cell gives 3.5–4.0 V between some 20 and 80 % of its charge.
+  combos, the module bearing 1.7–3.5 V and its nRF7002 asking 2.9 V at the least.
 - **Why an LDO, not the cell straight**: on the cable VSYS carries VBUS, some 5 V, past the
-  modules' 3.6 and 3.5 V (the nPM1300's specification, 6.1.1), and a full Li-ion cell 4.2 V.
-- **Why an LDO on Povodok, not a buck**: from 3.6–4.0 V to 3.3 V an LDO keeps 82–92 %, a buck
-  some 90 % — a few per cent of the run — where a buck switching beside two radios asks a filter
-  and some 500 mA for the Wi-Fi's peaks of 260 mA; the PMIC's own bucks give 200 mA.
+  modules' 3.6 and 3.5 V (the nPM1300's specification, 6.1.1).
+- **Why a buck-boost on Povodok, not an LDO**: its LiFePO4 cell, the Belka's chemistry, gives
+  3.1–3.5 V round the 3.3 V, where an LDO spends most of the discharge in dropout; on the cable an
+  LDO would turn 0.48–0.62 W of the 5 V into heat at the load held, the buck-boost some 0.13 W;
+  and its own draw is a tenth of a microampere. Its cost: a coil switching beside the two radios,
+  kept off the module by FB2 and C11 as Fanstel asks ([`BOARD.md`](BOARD.md), *Povodok*), and
+  some 21 mm² with its parts; the PMIC's own bucks give 200 mA, under the Wi-Fi's peaks.
 - **The unit asleep**, the radio awake for one period a second, the sensor's supply off and the
   processor idle between ([`FIRMWARE.md`](FIRMWARE.md), *The power*): a Belka some 19–27 µA
   ([`PRINCIPLE.md`](PRINCIPLE.md), *The current*), of which the board's own, U5, U6 off, the PMIC
@@ -228,9 +231,9 @@ DS37274 Rev. 5-2:
 stays unused, 93.2 % reached against 98.3 % at 3.61 V (TI's SLUAAR1, table 2-1), for the cell's
 life; the charge stopped out of the cell's 0–45 °C by its NTC; the cell discharged to 3.1 V, where
 the firmware switches the unit off, the cell's own protection board cutting it at 2.3 V. **Kryska's
-cell**, LiFePO4 charged and emptied at the Belka's voltages, and **Povodok's**, Li-ion or Li-poly,
-are chosen with their boxes, each with its protection board and a 10 kΩ NTC of B 3 380 K between
-25 and 50 °C, which the PMIC reads (its specification, table 12) ([`kryska/`](kryska/README.md)).
+and Povodok's cells**, LiFePO4 charged and emptied at the Belka's voltages, are chosen with their
+boxes, each with its protection board and a 10 kΩ NTC of B 3 380 K between 25 and 50 °C, which the
+PMIC reads (its specification, table 12) ([`kryska/`](kryska/README.md)).
 
 **LTOPOW's LFP103042**, a LiFePO4 pouch, from its product page
 ([LTOPOW](https://lithium-lifepo4-battery.com/lifepo4-battery-lfp103042-720mah-3-2v/)): 3.2 V, 720

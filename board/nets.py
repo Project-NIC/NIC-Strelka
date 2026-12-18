@@ -113,17 +113,19 @@ U3 = ("U3", "CS CSNP1GCR01-BOW, SD NAND of 1 Gbit, in SPI mode — Kryska", [
 
 def u5(b):
     if b == P:
-        return ("U5", "Diodes AP7361C-33FGE-7, LDO 3.3 V, +3V3", [
-            ("8", "IN", "VSYS"),
-            ("4", "GND", "GND"),
-            ("5", "EN", "VSYS"),
-            ("3", "NC", None),
+        return ("U5", "TI TPS63900, buck-boost 3.3 V, +3V3_U5", [
+            ("10", "VIN", "VSYS"),
+            ("1", "EN", "VSYS"),
+            ("2", "SEL", "GND"),
+            ("3", "CFG1", "GND"),
+            ("4", "CFG2", "GND"),
+            ("5", "CFG3", "U5_CFG3"),
+            ("8", "GND", "GND"),
         ], [
-            ("1", "OUT", "+3V3"),
-            ("2", "NC", None),
-            ("6", "NC", None),
-            ("7", "NC", None),
-            ("9", "pad", "GND"),
+            ("6", "VOUT", "+3V3_U5"),
+            ("9", "LX1", "U5_LX1"),
+            ("7", "LX2", "U5_LX2"),
+            ("pad", "thermal pad", "GND"),
         ])
     return ("U5", "TI TPS7A2030, LDO 3.0 V, +3V0", [
         ("4", "IN", "VSYS"),
@@ -235,10 +237,17 @@ GROUPS = [
         ("res", "R25", "10 kΩ — U8's output held up to the cell", "BAT", "HALL_A", ALL),
         ("fet", "Q1", "AO3400A, the gate on BAT: 1 G BAT · 2 S · 3 D", "HALL_A", "SHPHLD", ALL),
     ]),
+    ("+3V3_U5 — Povodok's U5, its coil and its output before the bead", [
+        ("ind", "L1", "2.2 µH, 2 A at the least by saturation", "U5_LX1", "U5_LX2", (P,)),
+        ("res", "R19", "16.2 kΩ 1 % — CFG3, 3.3 V", "U5_CFG3", "GND", (P,)),
+        ("cap", "C14", "10 µF 50 V 1206, at U5's VOUT", "+3V3_U5", "GND", (P,)),
+        ("cap", "C26", "10 µF 50 V 1206, at U5's VOUT", "+3V3_U5", "GND", (P,)),
+        ("cap", "C15", "100 nF 0402, nearest U5's VOUT", "+3V3_U5", "GND", (P,)),
+        ("bead", "FB2", "BLM18PG121SN1D, 120 Ω at 100 MHz", "+3V3_U5", "+3V3", (P,)),
+    ]),
     ("RAIL — the board's rail, U5's", [
         ("cap", "C14", "1 µF 50 V 0805, at U5", R, "GND", (B, K)),
-        ("cap", "C14", "10 µF 50 V 1206, at U5", R, "GND", (P,)),
-        ("cap", "C15", "100 nF 0402, at U5", R, "GND", ALL),
+        ("cap", "C15", "100 nF 0402, at U5", R, "GND", (B, K)),
         ("cap", "C11", "100 µF 6.3 V 1206, at U1", R, "GND", ALL),
         ("cap", "C12", "100 nF 0402, at U1", R, "GND", ALL),
         ("cap", "C8", "100 nF 0402, at U2's VDDIO", R, "GND", ALL),

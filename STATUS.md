@@ -40,7 +40,7 @@ kinds of source, and each page says which:
 - the record on the card to the byte ([`RECORD.md`](RECORD.md)),
 - the parts, each with the requirement it meets ([`PARTS.md`](PARTS.md)): Fanstel's BM20F, BM20M and
   WM02C20C, ST's LSM6DSV16X or LSM6DSV320X or TDK's ICM-42686-P on one land, a microSD slot, CS's SD
-  NAND for Kryska, Nordic's nPM1300 PMIC on every board, a LiFePO4 cell for the Belka and Kryska,
+  NAND for Kryska, Nordic's nPM1300 PMIC on every board, a LiFePO4 cell for every unit,
   a five-pin magnetic contact carrying USB, a Hammond 1551 box,
 - Materinka, the base boards of the three units, one core the same on each, as nets, pin by pin,
   every pin checked against the sheets ([`BOARD.md`](BOARD.md)), and each as a netlist for EasyEDA,
@@ -64,6 +64,10 @@ kinds of source, and each page says which:
 - **Povodok's ports**, one a Belka, 64 at once: kept, or opened on demand, as the kit's memory
   says; and the MIC's cost a fragment, measured on the kit, lowering the download's pace if it
   tells,
+- **Povodok's supply**: the PMIC cuts VBUS above 5.5 V, typical with no limits given, which is
+  U5's highest recommended input, 5.9 V its most — the cut's spread asked of Nordic; L1's code at
+  JLCPCB, a 2.2 µH of 2 A at the least by saturation, and R19's class there
+  ([`BOARD.md`](BOARD.md), *Povodok*),
 - **Kryska's contact**, the Belka's pair for now: a smaller magnetic pair of four contacts — VBUS,
   D+, D−, GND — its magnets' poles opposite so it mates one way alone, its drawing asked of a
   seller,
@@ -137,7 +141,7 @@ kinds of source, and each page says which:
 - the sensor under CLKIN's one-tick steps, and the loop's lock on two units,
 - the USB PHY's current on VBUS, and VBUSOUT's drop under it,
 - the PMIC's own current with its load switch 2 on, in no table of its specification,
-- Povodok's +3V3 at the Wi-Fi's bursts, how long a burst lasts, and U5's heat on its board,
+- Povodok's +3V3 at the Wi-Fi's bursts behind FB2, how long a burst lasts, and U5's heat,
 - the crystal's wander on the animal, assumed 1 ppm a minute,
 - the body's shadow on a cow, and the reach,
 - the e.i.r.p., and at the full power the power in any 1 MHz,

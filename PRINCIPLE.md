@@ -424,7 +424,8 @@ least operating current, 50 mA, to SPI mode's most, 100 mA averaged over a secon
 microSD sheet, 4.1 and 4.2), and idles between; Kryska's SD NAND the same, on the same bus and for
 the same share of the time, at 15–25 mA, standing at 150–200 µA between (CS's CSNP1GCR01-BOW, V1.1,
 3 and 4). The LDOs pass the current on, so the cell gives what the board draws and a few µA of their
-own (`PARTS.md`, *The supply*).
+own; Povodok's buck-boost makes 3.3 V from the cell's 3.2 V at some 90 %, so its module asks some
+15 % more of the cell than it draws (`PARTS.md`, *The supply*).
 Kryska's and Povodok's cells are chosen with their boxes, so their hours are given for each 100 and
 1 000 mAh. Povodok's Wi-Fi is counted with its receiver on throughout, the nRF7002's power saving
 left out; on its cable Povodok runs on the cable, its cell resting.
@@ -437,8 +438,8 @@ left out; on its cable Povodok runs on the cable, its cell resting.
 | Zvjozdočka, 32 kHz raw | 30 mA | 104 mA | 7 h to 24 h |
 | Kryska, 400 Hz into its SD NAND | 2.5 mA | 4.4 mA | 23 h to 39 h for each 100 mAh |
 | Kryska, 2 kHz | 3.0 mA | 5.7 mA | 18 h to 34 h for each 100 mAh |
-| Povodok, Wi-Fi off | 4.8 mA | 6.9 mA | 145 h to 210 h for each 1 000 mAh |
-| Povodok, Wi-Fi on | 61 mA | 64 mA | 16 h for each 1 000 mAh |
+| Povodok, Wi-Fi off | 5.4 mA | 7.8 mA | 128 h to 186 h for each 1 000 mAh |
+| Povodok, Wi-Fi on | 70 mA | 73 mA | 14 h for each 1 000 mAh |
 <!-- /calc -->
 
 <!-- calc:power-radio -->

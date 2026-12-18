@@ -277,11 +277,10 @@ What was considered and set aside, and why — so that nobody takes it up again 
   LDO's 140 mV at 300 mA (SBVS338H); and the two inductors with their capacitors take more of the
   board than the LDO's 1 × 1 mm with its three. Kryska has the Belka's supply, one drawing and one
   firmware for both.
-- **A buck for Povodok's 3.3 V, TI's TPS62840**, 750 mA (SLVSEC6D): with the cell at about
-  3.6–4.0 V between 20 and 80 %, an LDO keeps 82–92 % against the buck's some 90 %, a few per cent
-  of the run, where a buck beside two radios asks a filter and some 500 mA for the Wi-Fi's peaks
-  of 260 mA; in its 100 % mode its high-side switch passes the input, 430–600 mΩ at 3.6 V (7.5),
-  as an LDO in dropout, after the nPM1300's 160 mΩ between the cell and VSYS.
+- **A buck for Povodok's 3.3 V, TI's TPS62840**, 750 mA (SLVSEC6D): a buck alone cannot raise
+  the LiFePO4 cell's 3.1–3.3 V to 3.3 V; in its 100 % mode its high-side switch passes the input,
+  430–600 mΩ at 3.6 V (7.5), as an LDO in dropout, after the nPM1300's 160 mΩ between the cell
+  and VSYS.
 - **Other PMICs**, a charger and the rails in one chip: TI's **BQ25190**, whose buck-boost starts
   by itself at 4.8 V (SLUSF40A, its registers' reset values), which would burn the modules;
   ADI's **MAX77654**, 3.3 V for some 30 mA only; ADI's **MAX20345** and Qorvo's **ACT81460**,
@@ -404,8 +403,20 @@ What was considered and set aside, and why — so that nobody takes it up again 
   some 80 °C over the air at that load held on the cable's 5.0 V and 103 °C at 5.5 V. **TI's
   LP5912** bears 10 µF at its output at the most (SNVSA77D, the recommended operating
   conditions), under the module's 100 µF; **TI's TLV757P** an input of 5.5 V at the most, VSYS's
-  own highest with nothing to spare. The AP7361C's SOT-223 and SOT89-5 are larger and no cooler
-  than its U-DFN3030-8.
+  own highest with nothing to spare, as the TPS63900's that took their place, with an LDO's heat
+  on the cable besides. The AP7361C's SOT-223 and SOT89-5 are larger and no cooler than its
+  U-DFN3030-8.
+- **Diodes' AP7361C-33FGE-7 for Povodok's +3V3**, an LDO of 1 A in U-DFN3030-8 with its pad, the
+  earlier U5: 60 µA of its own, 80 µA at most, on a rail that never sleeps; 0.48–0.62 W on the
+  cable at the load held, some 34–44 °C over the air at 70 °C/W (DS37274 Rev. 5-2); and Povodok
+  kept to a Li-ion or Li-poly cell, the Belka's LiFePO4 at 3.1–3.5 V spending its discharge in the
+  LDO's dropout. TI's TPS63900, a buck-boost, holds 3.3 V from either side of it at 0.075 µA of
+  its own and some 0.13 W on the cable (SLVSET3D), at the cost of a coil, kept off the module by a
+  ferrite bead and 47 µF as Fanstel asks.
+- **A charger and a gauge apart for Povodok**, TI's BQ25895 and ADI's MAX17055: the BQ25895
+  charges to 3.840–4.608 V (SLUSC88), no LiFePO4, switching at 1.32–1.68 MHz with a coil of its
+  own; Povodok would leave the core every board shares, the nPM1300's charge, power path and
+  gauge in one chip.
 - **A ceiling of 1.5 A on Povodok's USB input**, the PMIC's highest: the contact carries 1 A a
   pin, and the ground returns through one.
 - **ADI's MAX17262H**, the gauge with its sense resistor inside, in the cell's plus: its balls at

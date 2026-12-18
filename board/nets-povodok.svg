@@ -1,5 +1,5 @@
-<svg xmlns='http://www.w3.org/2000/svg' width='1760' height='1362' viewBox='0 0 1760 1362'>
-<rect width='1760' height='1362' fill='#fff'/>
+<svg xmlns='http://www.w3.org/2000/svg' width='1760' height='1434' viewBox='0 0 1760 1434'>
+<rect width='1760' height='1434' fill='#fff'/>
 <text x='30' y='40' font-size='20' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>NIC-Strelka — Materinka, Povodok's board: its parts and their nets, from BOARD.md (not a schematic)</text>
 <text x='30' y='62' font-size='11' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Flat: every pin ends in its net's name; a red cross is a pin left unconnected. The core — the contact, U2 the PMIC, the magnets, the light, the cell — the same on the three boards. Drawn by board/nets.py.</text>
 <rect x='130' y='110' width='300' height='272' fill='#fff' stroke='#222' stroke-width='1.5'/>
@@ -150,218 +150,246 @@
 <line x1='990' y1='482' x2='1026' y2='482' stroke='#222' stroke-width='1.2'/>
 <text x='984' y='486' font-size='10' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>AVSS  pad</text>
 <text x='1032' y='486' font-size='11' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
-<rect x='720' y='574' width='270' height='140' fill='#fff' stroke='#222' stroke-width='1.5'/>
-<text x='684' y='566' font-size='12' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>U5 — Diodes AP7361C-33FGE-7, LDO 3.3 V, +3V3</text>
+<rect x='720' y='574' width='270' height='184' fill='#fff' stroke='#222' stroke-width='1.5'/>
+<text x='684' y='566' font-size='12' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>U5 — TI TPS63900, buck-boost 3.3 V, +3V3_U5</text>
 <line x1='684' y1='594' x2='720' y2='594' stroke='#222' stroke-width='1.2'/>
-<text x='726' y='598' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>8  IN</text>
+<text x='726' y='598' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>10  VIN</text>
 <text x='678' y='598' font-size='11' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>VSYS</text>
 <line x1='684' y1='616' x2='720' y2='616' stroke='#222' stroke-width='1.2'/>
-<text x='726' y='620' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>4  GND</text>
-<text x='678' y='620' font-size='11' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
+<text x='726' y='620' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>1  EN</text>
+<text x='678' y='620' font-size='11' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>VSYS</text>
 <line x1='684' y1='638' x2='720' y2='638' stroke='#222' stroke-width='1.2'/>
-<text x='726' y='642' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>5  EN</text>
-<text x='678' y='642' font-size='11' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>VSYS</text>
+<text x='726' y='642' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>2  SEL</text>
+<text x='678' y='642' font-size='11' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
 <line x1='684' y1='660' x2='720' y2='660' stroke='#222' stroke-width='1.2'/>
-<text x='726' y='664' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>3  NC</text>
-<line x1='680' y1='656' x2='688' y2='664' stroke='#b00' stroke-width='1.5'/><line x1='680' y1='664' x2='688' y2='656' stroke='#b00' stroke-width='1.5'/>
+<text x='726' y='664' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>3  CFG1</text>
+<text x='678' y='664' font-size='11' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
+<line x1='684' y1='682' x2='720' y2='682' stroke='#222' stroke-width='1.2'/>
+<text x='726' y='686' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>4  CFG2</text>
+<text x='678' y='686' font-size='11' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
+<line x1='684' y1='704' x2='720' y2='704' stroke='#222' stroke-width='1.2'/>
+<text x='726' y='708' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>5  CFG3</text>
+<text x='678' y='708' font-size='11' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>U5_CFG3</text>
+<line x1='684' y1='726' x2='720' y2='726' stroke='#222' stroke-width='1.2'/>
+<text x='726' y='730' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>8  GND</text>
+<text x='678' y='730' font-size='11' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
 <line x1='990' y1='594' x2='1026' y2='594' stroke='#222' stroke-width='1.2'/>
-<text x='984' y='598' font-size='10' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>OUT  1</text>
-<text x='1032' y='598' font-size='11' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>+3V3</text>
+<text x='984' y='598' font-size='10' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>VOUT  6</text>
+<text x='1032' y='598' font-size='11' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>+3V3_U5</text>
 <line x1='990' y1='616' x2='1026' y2='616' stroke='#222' stroke-width='1.2'/>
-<text x='984' y='620' font-size='10' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>NC  2</text>
-<line x1='1022' y1='612' x2='1030' y2='620' stroke='#b00' stroke-width='1.5'/><line x1='1022' y1='620' x2='1030' y2='612' stroke='#b00' stroke-width='1.5'/>
+<text x='984' y='620' font-size='10' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>LX1  9</text>
+<text x='1032' y='620' font-size='11' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>U5_LX1</text>
 <line x1='990' y1='638' x2='1026' y2='638' stroke='#222' stroke-width='1.2'/>
-<text x='984' y='642' font-size='10' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>NC  6</text>
-<line x1='1022' y1='634' x2='1030' y2='642' stroke='#b00' stroke-width='1.5'/><line x1='1022' y1='642' x2='1030' y2='634' stroke='#b00' stroke-width='1.5'/>
+<text x='984' y='642' font-size='10' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>LX2  7</text>
+<text x='1032' y='642' font-size='11' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>U5_LX2</text>
 <line x1='990' y1='660' x2='1026' y2='660' stroke='#222' stroke-width='1.2'/>
-<text x='984' y='664' font-size='10' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>NC  7</text>
-<line x1='1022' y1='656' x2='1030' y2='664' stroke='#b00' stroke-width='1.5'/><line x1='1022' y1='664' x2='1030' y2='656' stroke='#b00' stroke-width='1.5'/>
-<line x1='990' y1='682' x2='1026' y2='682' stroke='#222' stroke-width='1.2'/>
-<text x='984' y='686' font-size='10' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>pad  9</text>
-<text x='1032' y='686' font-size='11' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
-<text x='30' y='814' font-size='12' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>VBUS — the inlet</text>
-<rect x='30' y='820' width='540' height='166' fill='#fafafa' stroke='#999' stroke-width='1'/>
-<rect x='150' y='828' width='60' height='20' stroke='#222' stroke-width='1.5' fill='none'/>
-<text x='38' y='842' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>J1</text>
-<text x='220' y='842' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>5-pin magnetic contact: 1 VBUS · 2 D+ · 3 GND · 4 D− · 5 VBUS</text>
-<line x1='150' y1='864' x2='170' y2='864' stroke='#222' stroke-width='1.5' fill='none'/><line x1='190' y1='864' x2='210' y2='864' stroke='#222' stroke-width='1.5' fill='none'/><polygon points='172,856 172,872 186,864' stroke='#222' stroke-width='1.5' fill='none'/><line x1='186' y1='856' x2='186' y2='872' stroke='#222' stroke-width='1.5' fill='none'/><line x1='186' y1='856' x2='182' y2='856' stroke='#222' stroke-width='1.5' fill='none'/><line x1='186' y1='872' x2='190' y2='872' stroke='#222' stroke-width='1.5' fill='none'/>
-<text x='146' y='868' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
-<text x='214' y='868' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>VBUS</text>
-<text x='38' y='868' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>D1</text>
-<text x='300' y='868' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>SMF12A, one-way, 12 V stand-off: 1 A GND · 2 K VBUS</text>
-<line x1='150' y1='890' x2='170' y2='890' stroke='#222' stroke-width='1.5' fill='none'/><line x1='190' y1='890' x2='210' y2='890' stroke='#222' stroke-width='1.5' fill='none'/><polygon points='172,882 172,898 186,890' stroke='#222' stroke-width='1.5' fill='none'/><line x1='186' y1='882' x2='186' y2='898' stroke='#222' stroke-width='1.5' fill='none'/><line x1='186' y1='882' x2='182' y2='882' stroke='#222' stroke-width='1.5' fill='none'/><line x1='186' y1='898' x2='190' y2='898' stroke='#222' stroke-width='1.5' fill='none'/>
-<text x='146' y='894' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>USB_DP/DM</text>
-<text x='214' y='894' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
-<text x='38' y='894' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>D2</text>
-<text x='300' y='894' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>H5VUT2U: 1–2 on D+, D−, 3 GND</text>
-<line x1='150' y1='916' x2='170' y2='916' stroke='#222' stroke-width='1.5' fill='none'/><line x1='190' y1='916' x2='210' y2='916' stroke='#222' stroke-width='1.5' fill='none'/><line x1='177' y1='907' x2='177' y2='925' stroke='#222' stroke-width='1.5' fill='none'/><line x1='183' y1='907' x2='183' y2='925' stroke='#222' stroke-width='1.5' fill='none'/>
-<text x='146' y='920' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>VBUS</text>
-<text x='214' y='920' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
-<text x='38' y='920' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>C1</text>
-<text x='300' y='920' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>1 µF 50 V 0805, at U2's VBUS</text>
-<line x1='150' y1='942' x2='170' y2='942' stroke='#222' stroke-width='1.5' fill='none'/><line x1='190' y1='942' x2='210' y2='942' stroke='#222' stroke-width='1.5' fill='none'/><line x1='177' y1='933' x2='177' y2='951' stroke='#222' stroke-width='1.5' fill='none'/><line x1='183' y1='933' x2='183' y2='951' stroke='#222' stroke-width='1.5' fill='none'/>
-<text x='146' y='946' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>VBUS</text>
-<text x='214' y='946' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
-<text x='38' y='946' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>C2</text>
-<text x='300' y='946' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>100 nF 0402, at U2's VBUS</text>
-<line x1='150' y1='968' x2='174' y2='968' stroke='#222' stroke-width='1.5' fill='none'/><circle cx='180' cy='968' r='6' stroke='#222' stroke-width='1.5' fill='none'/>
-<text x='146' y='972' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>VBUS</text>
-<text x='38' y='972' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>TP3</text>
-<text x='220' y='972' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>VBUS</text>
-<text x='30' y='1024' font-size='12' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>+3V3 — the board's rail, U5's</text>
-<rect x='30' y='1030' width='540' height='244' fill='#fafafa' stroke='#999' stroke-width='1'/>
-<line x1='150' y1='1048' x2='170' y2='1048' stroke='#222' stroke-width='1.5' fill='none'/><line x1='190' y1='1048' x2='210' y2='1048' stroke='#222' stroke-width='1.5' fill='none'/><line x1='177' y1='1039' x2='177' y2='1057' stroke='#222' stroke-width='1.5' fill='none'/><line x1='183' y1='1039' x2='183' y2='1057' stroke='#222' stroke-width='1.5' fill='none'/>
-<text x='146' y='1052' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>+3V3</text>
-<text x='214' y='1052' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
-<text x='38' y='1052' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>C14</text>
-<text x='300' y='1052' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>10 µF 50 V 1206, at U5</text>
-<line x1='150' y1='1074' x2='170' y2='1074' stroke='#222' stroke-width='1.5' fill='none'/><line x1='190' y1='1074' x2='210' y2='1074' stroke='#222' stroke-width='1.5' fill='none'/><line x1='177' y1='1065' x2='177' y2='1083' stroke='#222' stroke-width='1.5' fill='none'/><line x1='183' y1='1065' x2='183' y2='1083' stroke='#222' stroke-width='1.5' fill='none'/>
-<text x='146' y='1078' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>+3V3</text>
-<text x='214' y='1078' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
-<text x='38' y='1078' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>C15</text>
-<text x='300' y='1078' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>100 nF 0402, at U5</text>
-<line x1='150' y1='1100' x2='170' y2='1100' stroke='#222' stroke-width='1.5' fill='none'/><line x1='190' y1='1100' x2='210' y2='1100' stroke='#222' stroke-width='1.5' fill='none'/><line x1='177' y1='1091' x2='177' y2='1109' stroke='#222' stroke-width='1.5' fill='none'/><line x1='183' y1='1091' x2='183' y2='1109' stroke='#222' stroke-width='1.5' fill='none'/>
-<text x='146' y='1104' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>+3V3</text>
-<text x='214' y='1104' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
-<text x='38' y='1104' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>C11</text>
-<text x='300' y='1104' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>100 µF 6.3 V 1206, at U1</text>
-<line x1='150' y1='1126' x2='170' y2='1126' stroke='#222' stroke-width='1.5' fill='none'/><line x1='190' y1='1126' x2='210' y2='1126' stroke='#222' stroke-width='1.5' fill='none'/><line x1='177' y1='1117' x2='177' y2='1135' stroke='#222' stroke-width='1.5' fill='none'/><line x1='183' y1='1117' x2='183' y2='1135' stroke='#222' stroke-width='1.5' fill='none'/>
-<text x='146' y='1130' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>+3V3</text>
-<text x='214' y='1130' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
-<text x='38' y='1130' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>C12</text>
-<text x='300' y='1130' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>100 nF 0402, at U1</text>
-<line x1='150' y1='1152' x2='170' y2='1152' stroke='#222' stroke-width='1.5' fill='none'/><line x1='190' y1='1152' x2='210' y2='1152' stroke='#222' stroke-width='1.5' fill='none'/><line x1='177' y1='1143' x2='177' y2='1161' stroke='#222' stroke-width='1.5' fill='none'/><line x1='183' y1='1143' x2='183' y2='1161' stroke='#222' stroke-width='1.5' fill='none'/>
-<text x='146' y='1156' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>+3V3</text>
-<text x='214' y='1156' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
-<text x='38' y='1156' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>C8</text>
-<text x='300' y='1156' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>100 nF 0402, at U2's VDDIO</text>
-<line x1='150' y1='1178' x2='170' y2='1178' stroke='#222' stroke-width='1.5' fill='none'/><line x1='190' y1='1178' x2='210' y2='1178' stroke='#222' stroke-width='1.5' fill='none'/><line x1='177' y1='1169' x2='177' y2='1187' stroke='#222' stroke-width='1.5' fill='none'/><line x1='183' y1='1169' x2='183' y2='1187' stroke='#222' stroke-width='1.5' fill='none'/>
-<text x='146' y='1182' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>+3V3</text>
-<text x='214' y='1182' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
-<text x='38' y='1182' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>C10</text>
-<text x='300' y='1182' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>100 nF 0402, at U9</text>
-<line x1='150' y1='1204' x2='170' y2='1204' stroke='#222' stroke-width='1.5' fill='none'/><line x1='190' y1='1204' x2='210' y2='1204' stroke='#222' stroke-width='1.5' fill='none'/><rect x='170' y='1199' width='20' height='10' stroke='#222' stroke-width='1.5' fill='none'/>
-<text x='146' y='1208' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>+3V3</text>
-<text x='214' y='1208' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>SCL</text>
-<text x='38' y='1208' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>R8</text>
-<text x='300' y='1208' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>10 kΩ</text>
-<line x1='150' y1='1230' x2='170' y2='1230' stroke='#222' stroke-width='1.5' fill='none'/><line x1='190' y1='1230' x2='210' y2='1230' stroke='#222' stroke-width='1.5' fill='none'/><rect x='170' y='1225' width='20' height='10' stroke='#222' stroke-width='1.5' fill='none'/>
-<text x='146' y='1234' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>+3V3</text>
-<text x='214' y='1234' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>SDA</text>
-<text x='38' y='1234' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>R9</text>
-<text x='300' y='1234' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>10 kΩ</text>
-<line x1='150' y1='1256' x2='170' y2='1256' stroke='#222' stroke-width='1.5' fill='none'/><line x1='190' y1='1256' x2='210' y2='1256' stroke='#222' stroke-width='1.5' fill='none'/><line x1='170' y1='1256' x2='188' y2='1247' stroke='#222' stroke-width='1.5' fill='none'/><circle cx='170' cy='1256' r='2' fill='#222'/><circle cx='190' cy='1256' r='2' fill='#222'/>
-<text x='146' y='1260' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>MAG_B</text>
-<text x='214' y='1260' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
-<text x='38' y='1260' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>U9</text>
-<text x='300' y='1260' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>DRV5032ZE, magnet B: 1 VCC rail · 2 OUT · 3 GND</text>
-<text x='620' y='814' font-size='12' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>VBUS_MOD — U2's VBUSOUT, the processor's USB supply</text>
-<rect x='620' y='820' width='540' height='62' fill='#fafafa' stroke='#999' stroke-width='1'/>
-<line x1='740' y1='838' x2='760' y2='838' stroke='#222' stroke-width='1.5' fill='none'/><line x1='780' y1='838' x2='800' y2='838' stroke='#222' stroke-width='1.5' fill='none'/><line x1='767' y1='829' x2='767' y2='847' stroke='#222' stroke-width='1.5' fill='none'/><line x1='773' y1='829' x2='773' y2='847' stroke='#222' stroke-width='1.5' fill='none'/>
-<text x='736' y='842' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>VBUS_MOD</text>
-<text x='804' y='842' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
-<text x='628' y='842' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>C3</text>
-<text x='890' y='842' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>1 µF 50 V 0805, at U2's VBUSOUT</text>
-<line x1='740' y1='864' x2='760' y2='864' stroke='#222' stroke-width='1.5' fill='none'/><line x1='780' y1='864' x2='800' y2='864' stroke='#222' stroke-width='1.5' fill='none'/><line x1='767' y1='855' x2='767' y2='873' stroke='#222' stroke-width='1.5' fill='none'/><line x1='773' y1='855' x2='773' y2='873' stroke='#222' stroke-width='1.5' fill='none'/>
-<text x='736' y='868' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>VBUS_MOD</text>
-<text x='804' y='868' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
-<text x='628' y='868' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>C4</text>
-<text x='890' y='868' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>10 µF 50 V 1206, at U1's H7</text>
-<text x='620' y='920' font-size='12' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>BAT — the cell's plus, and magnet A</text>
-<rect x='620' y='926' width='540' height='166' fill='#fafafa' stroke='#999' stroke-width='1'/>
-<rect x='740' y='934' width='60' height='20' stroke='#222' stroke-width='1.5' fill='none'/>
-<text x='628' y='948' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>J2</text>
-<text x='810' y='948' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>JST S3B-PH-SM4-TB: BAT · GND · NTC</text>
-<line x1='740' y1='970' x2='760' y2='970' stroke='#222' stroke-width='1.5' fill='none'/><line x1='780' y1='970' x2='800' y2='970' stroke='#222' stroke-width='1.5' fill='none'/><line x1='767' y1='961' x2='767' y2='979' stroke='#222' stroke-width='1.5' fill='none'/><line x1='773' y1='961' x2='773' y2='979' stroke='#222' stroke-width='1.5' fill='none'/>
-<text x='736' y='974' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>BAT</text>
-<text x='804' y='974' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
-<text x='628' y='974' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>C7</text>
-<text x='890' y='974' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>2.2 µF 16 V 0603, at U2's VBAT</text>
-<line x1='740' y1='996' x2='760' y2='996' stroke='#222' stroke-width='1.5' fill='none'/><line x1='780' y1='996' x2='800' y2='996' stroke='#222' stroke-width='1.5' fill='none'/><line x1='760' y1='996' x2='778' y2='987' stroke='#222' stroke-width='1.5' fill='none'/><circle cx='760' cy='996' r='2' fill='#222'/><circle cx='780' cy='996' r='2' fill='#222'/>
-<text x='736' y='1000' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>HALL_A</text>
-<text x='804' y='1000' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
-<text x='628' y='1000' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>U8</text>
-<text x='890' y='1000' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>DRV5032ZE, magnet A: 1 VCC BAT · 2 OUT · 3 GND</text>
-<line x1='740' y1='1022' x2='760' y2='1022' stroke='#222' stroke-width='1.5' fill='none'/><line x1='780' y1='1022' x2='800' y2='1022' stroke='#222' stroke-width='1.5' fill='none'/><line x1='767' y1='1013' x2='767' y2='1031' stroke='#222' stroke-width='1.5' fill='none'/><line x1='773' y1='1013' x2='773' y2='1031' stroke='#222' stroke-width='1.5' fill='none'/>
-<text x='736' y='1026' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>BAT</text>
-<text x='804' y='1026' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
-<text x='628' y='1026' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>C9</text>
-<text x='890' y='1026' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>100 nF 0402, at U8's VCC</text>
-<line x1='740' y1='1048' x2='760' y2='1048' stroke='#222' stroke-width='1.5' fill='none'/><line x1='780' y1='1048' x2='800' y2='1048' stroke='#222' stroke-width='1.5' fill='none'/><rect x='760' y='1043' width='20' height='10' stroke='#222' stroke-width='1.5' fill='none'/>
-<text x='736' y='1052' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>BAT</text>
-<text x='804' y='1052' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>HALL_A</text>
-<text x='628' y='1052' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>R25</text>
-<text x='890' y='1052' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>10 kΩ — U8's output held up to the cell</text>
-<line x1='740' y1='1074' x2='760' y2='1074' stroke='#222' stroke-width='1.5' fill='none'/><line x1='780' y1='1074' x2='800' y2='1074' stroke='#222' stroke-width='1.5' fill='none'/><line x1='760' y1='1074' x2='760' y2='1068' stroke='#222' stroke-width='1.5' fill='none'/><line x1='780' y1='1074' x2='780' y2='1068' stroke='#222' stroke-width='1.5' fill='none'/><line x1='758' y1='1068' x2='782' y2='1068' stroke='#222' stroke-width='1.5' fill='none'/><line x1='758' y1='1063' x2='782' y2='1063' stroke='#222' stroke-width='1.5' fill='none'/><line x1='770' y1='1063' x2='770' y2='1058' stroke='#222' stroke-width='1.5' fill='none'/>
-<text x='736' y='1078' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>HALL_A</text>
-<text x='804' y='1078' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>SHPHLD</text>
-<text x='628' y='1078' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Q1</text>
-<text x='890' y='1078' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>AO3400A, the gate on BAT: 1 G BAT · 2 S · 3 D</text>
-<text x='1210' y='814' font-size='12' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>VSYS — the power path's output, and the light</text>
-<rect x='1210' y='820' width='540' height='218' fill='#fafafa' stroke='#999' stroke-width='1'/>
-<line x1='1330' y1='838' x2='1350' y2='838' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1370' y1='838' x2='1390' y2='838' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1357' y1='829' x2='1357' y2='847' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1363' y1='829' x2='1363' y2='847' stroke='#222' stroke-width='1.5' fill='none'/>
-<text x='1326' y='842' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>VSYS</text>
-<text x='1394' y='842' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
-<text x='1218' y='842' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>C5</text>
-<text x='1480' y='842' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>10 µF 50 V 1206, at U2's VSYS and PVDD</text>
-<line x1='1330' y1='864' x2='1350' y2='864' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1370' y1='864' x2='1390' y2='864' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1357' y1='855' x2='1357' y2='873' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1363' y1='855' x2='1363' y2='873' stroke='#222' stroke-width='1.5' fill='none'/>
-<text x='1326' y='868' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>VSYS</text>
-<text x='1394' y='868' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
-<text x='1218' y='868' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>C6</text>
-<text x='1480' y='868' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>100 nF 0402, at U2's VSYS</text>
-<line x1='1330' y1='890' x2='1350' y2='890' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1370' y1='890' x2='1390' y2='890' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1357' y1='881' x2='1357' y2='899' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1363' y1='881' x2='1363' y2='899' stroke='#222' stroke-width='1.5' fill='none'/>
-<text x='1326' y='894' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>VSYS</text>
-<text x='1394' y='894' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
-<text x='1218' y='894' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>C13</text>
-<text x='1480' y='894' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>10 µF 50 V 1206, at U5's input</text>
-<line x1='1330' y1='916' x2='1350' y2='916' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1370' y1='916' x2='1390' y2='916' stroke='#222' stroke-width='1.5' fill='none'/><polygon points='1352,908 1352,924 1366,916' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1366' y1='908' x2='1366' y2='924' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1358' y1='906' x2='1363' y2='901' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1363' y1='906' x2='1368' y2='901' stroke='#222' stroke-width='1.5' fill='none'/>
-<text x='1326' y='920' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>VSYS</text>
-<text x='1394' y='920' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>LED_RK</text>
-<text x='1218' y='920' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>D3a</text>
-<text x='1480' y='920' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>LTST-C195KGJRKT red, pads 2→4</text>
-<line x1='1330' y1='942' x2='1350' y2='942' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1370' y1='942' x2='1390' y2='942' stroke='#222' stroke-width='1.5' fill='none'/><polygon points='1352,934 1352,950 1366,942' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1366' y1='934' x2='1366' y2='950' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1358' y1='932' x2='1363' y2='927' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1363' y1='932' x2='1368' y2='927' stroke='#222' stroke-width='1.5' fill='none'/>
-<text x='1326' y='946' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>VSYS</text>
-<text x='1394' y='946' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>LED_GK</text>
-<text x='1218' y='946' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>D3b</text>
-<text x='1480' y='946' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>LTST-C195KGJRKT green, pads 1→3</text>
-<line x1='1330' y1='968' x2='1350' y2='968' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1370' y1='968' x2='1390' y2='968' stroke='#222' stroke-width='1.5' fill='none'/><rect x='1350' y='963' width='20' height='10' stroke='#222' stroke-width='1.5' fill='none'/>
-<text x='1326' y='972' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>LED_RK</text>
-<text x='1394' y='972' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>LED_R</text>
-<text x='1218' y='972' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>R17</text>
-<text x='1480' y='972' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>1.5 kΩ — the red's current, some 1 mA</text>
-<line x1='1330' y1='994' x2='1350' y2='994' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1370' y1='994' x2='1390' y2='994' stroke='#222' stroke-width='1.5' fill='none'/><rect x='1350' y='989' width='20' height='10' stroke='#222' stroke-width='1.5' fill='none'/>
-<text x='1326' y='998' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>LED_GK</text>
-<text x='1394' y='998' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>LED_G</text>
-<text x='1218' y='998' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>R18</text>
-<text x='1480' y='998' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>1.5 kΩ — the green's current, some 1 mA</text>
-<line x1='1330' y1='1020' x2='1354' y2='1020' stroke='#222' stroke-width='1.5' fill='none'/><circle cx='1360' cy='1020' r='6' stroke='#222' stroke-width='1.5' fill='none'/>
-<text x='1326' y='1024' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>VSYS</text>
-<text x='1218' y='1024' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>TP1</text>
-<text x='1400' y='1024' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>VSYS</text>
-<text x='1210' y='1076' font-size='12' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>SWD — Tag-Connect's TC2030-NL pads</text>
-<rect x='1210' y='1082' width='540' height='166' fill='#fafafa' stroke='#999' stroke-width='1'/>
-<line x1='1330' y1='1100' x2='1354' y2='1100' stroke='#222' stroke-width='1.5' fill='none'/><circle cx='1360' cy='1100' r='6' stroke='#222' stroke-width='1.5' fill='none'/>
-<text x='1326' y='1104' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>+3V3</text>
-<text x='1218' y='1104' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>1</text>
-<text x='1400' y='1104' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>VCC</text>
-<line x1='1330' y1='1126' x2='1354' y2='1126' stroke='#222' stroke-width='1.5' fill='none'/><circle cx='1360' cy='1126' r='6' stroke='#222' stroke-width='1.5' fill='none'/>
-<text x='1326' y='1130' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>SWDIO</text>
-<text x='1218' y='1130' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>2</text>
-<text x='1400' y='1130' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>SWDIO</text>
-<line x1='1330' y1='1152' x2='1354' y2='1152' stroke='#222' stroke-width='1.5' fill='none'/><circle cx='1360' cy='1152' r='6' stroke='#222' stroke-width='1.5' fill='none'/>
-<text x='1326' y='1156' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>NRESET</text>
-<text x='1218' y='1156' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>3</text>
-<text x='1400' y='1156' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>nRESET</text>
-<line x1='1330' y1='1178' x2='1354' y2='1178' stroke='#222' stroke-width='1.5' fill='none'/><circle cx='1360' cy='1178' r='6' stroke='#222' stroke-width='1.5' fill='none'/>
-<text x='1326' y='1182' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>SWDCLK</text>
-<text x='1218' y='1182' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>4</text>
-<text x='1400' y='1182' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>SWCLK</text>
-<line x1='1330' y1='1204' x2='1354' y2='1204' stroke='#222' stroke-width='1.5' fill='none'/><circle cx='1360' cy='1204' r='6' stroke='#222' stroke-width='1.5' fill='none'/>
-<text x='1326' y='1208' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
-<text x='1218' y='1208' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>5</text>
-<text x='1400' y='1208' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
-<line x1='1330' y1='1230' x2='1354' y2='1230' stroke='#222' stroke-width='1.5' fill='none'/><circle cx='1360' cy='1230' r='6' stroke='#222' stroke-width='1.5' fill='none'/>
-<text x='1218' y='1234' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>6</text>
-<text x='1400' y='1234' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>SWO, open</text>
-<text x='30' y='1346' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Licence: CERN-OHL-P v2. The values and the parts: BOARD.md; the sources: PARTS.md.</text>
+<text x='984' y='664' font-size='10' text-anchor='end' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>thermal pad  pad</text>
+<text x='1032' y='664' font-size='11' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
+<text x='30' y='858' font-size='12' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>VBUS — the inlet</text>
+<rect x='30' y='864' width='540' height='166' fill='#fafafa' stroke='#999' stroke-width='1'/>
+<rect x='150' y='872' width='60' height='20' stroke='#222' stroke-width='1.5' fill='none'/>
+<text x='38' y='886' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>J1</text>
+<text x='220' y='886' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>5-pin magnetic contact: 1 VBUS · 2 D+ · 3 GND · 4 D− · 5 VBUS</text>
+<line x1='150' y1='908' x2='170' y2='908' stroke='#222' stroke-width='1.5' fill='none'/><line x1='190' y1='908' x2='210' y2='908' stroke='#222' stroke-width='1.5' fill='none'/><polygon points='172,900 172,916 186,908' stroke='#222' stroke-width='1.5' fill='none'/><line x1='186' y1='900' x2='186' y2='916' stroke='#222' stroke-width='1.5' fill='none'/><line x1='186' y1='900' x2='182' y2='900' stroke='#222' stroke-width='1.5' fill='none'/><line x1='186' y1='916' x2='190' y2='916' stroke='#222' stroke-width='1.5' fill='none'/>
+<text x='146' y='912' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
+<text x='214' y='912' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>VBUS</text>
+<text x='38' y='912' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>D1</text>
+<text x='300' y='912' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>SMF12A, one-way, 12 V stand-off: 1 A GND · 2 K VBUS</text>
+<line x1='150' y1='934' x2='170' y2='934' stroke='#222' stroke-width='1.5' fill='none'/><line x1='190' y1='934' x2='210' y2='934' stroke='#222' stroke-width='1.5' fill='none'/><polygon points='172,926 172,942 186,934' stroke='#222' stroke-width='1.5' fill='none'/><line x1='186' y1='926' x2='186' y2='942' stroke='#222' stroke-width='1.5' fill='none'/><line x1='186' y1='926' x2='182' y2='926' stroke='#222' stroke-width='1.5' fill='none'/><line x1='186' y1='942' x2='190' y2='942' stroke='#222' stroke-width='1.5' fill='none'/>
+<text x='146' y='938' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>USB_DP/DM</text>
+<text x='214' y='938' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
+<text x='38' y='938' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>D2</text>
+<text x='300' y='938' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>H5VUT2U: 1–2 on D+, D−, 3 GND</text>
+<line x1='150' y1='960' x2='170' y2='960' stroke='#222' stroke-width='1.5' fill='none'/><line x1='190' y1='960' x2='210' y2='960' stroke='#222' stroke-width='1.5' fill='none'/><line x1='177' y1='951' x2='177' y2='969' stroke='#222' stroke-width='1.5' fill='none'/><line x1='183' y1='951' x2='183' y2='969' stroke='#222' stroke-width='1.5' fill='none'/>
+<text x='146' y='964' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>VBUS</text>
+<text x='214' y='964' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
+<text x='38' y='964' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>C1</text>
+<text x='300' y='964' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>1 µF 50 V 0805, at U2's VBUS</text>
+<line x1='150' y1='986' x2='170' y2='986' stroke='#222' stroke-width='1.5' fill='none'/><line x1='190' y1='986' x2='210' y2='986' stroke='#222' stroke-width='1.5' fill='none'/><line x1='177' y1='977' x2='177' y2='995' stroke='#222' stroke-width='1.5' fill='none'/><line x1='183' y1='977' x2='183' y2='995' stroke='#222' stroke-width='1.5' fill='none'/>
+<text x='146' y='990' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>VBUS</text>
+<text x='214' y='990' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
+<text x='38' y='990' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>C2</text>
+<text x='300' y='990' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>100 nF 0402, at U2's VBUS</text>
+<line x1='150' y1='1012' x2='174' y2='1012' stroke='#222' stroke-width='1.5' fill='none'/><circle cx='180' cy='1012' r='6' stroke='#222' stroke-width='1.5' fill='none'/>
+<text x='146' y='1016' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>VBUS</text>
+<text x='38' y='1016' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>TP3</text>
+<text x='220' y='1016' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>VBUS</text>
+<text x='30' y='1068' font-size='12' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>+3V3_U5 — Povodok's U5, its coil and its output before the bead</text>
+<rect x='30' y='1074' width='540' height='166' fill='#fafafa' stroke='#999' stroke-width='1'/>
+<line x1='150' y1='1092' x2='170' y2='1092' stroke='#222' stroke-width='1.5' fill='none'/><line x1='190' y1='1092' x2='210' y2='1092' stroke='#222' stroke-width='1.5' fill='none'/><path d='M170,1092 a5,5 0 0 1 10,0 a5,5 0 0 1 10,0' stroke='#222' stroke-width='1.5' fill='none'/>
+<text x='146' y='1096' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>U5_LX1</text>
+<text x='214' y='1096' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>U5_LX2</text>
+<text x='38' y='1096' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>L1</text>
+<text x='300' y='1096' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>2.2 µH, 2 A at the least by saturation</text>
+<line x1='150' y1='1118' x2='170' y2='1118' stroke='#222' stroke-width='1.5' fill='none'/><line x1='190' y1='1118' x2='210' y2='1118' stroke='#222' stroke-width='1.5' fill='none'/><rect x='170' y='1113' width='20' height='10' stroke='#222' stroke-width='1.5' fill='none'/>
+<text x='146' y='1122' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>U5_CFG3</text>
+<text x='214' y='1122' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
+<text x='38' y='1122' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>R19</text>
+<text x='300' y='1122' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>16.2 kΩ 1 % — CFG3, 3.3 V</text>
+<line x1='150' y1='1144' x2='170' y2='1144' stroke='#222' stroke-width='1.5' fill='none'/><line x1='190' y1='1144' x2='210' y2='1144' stroke='#222' stroke-width='1.5' fill='none'/><line x1='177' y1='1135' x2='177' y2='1153' stroke='#222' stroke-width='1.5' fill='none'/><line x1='183' y1='1135' x2='183' y2='1153' stroke='#222' stroke-width='1.5' fill='none'/>
+<text x='146' y='1148' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>+3V3_U5</text>
+<text x='214' y='1148' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
+<text x='38' y='1148' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>C14</text>
+<text x='300' y='1148' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>10 µF 50 V 1206, at U5's VOUT</text>
+<line x1='150' y1='1170' x2='170' y2='1170' stroke='#222' stroke-width='1.5' fill='none'/><line x1='190' y1='1170' x2='210' y2='1170' stroke='#222' stroke-width='1.5' fill='none'/><line x1='177' y1='1161' x2='177' y2='1179' stroke='#222' stroke-width='1.5' fill='none'/><line x1='183' y1='1161' x2='183' y2='1179' stroke='#222' stroke-width='1.5' fill='none'/>
+<text x='146' y='1174' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>+3V3_U5</text>
+<text x='214' y='1174' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
+<text x='38' y='1174' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>C26</text>
+<text x='300' y='1174' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>10 µF 50 V 1206, at U5's VOUT</text>
+<line x1='150' y1='1196' x2='170' y2='1196' stroke='#222' stroke-width='1.5' fill='none'/><line x1='190' y1='1196' x2='210' y2='1196' stroke='#222' stroke-width='1.5' fill='none'/><line x1='177' y1='1187' x2='177' y2='1205' stroke='#222' stroke-width='1.5' fill='none'/><line x1='183' y1='1187' x2='183' y2='1205' stroke='#222' stroke-width='1.5' fill='none'/>
+<text x='146' y='1200' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>+3V3_U5</text>
+<text x='214' y='1200' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
+<text x='38' y='1200' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>C15</text>
+<text x='300' y='1200' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>100 nF 0402, nearest U5's VOUT</text>
+<line x1='150' y1='1222' x2='170' y2='1222' stroke='#222' stroke-width='1.5' fill='none'/><line x1='190' y1='1222' x2='210' y2='1222' stroke='#222' stroke-width='1.5' fill='none'/><rect x='170' y='1218' width='20' height='8' fill='#222'/>
+<text x='146' y='1226' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>+3V3_U5</text>
+<text x='214' y='1226' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>+3V3</text>
+<text x='38' y='1226' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>FB2</text>
+<text x='300' y='1226' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>BLM18PG121SN1D, 120 Ω at 100 MHz</text>
+<text x='620' y='858' font-size='12' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>VBUS_MOD — U2's VBUSOUT, the processor's USB supply</text>
+<rect x='620' y='864' width='540' height='62' fill='#fafafa' stroke='#999' stroke-width='1'/>
+<line x1='740' y1='882' x2='760' y2='882' stroke='#222' stroke-width='1.5' fill='none'/><line x1='780' y1='882' x2='800' y2='882' stroke='#222' stroke-width='1.5' fill='none'/><line x1='767' y1='873' x2='767' y2='891' stroke='#222' stroke-width='1.5' fill='none'/><line x1='773' y1='873' x2='773' y2='891' stroke='#222' stroke-width='1.5' fill='none'/>
+<text x='736' y='886' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>VBUS_MOD</text>
+<text x='804' y='886' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
+<text x='628' y='886' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>C3</text>
+<text x='890' y='886' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>1 µF 50 V 0805, at U2's VBUSOUT</text>
+<line x1='740' y1='908' x2='760' y2='908' stroke='#222' stroke-width='1.5' fill='none'/><line x1='780' y1='908' x2='800' y2='908' stroke='#222' stroke-width='1.5' fill='none'/><line x1='767' y1='899' x2='767' y2='917' stroke='#222' stroke-width='1.5' fill='none'/><line x1='773' y1='899' x2='773' y2='917' stroke='#222' stroke-width='1.5' fill='none'/>
+<text x='736' y='912' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>VBUS_MOD</text>
+<text x='804' y='912' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
+<text x='628' y='912' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>C4</text>
+<text x='890' y='912' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>10 µF 50 V 1206, at U1's H7</text>
+<text x='620' y='964' font-size='12' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>BAT — the cell's plus, and magnet A</text>
+<rect x='620' y='970' width='540' height='166' fill='#fafafa' stroke='#999' stroke-width='1'/>
+<rect x='740' y='978' width='60' height='20' stroke='#222' stroke-width='1.5' fill='none'/>
+<text x='628' y='992' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>J2</text>
+<text x='810' y='992' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>JST S3B-PH-SM4-TB: BAT · GND · NTC</text>
+<line x1='740' y1='1014' x2='760' y2='1014' stroke='#222' stroke-width='1.5' fill='none'/><line x1='780' y1='1014' x2='800' y2='1014' stroke='#222' stroke-width='1.5' fill='none'/><line x1='767' y1='1005' x2='767' y2='1023' stroke='#222' stroke-width='1.5' fill='none'/><line x1='773' y1='1005' x2='773' y2='1023' stroke='#222' stroke-width='1.5' fill='none'/>
+<text x='736' y='1018' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>BAT</text>
+<text x='804' y='1018' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
+<text x='628' y='1018' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>C7</text>
+<text x='890' y='1018' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>2.2 µF 16 V 0603, at U2's VBAT</text>
+<line x1='740' y1='1040' x2='760' y2='1040' stroke='#222' stroke-width='1.5' fill='none'/><line x1='780' y1='1040' x2='800' y2='1040' stroke='#222' stroke-width='1.5' fill='none'/><line x1='760' y1='1040' x2='778' y2='1031' stroke='#222' stroke-width='1.5' fill='none'/><circle cx='760' cy='1040' r='2' fill='#222'/><circle cx='780' cy='1040' r='2' fill='#222'/>
+<text x='736' y='1044' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>HALL_A</text>
+<text x='804' y='1044' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
+<text x='628' y='1044' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>U8</text>
+<text x='890' y='1044' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>DRV5032ZE, magnet A: 1 VCC BAT · 2 OUT · 3 GND</text>
+<line x1='740' y1='1066' x2='760' y2='1066' stroke='#222' stroke-width='1.5' fill='none'/><line x1='780' y1='1066' x2='800' y2='1066' stroke='#222' stroke-width='1.5' fill='none'/><line x1='767' y1='1057' x2='767' y2='1075' stroke='#222' stroke-width='1.5' fill='none'/><line x1='773' y1='1057' x2='773' y2='1075' stroke='#222' stroke-width='1.5' fill='none'/>
+<text x='736' y='1070' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>BAT</text>
+<text x='804' y='1070' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
+<text x='628' y='1070' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>C9</text>
+<text x='890' y='1070' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>100 nF 0402, at U8's VCC</text>
+<line x1='740' y1='1092' x2='760' y2='1092' stroke='#222' stroke-width='1.5' fill='none'/><line x1='780' y1='1092' x2='800' y2='1092' stroke='#222' stroke-width='1.5' fill='none'/><rect x='760' y='1087' width='20' height='10' stroke='#222' stroke-width='1.5' fill='none'/>
+<text x='736' y='1096' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>BAT</text>
+<text x='804' y='1096' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>HALL_A</text>
+<text x='628' y='1096' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>R25</text>
+<text x='890' y='1096' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>10 kΩ — U8's output held up to the cell</text>
+<line x1='740' y1='1118' x2='760' y2='1118' stroke='#222' stroke-width='1.5' fill='none'/><line x1='780' y1='1118' x2='800' y2='1118' stroke='#222' stroke-width='1.5' fill='none'/><line x1='760' y1='1118' x2='760' y2='1112' stroke='#222' stroke-width='1.5' fill='none'/><line x1='780' y1='1118' x2='780' y2='1112' stroke='#222' stroke-width='1.5' fill='none'/><line x1='758' y1='1112' x2='782' y2='1112' stroke='#222' stroke-width='1.5' fill='none'/><line x1='758' y1='1107' x2='782' y2='1107' stroke='#222' stroke-width='1.5' fill='none'/><line x1='770' y1='1107' x2='770' y2='1102' stroke='#222' stroke-width='1.5' fill='none'/>
+<text x='736' y='1122' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>HALL_A</text>
+<text x='804' y='1122' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>SHPHLD</text>
+<text x='628' y='1122' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Q1</text>
+<text x='890' y='1122' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>AO3400A, the gate on BAT: 1 G BAT · 2 S · 3 D</text>
+<text x='620' y='1174' font-size='12' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>SWD — Tag-Connect's TC2030-NL pads</text>
+<rect x='620' y='1180' width='540' height='166' fill='#fafafa' stroke='#999' stroke-width='1'/>
+<line x1='740' y1='1198' x2='764' y2='1198' stroke='#222' stroke-width='1.5' fill='none'/><circle cx='770' cy='1198' r='6' stroke='#222' stroke-width='1.5' fill='none'/>
+<text x='736' y='1202' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>+3V3</text>
+<text x='628' y='1202' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>1</text>
+<text x='810' y='1202' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>VCC</text>
+<line x1='740' y1='1224' x2='764' y2='1224' stroke='#222' stroke-width='1.5' fill='none'/><circle cx='770' cy='1224' r='6' stroke='#222' stroke-width='1.5' fill='none'/>
+<text x='736' y='1228' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>SWDIO</text>
+<text x='628' y='1228' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>2</text>
+<text x='810' y='1228' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>SWDIO</text>
+<line x1='740' y1='1250' x2='764' y2='1250' stroke='#222' stroke-width='1.5' fill='none'/><circle cx='770' cy='1250' r='6' stroke='#222' stroke-width='1.5' fill='none'/>
+<text x='736' y='1254' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>NRESET</text>
+<text x='628' y='1254' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>3</text>
+<text x='810' y='1254' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>nRESET</text>
+<line x1='740' y1='1276' x2='764' y2='1276' stroke='#222' stroke-width='1.5' fill='none'/><circle cx='770' cy='1276' r='6' stroke='#222' stroke-width='1.5' fill='none'/>
+<text x='736' y='1280' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>SWDCLK</text>
+<text x='628' y='1280' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>4</text>
+<text x='810' y='1280' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>SWCLK</text>
+<line x1='740' y1='1302' x2='764' y2='1302' stroke='#222' stroke-width='1.5' fill='none'/><circle cx='770' cy='1302' r='6' stroke='#222' stroke-width='1.5' fill='none'/>
+<text x='736' y='1306' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
+<text x='628' y='1306' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>5</text>
+<text x='810' y='1306' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
+<line x1='740' y1='1328' x2='764' y2='1328' stroke='#222' stroke-width='1.5' fill='none'/><circle cx='770' cy='1328' r='6' stroke='#222' stroke-width='1.5' fill='none'/>
+<text x='628' y='1332' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>6</text>
+<text x='810' y='1332' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>SWO, open</text>
+<text x='1210' y='858' font-size='12' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>VSYS — the power path's output, and the light</text>
+<rect x='1210' y='864' width='540' height='218' fill='#fafafa' stroke='#999' stroke-width='1'/>
+<line x1='1330' y1='882' x2='1350' y2='882' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1370' y1='882' x2='1390' y2='882' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1357' y1='873' x2='1357' y2='891' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1363' y1='873' x2='1363' y2='891' stroke='#222' stroke-width='1.5' fill='none'/>
+<text x='1326' y='886' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>VSYS</text>
+<text x='1394' y='886' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
+<text x='1218' y='886' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>C5</text>
+<text x='1480' y='886' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>10 µF 50 V 1206, at U2's VSYS and PVDD</text>
+<line x1='1330' y1='908' x2='1350' y2='908' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1370' y1='908' x2='1390' y2='908' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1357' y1='899' x2='1357' y2='917' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1363' y1='899' x2='1363' y2='917' stroke='#222' stroke-width='1.5' fill='none'/>
+<text x='1326' y='912' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>VSYS</text>
+<text x='1394' y='912' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
+<text x='1218' y='912' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>C6</text>
+<text x='1480' y='912' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>100 nF 0402, at U2's VSYS</text>
+<line x1='1330' y1='934' x2='1350' y2='934' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1370' y1='934' x2='1390' y2='934' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1357' y1='925' x2='1357' y2='943' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1363' y1='925' x2='1363' y2='943' stroke='#222' stroke-width='1.5' fill='none'/>
+<text x='1326' y='938' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>VSYS</text>
+<text x='1394' y='938' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
+<text x='1218' y='938' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>C13</text>
+<text x='1480' y='938' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>10 µF 50 V 1206, at U5's input</text>
+<line x1='1330' y1='960' x2='1350' y2='960' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1370' y1='960' x2='1390' y2='960' stroke='#222' stroke-width='1.5' fill='none'/><polygon points='1352,952 1352,968 1366,960' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1366' y1='952' x2='1366' y2='968' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1358' y1='950' x2='1363' y2='945' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1363' y1='950' x2='1368' y2='945' stroke='#222' stroke-width='1.5' fill='none'/>
+<text x='1326' y='964' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>VSYS</text>
+<text x='1394' y='964' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>LED_RK</text>
+<text x='1218' y='964' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>D3a</text>
+<text x='1480' y='964' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>LTST-C195KGJRKT red, pads 2→4</text>
+<line x1='1330' y1='986' x2='1350' y2='986' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1370' y1='986' x2='1390' y2='986' stroke='#222' stroke-width='1.5' fill='none'/><polygon points='1352,978 1352,994 1366,986' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1366' y1='978' x2='1366' y2='994' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1358' y1='976' x2='1363' y2='971' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1363' y1='976' x2='1368' y2='971' stroke='#222' stroke-width='1.5' fill='none'/>
+<text x='1326' y='990' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>VSYS</text>
+<text x='1394' y='990' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>LED_GK</text>
+<text x='1218' y='990' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>D3b</text>
+<text x='1480' y='990' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>LTST-C195KGJRKT green, pads 1→3</text>
+<line x1='1330' y1='1012' x2='1350' y2='1012' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1370' y1='1012' x2='1390' y2='1012' stroke='#222' stroke-width='1.5' fill='none'/><rect x='1350' y='1007' width='20' height='10' stroke='#222' stroke-width='1.5' fill='none'/>
+<text x='1326' y='1016' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>LED_RK</text>
+<text x='1394' y='1016' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>LED_R</text>
+<text x='1218' y='1016' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>R17</text>
+<text x='1480' y='1016' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>1.5 kΩ — the red's current, some 1 mA</text>
+<line x1='1330' y1='1038' x2='1350' y2='1038' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1370' y1='1038' x2='1390' y2='1038' stroke='#222' stroke-width='1.5' fill='none'/><rect x='1350' y='1033' width='20' height='10' stroke='#222' stroke-width='1.5' fill='none'/>
+<text x='1326' y='1042' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>LED_GK</text>
+<text x='1394' y='1042' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>LED_G</text>
+<text x='1218' y='1042' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>R18</text>
+<text x='1480' y='1042' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>1.5 kΩ — the green's current, some 1 mA</text>
+<line x1='1330' y1='1064' x2='1354' y2='1064' stroke='#222' stroke-width='1.5' fill='none'/><circle cx='1360' cy='1064' r='6' stroke='#222' stroke-width='1.5' fill='none'/>
+<text x='1326' y='1068' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>VSYS</text>
+<text x='1218' y='1068' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>TP1</text>
+<text x='1400' y='1068' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>VSYS</text>
+<text x='1210' y='1120' font-size='12' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>+3V3 — the board's rail, U5's</text>
+<rect x='1210' y='1126' width='540' height='192' fill='#fafafa' stroke='#999' stroke-width='1'/>
+<line x1='1330' y1='1144' x2='1350' y2='1144' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1370' y1='1144' x2='1390' y2='1144' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1357' y1='1135' x2='1357' y2='1153' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1363' y1='1135' x2='1363' y2='1153' stroke='#222' stroke-width='1.5' fill='none'/>
+<text x='1326' y='1148' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>+3V3</text>
+<text x='1394' y='1148' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
+<text x='1218' y='1148' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>C11</text>
+<text x='1480' y='1148' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>100 µF 6.3 V 1206, at U1</text>
+<line x1='1330' y1='1170' x2='1350' y2='1170' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1370' y1='1170' x2='1390' y2='1170' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1357' y1='1161' x2='1357' y2='1179' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1363' y1='1161' x2='1363' y2='1179' stroke='#222' stroke-width='1.5' fill='none'/>
+<text x='1326' y='1174' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>+3V3</text>
+<text x='1394' y='1174' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
+<text x='1218' y='1174' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>C12</text>
+<text x='1480' y='1174' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>100 nF 0402, at U1</text>
+<line x1='1330' y1='1196' x2='1350' y2='1196' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1370' y1='1196' x2='1390' y2='1196' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1357' y1='1187' x2='1357' y2='1205' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1363' y1='1187' x2='1363' y2='1205' stroke='#222' stroke-width='1.5' fill='none'/>
+<text x='1326' y='1200' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>+3V3</text>
+<text x='1394' y='1200' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
+<text x='1218' y='1200' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>C8</text>
+<text x='1480' y='1200' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>100 nF 0402, at U2's VDDIO</text>
+<line x1='1330' y1='1222' x2='1350' y2='1222' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1370' y1='1222' x2='1390' y2='1222' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1357' y1='1213' x2='1357' y2='1231' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1363' y1='1213' x2='1363' y2='1231' stroke='#222' stroke-width='1.5' fill='none'/>
+<text x='1326' y='1226' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>+3V3</text>
+<text x='1394' y='1226' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
+<text x='1218' y='1226' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>C10</text>
+<text x='1480' y='1226' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>100 nF 0402, at U9</text>
+<line x1='1330' y1='1248' x2='1350' y2='1248' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1370' y1='1248' x2='1390' y2='1248' stroke='#222' stroke-width='1.5' fill='none'/><rect x='1350' y='1243' width='20' height='10' stroke='#222' stroke-width='1.5' fill='none'/>
+<text x='1326' y='1252' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>+3V3</text>
+<text x='1394' y='1252' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>SCL</text>
+<text x='1218' y='1252' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>R8</text>
+<text x='1480' y='1252' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>10 kΩ</text>
+<line x1='1330' y1='1274' x2='1350' y2='1274' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1370' y1='1274' x2='1390' y2='1274' stroke='#222' stroke-width='1.5' fill='none'/><rect x='1350' y='1269' width='20' height='10' stroke='#222' stroke-width='1.5' fill='none'/>
+<text x='1326' y='1278' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>+3V3</text>
+<text x='1394' y='1278' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>SDA</text>
+<text x='1218' y='1278' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>R9</text>
+<text x='1480' y='1278' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>10 kΩ</text>
+<line x1='1330' y1='1300' x2='1350' y2='1300' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1370' y1='1300' x2='1390' y2='1300' stroke='#222' stroke-width='1.5' fill='none'/><line x1='1350' y1='1300' x2='1368' y2='1291' stroke='#222' stroke-width='1.5' fill='none'/><circle cx='1350' cy='1300' r='2' fill='#222'/><circle cx='1370' cy='1300' r='2' fill='#222'/>
+<text x='1326' y='1304' font-size='10' text-anchor='end' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>MAG_B</text>
+<text x='1394' y='1304' font-size='10' text-anchor='start' font-weight='bold' fill='#0a4' font-family='DejaVu Sans, Arial, sans-serif'>GND</text>
+<text x='1218' y='1304' font-size='10' text-anchor='start' font-weight='bold' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>U9</text>
+<text x='1480' y='1304' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>DRV5032ZE, magnet B: 1 VCC rail · 2 OUT · 3 GND</text>
+<text x='30' y='1418' font-size='10' text-anchor='start' font-weight='normal' fill='#111' font-family='DejaVu Sans, Arial, sans-serif'>Licence: CERN-OHL-P v2. The values and the parts: BOARD.md; the sources: PARTS.md.</text>
 </svg>

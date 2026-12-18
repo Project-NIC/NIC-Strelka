@@ -113,11 +113,12 @@
 		host-int-gpios = <&gpio0 0 GPIO_ACTIVE_HIGH>;
 		pmic-int-pin = <0>;
 
-		/* a Li-ion cell to 4.00 V, some 80 %; 200 mA until its cell is chosen; the USB input
-		 * 900 mA, under the contact's 1 A a pin, the Wi-Fi's peaks and the charge within it */
+		/* a LiFePO4 cell to 3.50 V, as the Belka's; 200 mA until its cell is chosen; the USB
+		 * input 900 mA, under the contact's 1 A a pin, the Wi-Fi's peaks and the charge within
+		 * it */
 		pmic_charger: charger {
 			compatible = "nordic,npm1300-charger";
-			term-microvolt = <4000000>;
+			term-microvolt = <3500000>;
 			current-microamp = <200000>;
 			dischg-limit-microamp = <1000000>;
 			vbus-limit-microamp = <900000>;
