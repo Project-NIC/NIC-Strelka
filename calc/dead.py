@@ -22,6 +22,8 @@ DEAD = (
     (r"SMF12CA|C19077507", "the two-way TVS, now the one-way SMF12A"),
     (r"TPS7A2033|C2871641", "Povodok's LDO in X2SON, then the AP7361C, now the TPS63900"),
     (r"AP7361|C151007", "Povodok's LDO of 1 A, now the TPS63900, a buck-boost"),
+    (r"TPS6306\d|C48567|SLVSA92C|TPS63070|SLVSC58B",
+     "Povodok's buck-boost of 12 V: its start asks more than the cell may give"),
     (r"Li-ion or Li-poly", "Povodok's cell, now LiFePO4 as the Belka's"),
     (r"CRC-16", "the record's CRC-16, now CRC-32"),
     (r"(?<!-)nPM1304", "Kryska's nPM1304, now the nPM1300 on every board"),

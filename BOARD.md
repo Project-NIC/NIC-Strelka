@@ -545,10 +545,11 @@ processor 2.4 mA at 128 MHz (the nRF54LM20A's datasheet v1.0, 11.2.1); the modul
 1 A the PMIC lets the cell give (`dischg-limit-microamp`, [`FIRMWARE.md`](FIRMWARE.md), *The
 PMIC*). **On the cable** it brings VBUS's 5 V down at some 88 % (figure 8-7): some 0.13 W at the
 load held, some 8 °C over the air at 64.6 °C/W (6.4). **VSYS's highest** is VBUS's up to the
-PMIC's cut, 5.5 V typical with no limits given (*U2*): the TPS63900's highest recommended input,
-0.4 V under its 5.9 V at the most (6.1); the cut's spread is asked of Nordic
-([`STATUS.md`](STATUS.md), *What is open*). Fanstel feeds the module on its own
-boards from a 3.3 V regulator of 300 mA (the WM02C's specification).
+PMIC's cut, 5.5 V typical with no limits given (*U2*); a USB charger holds VBUS at 4.75–5.5 V
+at its connector (USB 2.0 and 3.1, as TI's SLVSE24C gives them, 8.2.4.2): the TPS63900's highest
+recommended input, 0.4 V under its 5.9 V at the most (6.1); only a charger outside the standard
+brings more, up to the cut. Fanstel feeds the module on its own boards from a 3.3 V regulator of
+300 mA (the WM02C's specification).
 
 **L1, 2.2 µH**, TI's value, saturating at 2 A at the least with the input current unlimited
 (6.3): Murata's DFE252012F-2R2M, 3.3 A and 82 mΩ, in TI's own curves (table 8-5), or a like one,

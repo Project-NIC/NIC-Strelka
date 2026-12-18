@@ -413,6 +413,15 @@ What was considered and set aside, and why — so that nobody takes it up again 
   LDO's dropout. TI's TPS63900, a buck-boost, holds 3.3 V from either side of it at 0.075 µA of
   its own and some 0.13 W on the cable (SLVSET3D), at the cost of a coil, kept off the module by a
   ferrite bead and 47 µF as Fanstel asks.
+- **TI's TPS63060 for Povodok's +3V3**, a buck-boost of 12 V, 17 V at the most (SLVSA92C, 7.1
+  and 7.3), against VSYS's 5.5 V and more from a charger outside the standard: it starts with no
+  timer, its coil's current ramped from 400 mA and then held at its limit, some 3.1–3.3 A from a
+  cell of 2.5–3 V (8.3.2, figure 8-5), until its output stands; its input then asks some 3 A of
+  the cell, over the 1 A the PMIC lets it give, 1.46 A typical at the limit, and VSYS falls below
+  VSYSPOF and resets the PMIC (the nPM1300's specification, 6.2.11 and 6.2.12). TI's TPS63070,
+  16 V, holds its input to 1 A typical as it starts, but starts only from 3.0 V (SLVSC58B, 7.5
+  and 8.4.4), above a LiFePO4 cell nearly spent. The TPS63900 starts in some 3.9 ms (SLVSET3D,
+  table 7-1), its output charged slowly.
 - **A charger and a gauge apart for Povodok**, TI's BQ25895 and ADI's MAX17055: the BQ25895
   charges to 3.840–4.608 V (SLUSC88), no LiFePO4, switching at 1.32–1.68 MHz with a coil of its
   own; Povodok would leave the core every board shares, the nPM1300's charge, power path and
