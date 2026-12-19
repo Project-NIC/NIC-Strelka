@@ -9,8 +9,10 @@
  * the card's fault, the application — is a request it serves between two samples. Strelka's group
  * 64 (common/strelka_mgmt.c) is registered with MCUmgr and does the Belka's part of it on the
  * settings, the card and the record; what starts and stops the record is the SYNC's state, and the
- * SYNC, the LIVEs and the SMP frames over ESB come by the link, shared/link.h, which is not
- * written: the kit decides it first. Built against nRF Connect SDK v3.4.0, not run on hardware. */
+ * SYNC, the LIVEs and the packets on ESB come by the link, shared/link.h, which is not written:
+ * the kit decides it first; SMP's frames over ESB go to MCUmgr by shared/smp_link_belka.c, a
+ * new Belka's taking over the radio among them (common/taking.c). Built against nRF Connect SDK
+ * v3.4.0, not run on hardware. */
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -45,6 +47,7 @@
 #include "session.h"
 #include "setfile.h"
 #include "steps.h"
+#include "smp_link_belka.h"
 #include "store.h"
 #include "strelka_mgmt_zephyr.h"
 #include "usb.h"
@@ -66,9 +69,8 @@ static struct strelka_session session_cfg = { .s = 0, .rate_hz = 1000, .n = 10, 
 static bool settings_refused;              /* the last 64/1 refused: no record until a good one */
 static uint8_t table[TABLE_MAX + 1];   /* and its NUL */
 static uint32_t table_len;
-static uint8_t peer_pub[32];               /* Povodok's X25519 key from 64/8, for 64/9 */
-static bool peer_pub_set;
-static struct strelka_x25519 taking_pair;  /* the Belka's own for the taking, 64/8 to 64/9 */
+static uint8_t taking_key[KEY_BYTES];      /* agreed at 64/8, for 64/9 */
+static bool taking_key_set;
 static struct belka_link link;
 /* the live view's steps of the period, for the LIVE: the turn as quaternions (common/orient.c)
  * or the raw steps, at the live view's rate, the link taking them at the slot */
@@ -927,41 +929,52 @@ static int op_forget(void *ctx)
 	return 0;
 }
 
-/* the taking, 64/8: Povodok's public key kept, a fresh pair's public key answered */
+/* the taking, 64/8: a fresh pair's public key answered and the key agreed at once, so that over
+ * the radio 64/9 and its answer go under it (common/taking.h) */
 static int op_key(const uint8_t pub[32], uint8_t pub_out[32], void *ctx)
 {
+	struct strelka_x25519 pair = { 0 };
+	uint8_t agreed[32];              /* the taking's key its first 16 B */
+	bool bad;
+
 	ARG_UNUSED(ctx);
-	if (strelka_x25519_begin(&taking_pair, pub_out)) {
-		return SMP_ERR_UNKNOWN;
+	bad = strelka_x25519_begin(&pair, pub_out) || strelka_x25519_agree(&pair, pub, agreed);
+	strelka_x25519_end(&pair);
+	if (!bad) {
+		memcpy(taking_key, agreed, KEY_BYTES);
+		taking_key_set = true;
+		smp_link_belka_agreed(taking_key);
 	}
-	memcpy(peer_pub, pub, 32);
-	peer_pub_set = true;
-	return 0;
+	memset(agreed, 0, sizeof(agreed));
+	return bad ? SMP_ERR_UNKNOWN : 0;
 }
 
 /* the taking, 64/9: the set's key under AES-CCM with the agreed key, then the number, the
- * address and the channel kept and taken */
+ * address and the channel kept and taken — over the radio once the answer is out, by main's
+ * tick (smp_link_belka_tick) */
 static int op_join(const struct strelka_join *j, void *ctx)
 {
-	uint8_t agreed[32];              /* the taking's key its first 16 B */
 	struct store_set fresh;
 
 	ARG_UNUSED(ctx);
-	if (!peer_pub_set) {
+	if (!taking_key_set) {
 		return SMP_ERR_BAD_STATE;
 	}
-	if (strelka_x25519_agree(&taking_pair, peer_pub, agreed) ||
-	    strelka_ccm_decrypt(agreed, j->nonce, NULL, 0, j->key, KEY_BYTES, fresh.key, j->mic)) {
+	if (strelka_ccm_decrypt(taking_key, j->nonce, NULL, 0, j->key, KEY_BYTES, fresh.key,
+				j->mic)) {
 		return SMP_ERR_ACCESS;
 	}
 	fresh.address = ((uint32_t)j->addr[0]) | ((uint32_t)j->addr[1] << 8) |
 			((uint32_t)j->addr[2] << 16) | ((uint32_t)j->addr[3] << 24);
 	fresh.channel = j->ch;
-	peer_pub_set = false;
+	taking_key_set = false;
+	memset(taking_key, 0, sizeof(taking_key));
 	if (store_join(&fresh, j->n)) {
 		return SMP_ERR_UNKNOWN;
 	}
-	belka_link_join(&link, store.number, store.set.address, store.set.channel);
+	if (!smp_link_belka_join_held()) {
+		belka_link_join(&link, store.number, store.set.address, store.set.channel);
+	}
 	return 0;
 }
 
@@ -1289,6 +1302,9 @@ int main(void)
 	usb_disk_protect(store.set.address != 0);
 	rc = usb_init();                 /* up when the stack sees VBUS */
 	strelka_mgmt_zephyr_init(&ops, NULL);   /* reached over ESB through Povodok: the link's */
+	if (rc == 0) {
+		rc = smp_link_belka_init(chip_id);   /* SMP's frames over ESB, the link calling in */
+	}
 	boot_step(BOOT_B_USB_SMP, rc);
 	light_set(standing_light());
 
@@ -1319,6 +1335,11 @@ int main(void)
 		/* the set's channel kept as the link moves it, so that a Belka switched on later
 		 * finds the set where it went (store.h) */
 		store_channel(link.channel);
+		/* SMP over ESB: the set as kept now, the fragments' counts saved when owed; a
+		 * Belka taken over the radio moves to the set once 64/9's answer is out */
+		if (smp_link_belka_tick()) {
+			belka_link_join(&link, store.number, store.set.address, store.set.channel);
+		}
 		if (gauge_present() && gauge_pct() < 20 && fault == FAULT_NONE) {
 			fault = FAULT_CELL_LOW;
 		} else if (fault == FAULT_CELL_LOW && gauge_pct() >= 20) {

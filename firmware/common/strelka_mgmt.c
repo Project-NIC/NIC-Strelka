@@ -1169,3 +1169,173 @@ size_t strelka_mgmt_frame(const uint8_t *frame, size_t len, uint8_t *out, size_t
 	smp_head_write(out, &rsp);
 	return SMP_HDR_BYTES + rsp.len;
 }
+
+/* ---- Povodok's own requests to a Belka over ESB (common/smp_round.c) ------------------------ */
+
+/* the header written before a body encoded by `body`; the frame's length, 0 when it does not fit */
+static size_t request(uint8_t *out, size_t cap, uint8_t op, uint8_t id, uint8_t seq,
+		      bool (*body)(zcbor_state_t *e, const void *arg), const void *arg)
+{
+	struct smp_head h = { .op = op, .version = SMP_VERSION, .group = SMP_GROUP_STRELKA,
+			      .seq = seq, .id = id };
+
+	if (cap < SMP_HDR_BYTES + 1) {
+		return 0;
+	}
+	{
+		ZCBOR_STATE_E(e, 2, out + SMP_HDR_BYTES, cap - SMP_HDR_BYTES, 1);
+
+		if (!zcbor_map_start_encode(e, 16) || !body(e, arg) ||
+		    !zcbor_map_end_encode(e, 16)) {
+			return 0;
+		}
+		h.len = (uint16_t)(e->payload - (out + SMP_HDR_BYTES));
+	}
+	smp_head_write(out, &h);
+	return SMP_HDR_BYTES + h.len;
+}
+
+static bool body_none(zcbor_state_t *e, const void *arg)
+{
+	(void)e;
+	(void)arg;
+	return true;
+}
+
+static bool body_session(zcbor_state_t *e, const void *arg)
+{
+	const struct strelka_session *s = arg;
+
+	return put_u(e, "s", s->s) && put_u(e, "rate", s->rate_hz) && put_u(e, "n", s->n) &&
+	       put_u(e, "acc", s->acc_g) && put_u(e, "gyro", s->gyro_dps) &&
+	       put_u(e, "live", s->live) && put_u(e, "stop", s->stop_s) &&
+	       put_u(e, "off", s->off_s) && zcbor_tstr_put_lit(e, "t") &&
+	       zcbor_uint64_put(e, s->t_us) && put_i(e, "tz", s->tz_min) &&
+	       (!s->p_given || put_u(e, "p", s->p)) && put_bool(e, "net", s->net) &&
+	       (!s->units_given || (put_bstr(e, "units", s->units, UNITS_BYTES) &&
+				    put_bstr(e, "kinds", s->kinds, KINDS_BYTES))) &&
+	       (s->hg == 0 || put_u(e, "hg", s->hg));
+}
+
+static bool body_table(zcbor_state_t *e, const void *arg)
+{
+	const struct strelka_table_piece *p = arg;
+
+	return put_u(e, "off", p->off) && put_u(e, "len", p->len) &&
+	       put_tstr(e, "csv", (const char *)p->csv, p->csv_len);
+}
+
+size_t strelka_info_request(uint8_t seq, uint8_t *out, size_t cap)
+{
+	return request(out, cap, SMP_OP_READ, CMD_INFO, seq, body_none, NULL);
+}
+
+size_t strelka_session_request(const struct strelka_session *s, uint8_t seq, uint8_t *out,
+			       size_t cap)
+{
+	return request(out, cap, SMP_OP_WRITE, CMD_SESSION, seq, body_session, s);
+}
+
+size_t strelka_table_request(const struct strelka_table_piece *p, uint8_t seq, uint8_t *out,
+			     size_t cap)
+{
+	return request(out, cap, SMP_OP_WRITE, CMD_TABLE, seq, body_table, p);
+}
+
+static bool body_key(zcbor_state_t *e, const void *arg)
+{
+	return put_bstr(e, "pub", arg, 32);
+}
+
+static bool body_join(zcbor_state_t *e, const void *arg)
+{
+	const struct strelka_join *j = arg;
+
+	return put_u(e, "n", j->n) && put_bstr(e, "addr", j->addr, 4) && put_u(e, "ch", j->ch) &&
+	       put_bstr(e, "key", j->key, KEY_BYTES) && put_bstr(e, "nonce", j->nonce, 13) &&
+	       put_bstr(e, "mic", j->mic, 4);
+}
+
+size_t strelka_key_request(const uint8_t pub[32], uint8_t seq, uint8_t *out, size_t cap)
+{
+	return request(out, cap, SMP_OP_WRITE, CMD_KEY, seq, body_key, pub);
+}
+
+size_t strelka_join_request(const struct strelka_join *j, uint8_t seq, uint8_t *out, size_t cap)
+{
+	return request(out, cap, SMP_OP_WRITE, CMD_JOIN, seq, body_join, j);
+}
+
+/* the answer's code and what is asked of it — 64/0's chip, 64/8's key: {"rc": n},
+ * {"err": {"group": g, "rc": n}} or none */
+static int answer_read(const uint8_t *frame, size_t len, uint8_t id, uint8_t seq, uint64_t *chip,
+		       uint8_t *pub)
+{
+	struct smp_head h;
+	struct zcbor_string key;
+	uint32_t rc = 0;
+	bool has_chip = false, has_pub = false;
+
+	if (len < SMP_HDR_BYTES) {
+		return -1;
+	}
+	smp_head_read(frame, &h);
+	if ((h.op != SMP_OP_READ_RSP && h.op != SMP_OP_WRITE_RSP) || h.group != SMP_GROUP_STRELKA ||
+	    h.id != id || h.seq != seq || SMP_HDR_BYTES + (size_t)h.len != len) {
+		return -1;                       /* not the answer to the request asked */
+	}
+	{
+		ZCBOR_STATE_D(d, 3, frame + SMP_HDR_BYTES, h.len, 1, 0);
+
+		if (!zcbor_map_start_decode(d)) {
+			return -1;
+		}
+		while (!zcbor_array_at_end(d)) {
+			bool ok;
+
+			if (!zcbor_tstr_decode(d, &key)) {
+				return -1;
+			}
+			if (key.len == 2 && memcmp(key.value, "rc", 2) == 0) {
+				ok = zcbor_uint32_decode(d, &rc);
+			} else if (key.len == 3 && memcmp(key.value, "err", 3) == 0) {
+				struct field f[] = { { "group", dec_u32, &(uint32_t){ 0 }, false },
+						     { "rc", dec_u32, &rc, false } };
+
+				ok = decode_map(d, FIELDS(f)) && all_found(FIELDS(f));
+			} else if (key.len == 4 && memcmp(key.value, "chip", 4) == 0 &&
+				   chip != NULL) {
+				uint8_t b[8];
+				struct bstr_fixed bf = { b, 8 };
+
+				ok = has_chip = dec_bstr_fixed(d, &bf);
+				if (ok) {
+					*chip = chip_of(b);
+				}
+			} else if (key.len == 3 && memcmp(key.value, "pub", 3) == 0 && pub != NULL) {
+				struct bstr_fixed bf = { pub, 32 };
+
+				ok = has_pub = dec_bstr_fixed(d, &bf);
+			} else {
+				ok = zcbor_any_skip(d, NULL);
+			}
+			if (!ok) {
+				return -1;
+			}
+		}
+	}
+	if (rc == 0 && ((chip != NULL && !has_chip) || (pub != NULL && !has_pub))) {
+		return -1;                       /* 64/0 without its chip, 64/8 without its key */
+	}
+	return rc > 255 ? 255 : (int)rc;
+}
+
+int strelka_answer(const uint8_t *frame, size_t len, uint8_t id, uint8_t seq, uint64_t *chip)
+{
+	return answer_read(frame, len, id, seq, chip, NULL);
+}
+
+int strelka_key_answer(const uint8_t *frame, size_t len, uint8_t seq, uint8_t pub[32])
+{
+	return answer_read(frame, len, CMD_KEY, seq, NULL, pub);
+}

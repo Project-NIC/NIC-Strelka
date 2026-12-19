@@ -36,6 +36,8 @@ Plain C11 without Zephyr, compiled on the host for the tests and into both units
 | [`frag`](common/frag.h) | an SMP frame in fragments over ESB and back, each signed by the set's key |
 | [`smp_esb`](common/smp_esb.h) | Povodok's requests to the Belkas over ESB, one Belka at a time, and a Belka's answers |
 | [`fetch`](common/fetch.h) | the download as Povodok runs it, round the Belkas a frame at a time |
+| [`smp_round`](common/smp_round.h) | what Povodok asks of its Belkas over ESB in turn — the table, the session, 64/0 of a number not taken, the download — and where the answers go |
+| [`taking`](common/taking.h) | the taking over the radio, 64/8 and 64/9, both sides: on the search's channel at the new Belka's chip, 64/8 under the search's key, 64/9 under the key it agreed |
 | [`crypto.h`](common/crypto.h) | what the firmware asks of the chip's cryptography |
 | **The live view and the sensor** | |
 | [`live_msg`](common/live_msg.h) | the live view's message to the phone from the first Povodok's gathering, one or two a period |
@@ -70,6 +72,8 @@ Plain C11 without Zephyr, compiled on the host for the tests and into both units
 | **The commands and the phone** | |
 | [`strelka_mgmt_zephyr`](shared/strelka_mgmt_zephyr.h) | group 64 registered with MCUmgr |
 | [`smp_tcp`](shared/smp_tcp.h) | SMP over TCP on Povodok: port 1337 its own, 1337 + n a Belka's, the lock on every connection |
+| [`smp_link_povodok`](shared/smp_link_povodok.h) | SMP over ESB on Povodok: a Belka's port bridged, the round, port 1401, the fragments' counts kept, the taking begun by 64/13 |
+| [`smp_link_belka`](shared/smp_link_belka.h) | SMP over ESB on a Belka: MCUmgr's transport of its own, the fragments' counts kept; a new Belka's taking, her move once 64/9's answer is out |
 | [`live_udp`](shared/live_udp.h) | the live view's messages from Povodok to the phone's address over UDP |
 | [`phone_net`](shared/phone_net.h) | the phone's way to Povodok: the lead's network with DHCP for the phone, the Wi-Fi joined with the stored name and password |
 | [`ble_prov`](shared/ble_prov.h) | the Wi-Fi's name and password given to Povodok over Bluetooth LE in the service mode |
@@ -131,6 +135,8 @@ Each run by `tools/test_firmware.py`, as the next section has them.
 | [`test_frag.c`](tests/test_frag.c) | an SMP frame in fragments over ESB and back |
 | [`test_smp_esb.c`](tests/test_smp_esb.c) | SMP over ESB between Povodok and a Belka |
 | [`test_fetch.c`](tests/test_fetch.c) | the download as Povodok runs it |
+| [`test_smp_round.c`](tests/test_smp_round.c) | what Povodok asks of its Belkas over ESB, and where the answers go |
+| [`test_taking.c`](tests/test_taking.c) | the taking over the radio, both sides and the links' part |
 | [`test_setfile.c`](tests/test_setfile.c) | `STRELKA.SET` as the firmware reads and writes it |
 | [`test_unit_table.c`](tests/test_unit_table.c) | a unit's settings table |
 | [`test_bootlog.c`](tests/test_bootlog.c) | the boot log's names, steps and text |
@@ -191,7 +197,19 @@ with each test and runs it:
 - **the download's round** (`tests/test_fetch.c`): three Belkas asked in turn, a frame each, the
   files whole at their offsets; a missing file done at its error; a Belka never answering left to
   another Povodok after three requests, one answering and then silent gone after thirty; a download
-  taken up again from the bytes given
+  taken up again from the bytes given;
+- **Povodok's round over ESB** (`tests/test_smp_round.c`): the set's table in three pieces and the
+  session to every Belka taking this Povodok, each answered by group 64's own handling, a refused
+  session's code kept, one switched off left after three tries, one taking another Povodok passed
+  over; a number heard and not taken asked for 64/0 and taken with her chip; a frame from a Belka's
+  port and its answer back by its token; a download of two files and a missing one, every answer to
+  port 1401, the missing one said done, the end said once
+- **the taking over the radio** (`tests/test_taking.c`): a Povodok gives a new Belka the set, 64/8
+  and 64/9 done by group 64's own handling, another new Belka hearing every fragment and taking
+  none; a 64/8 sent again no new start, a frame but 64/8 under the search's key and a 64/9 not
+  under the agreed key dropped; another Povodok beginning anew and finishing, the first failing in
+  its time; one answering no one and one refused, both failed; the CALLs saying it twice, the new
+  Belka on ESB on the search's channel and back to the CALLs after 10 s
 - **SMP and group 64 against Python** (`tests/test_smp.c`): 78 requests built by Python's
   `cbor2` — the lock refused and passed, and written again for the card's command and the
   forgetting, spent by the next frame; every command of the group, the codes for a wrong value,
@@ -269,10 +287,10 @@ its head that it is built and unrun.
 
 | image | flash | RAM |
 |---|---|---|
-| Belka | 276 kB of 975, the FLPR's 24 kB at `0x70000` right above the Belka's 384 KB, in the one slot — the merged image signed and sent 418 kB | 106 kB of RAM_00's 256, the filter's 16 kB of samples in it; the card's buffer of 128 kB, the ring's 25 kB and the FLPR's 96 kB in RAM_01 (`FIRMWARE.md`, The sensor on the FLPR) |
+| Belka | 294 kB of 975 with SMP over ESB and the taking, the FLPR's 24 kB at `0x70000` right above the Belka's 384 KB, in the one slot — the merged image signed and sent 418 kB before it | 130 kB of RAM_00's 256, the filter's 16 kB of samples in it; the card's buffer of 128 kB, the ring's 25 kB and the FLPR's 96 kB in RAM_01 (`FIRMWARE.md`, The sensor on the FLPR) |
 | Kryska | 277 kB of 975, the FLPR's beside it as on the Belka, the signed image 418 kB — built while it still drove the PMIC's BUCK2 and charged to 4.00 V; without them, the supply and the cell the Belka's, not built again | 106 kB of RAM_00's 256 |
 | the FLPR | 24 kB, inside the Belka's image | 29 kB of its 96 |
-| Povodok | 830 kB of 975, the nRF7002's driver and its firmware in it | 461 kB of 511, the network's 128 contexts for a port a Belka and the eight connections' frames in it — the kit decides whether so many ports are kept or opened on demand |
+| Povodok | 838 kB of 975, the nRF7002's driver and its firmware in it | 490 kB of 511, the network's 128 contexts for a port a Belka and the eight connections' frames in it, SMP over ESB's queue of four frames and port 1401's ring of four — the kit decides whether so many ports are kept or opened on demand |
 | MCUboot, each | 89 kB of 968, the watchdog fed | 37 kB |
 
 **What the PMIC's build taught** (step 4 of the three boards): the SDK's LED driver for the nPM1300
@@ -371,12 +389,11 @@ in `STATUS.md`.
    platform*), the SYNC's route from RADIO.END to `clock_sync_capture_task()` the link's, by
    `nrfx_gppi_conn_alloc()`; the SYNC's stamp through the DPPI's bridge, its delay measured; the
    frames carried for `common/belka_link.c` and `common/povodok_link.c`, whose logic is written;
-2. SMP over ESB: the fragments into MCUmgr on both sides, a transport of its own like
-   `shared/smp_tcp.c`, over `common/smp_esb.c`, whose logic is written; the download's round,
-   `common/fetch.c`, written, its frames out on TCP port 1401; the taking's exchange, 64/8 and 64/9,
-   from Povodok's side; the session and the table forwarded to every Belka — group 64 and the TCP
-   server are written, and a Belka's port answers "out of reach" until the fragments go; the
-   fragments' counts kept every 1 024 with them (`COMMANDS.md`, The frame over ESB);
+2. SMP over ESB is written — MCUmgr's transport on the Belka (`shared/smp_link_belka.c`), a
+   Belka's port, the table, the session, 64/0 of a number not taken and the download on port 1401
+   from Povodok (`shared/smp_link_povodok.c`, `common/smp_round.c`), the fragments' counts kept
+   every 1 024 — and so is the taking over the radio, 64/8 and 64/9 (`common/taking.c`), begun by
+   64/13; both built with the Belka and Povodok, and they wait for the link to call them;
 3. the fallback's FIFO at the raw rates, emptied by a timer — its reader `imu_read_fifo` written,
    the timer not — wanted only should the FLPR not prove itself (`FIRMWARE.md`, Reading the
    sensor);

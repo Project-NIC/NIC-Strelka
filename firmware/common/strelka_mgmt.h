@@ -228,4 +228,21 @@ int strelka_mgmt_handle(uint8_t op, uint8_t id, zcbor_state_t *dec, zcbor_state_
 size_t strelka_mgmt_frame(const uint8_t *frame, size_t len, uint8_t *out, size_t cap,
 			  const struct strelka_ops *ops, struct smp_lock *lock, void *ctx);
 
+/* Povodok's own requests to a Belka over ESB (common/smp_round.c): 64/0's read, 64/1's write
+ * with the period of `t` when given, and a piece of 64/18; the frame's length, 0 when `cap` is
+ * short. Group 64's answer to the request `id` and `seq`: its code, 0 all well, Zephyr's or the
+ * group's own as the answer writes it, 255 above; -1 not that answer or malformed; for 64/0
+ * `chip` gets the chip's ID, an answer of 0 without it malformed. */
+size_t strelka_info_request(uint8_t seq, uint8_t *out, size_t cap);
+size_t strelka_session_request(const struct strelka_session *s, uint8_t seq, uint8_t *out,
+			       size_t cap);
+size_t strelka_table_request(const struct strelka_table_piece *p, uint8_t seq, uint8_t *out,
+			     size_t cap);
+int strelka_answer(const uint8_t *frame, size_t len, uint8_t id, uint8_t seq, uint64_t *chip);
+/* the taking's two, Povodok's to a new Belka: 64/8 with its public key, 64/9; 64/8's answer read,
+ * the Belka's public key into `pub` */
+size_t strelka_key_request(const uint8_t pub[32], uint8_t seq, uint8_t *out, size_t cap);
+size_t strelka_join_request(const struct strelka_join *j, uint8_t seq, uint8_t *out, size_t cap);
+int strelka_key_answer(const uint8_t *frame, size_t len, uint8_t seq, uint8_t pub[32]);
+
 #endif

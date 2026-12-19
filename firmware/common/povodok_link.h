@@ -60,6 +60,8 @@ struct povodok_period_out {
 	bool moved;             /* the set moved to a new channel at this period's end */
 	bool took_over, yielded;
 	bool esb;               /* the next period ESB's whole: no SYNC, no slot listened */
+	bool taking;            /* the next period on ESB on the search's channel, at the taken
+				 * chip's address, for the taking (taking.h) */
 };
 
 struct povodok_link {
@@ -127,6 +129,8 @@ struct povodok_link {
 	uint8_t try_channel;    /* the channel listened on this period */
 	/* the search */
 	bool searching;
+	bool taking;            /* a taking over the radio running: its CALLs, then ESB */
+	uint8_t taking_calls;   /* the CALLs that said it */
 	uint8_t attempt;
 	uint32_t round_start;
 	struct { uint64_t chip; int8_t rssi; uint32_t period; } found[32];
@@ -156,6 +160,11 @@ void povodok_link_downloads(struct povodok_link *l, bool on);
 /* the Povodok a Belka takes on ESB, from her item 8 (PRINCIPLE.md, The inside link); 0xFF unknown */
 uint8_t povodok_link_esb_povodok(const struct povodok_link *l, uint8_t belka);
 void povodok_link_search(struct povodok_link *l, bool on);
+/* a taking over the radio, 64/8 and 64/9 (taking.h): in the periods but the state's, a CALL with
+ * bit 14 and the search's channel in the channel's field for LINK_ESB_ANNOUNCE of them, so that
+ * every new Belka goes on ESB there, each at her chip's low 4 B for the address; then ESB on the
+ * search's channel at the taken chip's address until it ends */
+void povodok_link_taking(struct povodok_link *l, bool on);
 void povodok_link_take(struct povodok_link *l, uint8_t number, uint64_t chip);
 /* the numbers heard on the set's address and not taken, each once: Povodok asks each for 64/0 over
  * SMP and takes her when the answer passes the MIC (COMMANDS.md, 64/13) */

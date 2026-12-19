@@ -30,6 +30,7 @@ target_sources(app PRIVATE
   ${SHARED}/boot.c
   ${SHARED}/strelka_mgmt_zephyr.c
   ${SHARED}/smp_tcp.c
+  ${SHARED}/smp_link_povodok.c
   ${SHARED}/live_udp.c
   ${SHARED}/phone_net.c
   ${SHARED}/ble_prov.c
@@ -41,6 +42,9 @@ target_sources(app PRIVATE
   ${COMMON}/povodok_link.c
   ${COMMON}/live_msg.c
   ${COMMON}/frag.c
+  ${COMMON}/smp_esb.c
+  ${COMMON}/taking.c
+  ${COMMON}/smp_round.c
   ${COMMON}/smp.c
   ${COMMON}/strelka_mgmt.c
   ${COMMON}/fetch.c

@@ -59,7 +59,8 @@ struct belka_period_out {   /* the next period, and what this one was */
 	bool asleep;            /* the next period the radio stays off: no SYNC listened, no LIVE,
 				 * nothing measured; the unit sleeps, its sensor and card off */
 	bool off;               /* the set silent long enough: the unit switches itself off */
-	bool esb;               /* the next period on ESB, on listen_channel, its Povodok's: no SYNC
+	bool esb;               /* the next period on ESB, on listen_channel, its Povodok's — a new
+				 * Belka's the search's, for the taking (taking.h): no SYNC
 				 * listened, no LIVE, kept on while packets come to it */
 	uint8_t state;          /* enum belka_state, the Belka's own */
 	/* this period, for the record's information block */

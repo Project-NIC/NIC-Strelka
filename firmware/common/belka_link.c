@@ -119,6 +119,14 @@ static void call_heard(struct belka_link *l, const struct frame *f)
 	l->period_known = true;
 	l->here_window = f->period % LINK_SEARCH_ROUND == SEARCH_PERIOD(draw) ?
 			 (int16_t)SEARCH_WINDOW(draw) : -1;
+	if ((f->state & SET_ESB) && SET_CHANNEL(f->state) == STRELKA_SEARCH_CHANNEL) {
+		/* a taking over the radio (taking.h): on ESB on the search's channel at her chip's
+		 * low 4 B for the address, 10 s on, the packets keeping it on */
+		l->here_window = -1;
+		l->esb = true;
+		l->esb_channel = STRELKA_SEARCH_CHANNEL;
+		belka_link_spoken(l);
+	}
 }
 
 /* nothing recorded and the live view off: the set's SYNCs in the state's period alone */
@@ -298,6 +306,10 @@ void belka_link_period_end(struct belka_link *l, const struct belka_facts *facts
 		l->here_window = -1;
 		if (l->period_known) {
 			l->period++;
+		}
+		if (l->esb) {
+			l->esb = (int32_t)(l->period - l->spoken_until) < 0;
+			out->esb = l->esb;
 		}
 		return;
 	}

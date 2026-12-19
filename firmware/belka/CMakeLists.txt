@@ -40,6 +40,7 @@ target_sources(app PRIVATE
   ${SHARED}/power.c
   ${SHARED}/boot.c
   ${SHARED}/strelka_mgmt_zephyr.c
+  ${SHARED}/smp_link_belka.c
   ${COMMON}/cal.c
   ${COMMON}/bootnames.c
   ${NIC_SDK}/bootlog/bootlog.c
@@ -52,6 +53,8 @@ target_sources(app PRIVATE
   ${COMMON}/belka_link.c
   ${COMMON}/orient.c
   ${COMMON}/frag.c
+  ${COMMON}/smp_esb.c
+  ${COMMON}/taking.c
   ${COMMON}/smp.c
   ${COMMON}/strelka_mgmt.c
   ${COMMON}/quat.c

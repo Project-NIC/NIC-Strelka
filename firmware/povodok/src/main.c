@@ -1,15 +1,16 @@
-/* NIC-Strelka — Povodok: it commands the set, gathers it and talks to the phone (FIRMWARE.md).
- * The skeleton with the phone's side on it: the PMIC and the power, the light, the magnets, USB, the
+/* NIC-Strelka — Povodok: it commands the set, gathers it and talks to the phone (FIRMWARE.md). The
+ * skeleton with the phone's side on it: the PMIC and the power, the light, the magnets, USB, the
  * clock for the set's grid; SMP over TCP on 1337 and 1337 + n with the lock on every connection
  * (shared/smp_tcp.c) and Strelka's group 64 (common/strelka_mgmt.c), its commands acting on the
- * link's logic (common/povodok_link.c) and on the settings kept across power-ons. The radio
- * itself — the SYNCs on the air, ESB to the Belkas — is shared/link.h, not written: the kit
- * decides it first, so what goes to the Belkas (the session, the table, the taking) waits here,
- * a Belka's port answers "out of reach", and the live view's messages (shared/live_udp.c) wait
- * for the link to call povodok_period_done. The phone's way in is shared/phone_net.c — the USB
- * network adapter with DHCP for the phone, the Wi-Fi joined with the name and password that
- * Bluetooth LE brought in the first minutes (shared/ble_prov.c). Built against nRF Connect SDK
- * v3.4.0, not run on hardware. */
+ * link's logic (common/povodok_link.c) and on the settings kept across power-ons. The radio itself
+ * — the SYNCs on the air, ESB to the Belkas — is shared/link.h, not written: the kit decides it
+ * first. What goes to the Belkas over ESB — a Belka's port, the table, the session, 64/0 of a
+ * number not taken, the download on port 1401 — is shared/smp_link_povodok.c, which the link is to
+ * call, and so is the taking over the radio, 64/8 and 64/9 (common/taking.c), begun by 64/13 there;
+ * the live view's messages (shared/live_udp.c) wait for the link to call povodok_period_done. The
+ * phone's way in is shared/phone_net.c — the USB network adapter with DHCP for the phone, the Wi-Fi
+ * joined with the name and password that Bluetooth LE brought in the first minutes
+ * (shared/ble_prov.c). Built against nRF Connect SDK v3.4.0, not run on hardware. */
 #include <errno.h>
 #include <stdio.h>
 #include <string.h>
@@ -33,9 +34,9 @@
 #include "live_udp.h"
 #include "magnet.h"
 #include "phone_net.h"
-#include "fetch.h"
 #include "povodok_link.h"
 #include "protocol.h"
+#include "smp_link_povodok.h"
 #include "smp_tcp.h"
 #include "store.h"
 #include "strelka_mgmt_zephyr.h"
@@ -173,7 +174,10 @@ static int op_session(const struct strelka_session *s, void *ctx)
 	 * Povodok sending the application what it heard itself */
 	povodok_link_gather(&link, s->net);
 	povodok_link_units(&link, s->units_given ? s->units : NULL);
-	/* with the period of the instant t, to every Belka by the link: to come */
+	/* with the period of the instant t, the one it came in, to every Belka over ESB */
+	session.p = link.period;
+	session.p_given = true;
+	smp_link_povodok_session(&session);
 	return 0;
 }
 
@@ -245,12 +249,10 @@ static int op_forget(void *ctx)
 	return 0;
 }
 
-static struct fetch fetch;              /* 64/21's download, below */
-
 /* the set on ESB or about to be: a download running, or its SYNCs not back yet */
 static bool on_esb(void)
 {
-	return (fetch.on && !fetch_done(&fetch)) || link.awake || link.announcing || link.esb;
+	return smp_link_povodok_fetching() || link.awake || link.announcing || link.esb;
 }
 
 static int op_record(bool run, void *ctx)
@@ -318,9 +320,11 @@ static int op_take(uint64_t chip, uint8_t n, void *ctx)
 	}
 	for (unsigned i = 0; i < link.found_n; i++) {
 		if (link.found[i].chip == chip) {
-			/* heard: the key agreed and the set given by SMP over ESB, 64/8 and 64/9 —
-			 * the link's, to come; until then the Belka is out of reach */
-			return STRELKA_RC(STRELKA_ERR_UNREACHABLE);
+			/* heard: the key agreed and the set given over the radio, 64/8 and 64/9, she
+			 * in 64/14 once it ends well; not with the set on ESB, nor without a set */
+			int rc = on_esb() ? -ENOENT : smp_link_povodok_take(chip, n);
+
+			return rc == -EBUSY ? SMP_ERR_BUSY : rc ? SMP_ERR_BAD_STATE : 0;
 		}
 	}
 	return SMP_ERR_NOENT;
@@ -345,7 +349,7 @@ static int op_set(struct strelka_set *out, void *ctx)
 			o->state = ITEM_HIGH(b->item[ITEM_STATE]);
 			o->fault = ITEM_LOW(b->item[ITEM_STATE]);
 		}
-		o->rc_known = false;             /* 64/1's answers come with the frames over ESB */
+		o->rc_known = smp_link_povodok_rc((uint8_t)k, &o->rc);   /* over ESB */
 		o->esb = povodok_link_esb_povodok(&link, (uint8_t)k);
 		o->esb_known = o->esb != 0xFF;
 		out->n++;
@@ -362,8 +366,7 @@ static int op_set(struct strelka_set *out, void *ctx)
 }
 
 /* 64/21: the session from the Belkas, Povodok going round them over ESB, those answering on its
- * channel its own (common/fetch.c); the requests and the download's port, 1401, the link's, to
- * come with SMP over ESB */
+ * channel its own (common/fetch.c), the answers out on port 1401 (shared/smp_link_povodok.c) */
 static int op_fetch(const struct strelka_fetch *f, void *ctx)
 {
 	uint8_t every[STRELKA_BELKAS_MAX];
@@ -373,20 +376,16 @@ static int op_fetch(const struct strelka_fetch *f, void *ctx)
 	if (link.record || link.live_code != S0_LIVE_OFF) {
 		return SMP_ERR_BAD_STATE;        /* ESB only while the set neither records nor shows */
 	}
-	if (fetch.on && !fetch_done(&fetch)) {
-		return SMP_ERR_BUSY;             /* a download running */
-	}
 	if (f->n) {
-		fetch_begin(&fetch, f->s, f->belka, f->from, f->part, f->n);
-		return 0;
+		return smp_link_povodok_fetch(f->s, f->belka, f->from, f->part, f->n) ?
+		       SMP_ERR_BUSY : 0;         /* 10 while a download runs */
 	}
 	for (unsigned k = 1; k <= STRELKA_BELKAS_MAX; k++) {
 		if (link.belka[k].taken) {
 			every[n++] = (uint8_t)k;
 		}
 	}
-	fetch_begin(&fetch, f->s, every, NULL, NULL, n);
-	return 0;
+	return smp_link_povodok_fetch(f->s, every, NULL, NULL, n) ? SMP_ERR_BUSY : 0;
 }
 
 /* 64/24: the set moved to a channel at the application's word, at rest alone */
@@ -483,7 +482,9 @@ static int op_table(const struct strelka_table_piece *p, void *ctx)
 		table_len = p->len;
 	}
 	memcpy(table + p->off, p->csv, p->csv_len);
-	/* whole, to every Belka by the link: to come */
+	if (p->off + p->csv_len == table_len) {
+		smp_link_povodok_table(table, table_len);   /* whole: to every Belka over ESB */
+	}
 	return 0;
 }
 
@@ -620,8 +621,11 @@ int main(void)
 	boot_step(BOOT_P_BLE, ble_prov_init());  /* the network's name and password, the service
 						  * mode */
 	strelka_mgmt_zephyr_init(&ops, NULL);
-	boot_step(BOOT_P_SMP, smp_tcp_init());   /* the phone's side: 1337, and 1337 + n as Belkas
-						  * are taken */
+	rc = smp_tcp_init();             /* the phone's side: 1337, and 1337 + n as each is taken */
+	if (rc == 0) {
+		rc = smp_link_povodok_init(&link);   /* their frames over ESB, and 1401 */
+	}
+	boot_step(BOOT_P_SMP, rc);
 	rc = live_udp_init();            /* the live view to the phone, from povodok_period_done */
 	if (magnet_init(on_magnet) && rc == 0) {
 		rc = -ENODEV;

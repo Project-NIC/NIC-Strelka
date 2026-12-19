@@ -57,6 +57,10 @@ static int on_load(const char *key, size_t len, settings_read_cb read_cb, void *
 	if (strcmp(key, "id") == 0) {
 		return read_into(store.id, sizeof(store.id), len, read_cb, arg, &store.id_loaded);
 	}
+	if (strcmp(key, "esb") == 0) {
+		return read_into(&store.esb, sizeof(store.esb), len, read_cb, arg,
+				 &store.esb_loaded);
+	}
 	if (strcmp(key, "table") == 0) {
 		uint8_t kept[UNIT_TABLE_BYTES];
 		bool got = false;
@@ -107,6 +111,9 @@ int store_join(const struct store_set *set, uint8_t number)
 	k_mutex_lock(&lock, K_FOREVER);
 	store.set = *set;
 	store.number = number;
+	memset(&store.esb, 0, sizeof(store.esb));        /* the counts from 0 at the taking */
+	store.esb_loaded = false;
+	(void)settings_delete("strelka/esb");
 	rc = save("strelka/set", &store.set, sizeof(store.set));
 	if (rc == 0) {
 		rc = save("strelka/n", &store.number, sizeof(store.number));
@@ -211,6 +218,18 @@ int store_table(const uint8_t table[UNIT_TABLE_BYTES])
 	return rc;
 }
 
+int store_esb(const struct smp_esb_counts *c)
+{
+	int rc;
+
+	k_mutex_lock(&lock, K_FOREVER);
+	store.esb = *c;
+	store.esb_loaded = true;
+	rc = save("strelka/esb", &store.esb, sizeof(store.esb));
+	k_mutex_unlock(&lock);
+	return rc;
+}
+
 int store_label(uint16_t label)
 {
 	int rc;
@@ -227,7 +246,7 @@ void store_forget(void)
 {
 	static const char *const keys[] = {
 		"strelka/set", "strelka/n", "strelka/cal", "strelka/gauge", "strelka/pw",
-		"strelka/label", "strelka/id", "strelka/table",
+		"strelka/label", "strelka/id", "strelka/table", "strelka/esb",
 	};
 
 	k_mutex_lock(&lock, K_FOREVER);

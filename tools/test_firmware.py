@@ -604,7 +604,8 @@ def main():
     for name in ("test_record", "test_steps", "test_frame", "test_frag", "test_loop",
                  "test_belka_link", "test_povodok_link", "test_world", "test_smp", "test_live",
                  "test_orient", "test_ring", "test_resample", "test_setfile",
-                 "test_smp_esb", "test_fetch", "test_cal", "test_gain", "test_unit_table",
+                 "test_smp_esb", "test_smp_round", "test_taking", "test_fetch", "test_cal",
+                 "test_gain", "test_unit_table",
                  "test_bootlog"):
         exe = build(tmp, name, zcbor)
         if name == "test_record":

@@ -104,8 +104,9 @@ reads it: on its box, in the application and in its name on the network. A Belka
    light*); Povodok by its cable or by magnet A.
 2. **A new Belka**, or one after the factory settings, listens on 2480 MHz and the search's
    address. The application starts the search: Povodok sends its CALLs, the Belka its HERE in its
-   window; then by SMP the two agree a key by ECDH, and the Belka is given the set's key, its
-   number, the set's address and channel, and moves to them.
+   window; then, at 64/13, the two agree a key by ECDH over ESB on the search's channel, and the
+   Belka is given the set's key, its number, the set's address and channel, and moves to them
+   ([`COMMANDS.md`](COMMANDS.md), *The taking*).
 3. **The phone** joins the first Povodok, the lowest number present, by USB or Wi-Fi — or, the set
    gathered by the network, every Povodok on one 5 GHz network; its password is checked by a
    challenge and its answer.
@@ -799,9 +800,9 @@ either way the set is made once, and after it a set switched on finds itself, it
 which unit did.
 
 Povodok's Wi-Fi name and password are kept by Zephyr's own Wi-Fi credentials, beside them; the
-fragments' counts over ESB come with SMP over ESB (`COMMANDS.md`, *The frame over ESB*). **The
-factory settings**, both magnets, magnet A let go after 6 to 8 s, or 64/7, delete every key above
-and Povodok's network, and keep the records; the unit starts again as from the factory.
+fragments' counts over ESB are kept there too, every 1 024 (`COMMANDS.md`, *The frame over ESB*).
+**The factory settings**, both magnets, magnet A let go after 6 to 8 s, or 64/7, delete every key
+above and Povodok's network, and keep the records; the unit starts again as from the factory.
 
 ### The settings
 

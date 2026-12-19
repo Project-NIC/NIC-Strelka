@@ -100,6 +100,14 @@ void povodok_link_search(struct povodok_link *l, bool on)
 	l->searching = on;
 }
 
+void povodok_link_taking(struct povodok_link *l, bool on)
+{
+	if (on && !l->taking) {
+		l->taking_calls = 0;
+	}
+	l->taking = on;
+}
+
 void povodok_link_take(struct povodok_link *l, uint8_t number, uint64_t chip)
 {
 	if (number >= 1 && number <= STRELKA_BELKAS_MAX) {
@@ -367,7 +375,7 @@ static bool belkas_send_this_period(const struct povodok_link *l)
  * alone, once a second, and in the periods of a move (PRINCIPLE.md, The inside link) */
 static bool at_rest(const struct povodok_link *l)
 {
-	return !l->record && l->live_code == S0_LIVE_OFF && !l->searching;
+	return !l->record && l->live_code == S0_LIVE_OFF && !l->searching && !l->taking;
 }
 
 static uint32_t takeover_periods(const struct povodok_link *l)
@@ -448,6 +456,18 @@ void povodok_link_period_begin(struct povodok_link *l, struct povodok_sync_out *
 	memset(out, 0, sizeof(*out));
 	if (l->esb && !esb_sync_period(l, l->period)) {
 		return;                          /* the set on ESB: no SYNC but the minute's */
+	}
+	if (l->taking && l->period % LINK_STATE_EVERY != 0) {
+		if (l->taking_calls < LINK_ESB_ANNOUNCE) {
+			l->taking_calls++;
+			out->send = true;
+			out->call = true;
+			out->period = l->period;
+			out->state = (uint16_t)(SET_ESB | SET_STATE(l->record, l->margin, SET_MOVE_NONE,
+								    STRELKA_SEARCH_CHANNEL));
+			out->s0 = S0(S0_CALL, l->attempt);
+		}
+		return;                          /* then ESB, the taking's */
 	}
 	if (l->searching && l->period % LINK_STATE_EVERY != 0) {
 		out->send = true;
@@ -676,7 +696,7 @@ void povodok_link_period_end(struct povodok_link *l, int8_t measured_noise,
 	 * the start too, after a second's listening; one that has heard a lower number waits five
 	 * seconds without any, a first hidden a moment not being a first gone; not while
 	 * searching, hearing no one */
-	if (!l->searching && !l->esb) {
+	if (!l->searching && !l->taking && !l->esb) {
 		uint8_t lowest = 0xFF;
 
 		for (unsigned k = 0; k < l->cfg.number; k++) {
@@ -734,6 +754,10 @@ void povodok_link_period_end(struct povodok_link *l, int8_t measured_noise,
 	/* searching: the search's channel, but the set's own in the state's period, its SYNC's */
 	out->listen_channel = l->searching && (l->period + 1) % LINK_STATE_EVERY != 0
 			      ? STRELKA_SEARCH_CHANNEL : l->try_channel;
+	if (l->taking && (l->period + 1) % LINK_STATE_EVERY != 0) {
+		out->listen_channel = STRELKA_SEARCH_CHANNEL;
+		out->taking = !l->esb && l->taking_calls >= LINK_ESB_ANNOUNCE;
+	}
 	if (l->esb && !l->esb_home) {
 		out->listen_channel = l->esb_channel;   /* on ESB, on its own channel */
 	}
