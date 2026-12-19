@@ -44,9 +44,10 @@ void main() {
     sim.kill();
   });
 
-  test("the units' kinds and calibrations read; the chosen in step once the session is taken "
+  test("the units' kinds and calibrations read; the units in step once the session is taken "
       '(in the service mode, first)', () async {
-    final b2 = await SmpClient.connect(host, port: base + 2, password: password);
+    final c = await SmpClient.connect(host, port: base, password: password);
+    final b2 = c.toUnit(2);                                // through Povodok, the same connection
     await b2.write(groupStrelka, Strelka.cal, body: {
       'acc': [16380, -16390, 16385, -16395, 16390, -16400],
       'gscale': [32768, 32750, 32700],
@@ -54,28 +55,24 @@ void main() {
       'temp': 2550,
       't': 1760000000,
     });
-    b2.close();
-    final units = await unitsOnSet(host, password, [1, 2, 3, 4, 9], port: base);
+    final units = await unitsOnSet(c, [1, 2, 3, 4, 9]);
     expect(units.map((u) => u.name), ['Z1', 'Z2', 'Z3', 'Z4', 'B9']);
     expect(units[1].calTime, 1760000000);
     expect(units[1].calTempCenti, 2550);
     expect(units[0].calTime, 0);
     expect(units[4].reachable, isFalse);                   // no Belka 9 in the set
 
-    final c = await SmpClient.connect(host, port: base, password: password);
     await c.write(groupStrelka, Strelka.session, body: {
       's': 46, 'rate': 100, 'n': 1, 'acc': 16, 'gyro': 2000, 'live': 0,
-      ...sessionUnits({2: kindZvjozdocka, 4: kindZvjozdocka}),
     });
     expect(inStep(await c.read(groupStrelka, Strelka.set), [2, 4]), 2);
-    await c.write(groupStrelka, Strelka.session, // every unit again
-        body: {'s': 47, 'rate': 100, 'n': 1, 'acc': 16, 'gyro': 2000, 'live': 0});
     c.close();
   });
 
   test('the calibration asked face by face (64/22), the Belka computing it, its time then read',
       () async {
-    final b3 = await SmpClient.connect(host, port: base + 3, password: password);
+    final c = await SmpClient.connect(host, port: base, password: password);
+    final b3 = c.toUnit(3);
     const wait = Duration(milliseconds: 100);
     await expectLater(b3.write(groupStrelka, Strelka.calibrate, body: {'face': 2}),
         throwsA(isA<SmpError>().having((e) => e.rc, 'rc', Rc.inval)));     // out of turn
@@ -84,11 +81,11 @@ void main() {
       last = await calibrateFace(b3, face, acc: 16, gyro: 2000, t: 1761000000, wait: wait);
       expect(last.got, FaceGot.taken);
     }
-    b3.close();
     expect(last!.cal!['range'], [16, 2000]);
     expect((last.cal!['acc'] as List).length, 6);
-    final units = await unitsOnSet(host, password, [3], port: base);
+    final units = await unitsOnSet(c, [3]);
     expect(units.single.calTime, 1761000000);
+    c.close();
   });
 
   test('the diagnostics: what Povodok knows of the Belkas and the band, read by 64/23', () async {
@@ -115,15 +112,14 @@ void main() {
     await c.write(groupStrelka, Strelka.record, body: {'run': true});
     await Future<void>.delayed(const Duration(milliseconds: 300));
     await c.write(groupStrelka, Strelka.record, body: {'run': false});
-    c.close();
 
-    final sessions = await sessionsOnSet(host, password, [1, 2, 3, 4], port: base);
+    final sessions = await sessionsOnSet(c, [1, 2, 3, 4]);
     final s42 = sessions.firstWhere((s) => s.s == 42);
     expect(s42.belkas, [1, 2, 3, 4]);
 
     final c3d = BytesBuilder(copy: false);
     var updates = 0;
-    final progress = await downloadSession(host, password, s42, c3d.add,
+    final progress = await downloadSession(c, host, s42, c3d.add,
         port: base, onProgress: (_) => updates++);
     expect(progress.over, isTrue);
     expect(progress.gone, isEmpty);
@@ -136,10 +132,8 @@ void main() {
     final files = <int, Uint8List>{};
     final paths = <String>[];
     for (final n in s42.belkas) {
-      final b = await SmpClient.connect(host, port: base + n, password: password);
       final name = 'S${'42'.padLeft(5, '0')}B${'$n'.padLeft(2, '0')}.MUFS';
-      files[n] = await b.download(name);
-      b.close();
+      files[n] = await c.toUnit(n).download(name);
       expect(utf8.decode(files[n]!, allowMalformed: true), contains('2;0000000000001202;RF;right fore'));
       final path = '${dir.path}/$name';
       await File(path).writeAsBytes(files[n]!);
@@ -157,6 +151,7 @@ void main() {
     final again = BytesBuilder(copy: false);
     composeFiles(files, s42.records.values.toList(), again.add);
     expect(again.takeBytes(), ref);
+    c.close();
     await dir.delete(recursive: true);
   });
 
@@ -169,10 +164,8 @@ void main() {
     await c.write(groupStrelka, Strelka.record, body: {'run': true});
     await Future<void>.delayed(const Duration(milliseconds: 300));
     await c.write(groupStrelka, Strelka.record, body: {'run': false});
-    c.close();
-    final s43 = (await sessionsOnSet(host, password, [1, 2, 3, 4], port: base))
-        .firstWhere((s) => s.s == 43);
-    final head = await sessionHead(host, password, 2, 43, port: base);
+    final s43 = (await sessionsOnSet(c, [1, 2, 3, 4])).firstWhere((s) => s.s == 43);
+    final head = await sessionHead(c, 2, 43);
     expect(head!.session, 43);
     expect(head.belka, 2);
     expect(head.accG, 32);
@@ -188,20 +181,18 @@ void main() {
       f.setRange(off, off + data.length, data);
     });
     var seen = 0;
-    final first = await d.run(host, password, port: base, onProgress: (_) {
+    final first = await d.run(c, host, port: base, onProgress: (_) {
       if (++seen == 5) d.cancel();
     });
     expect(first, isFalse);
     expect(d.progress.bytes, inInclusiveRange(1, s43.bytes - 1));
     await Future<void>.delayed(const Duration(milliseconds: 200));   // Povodok lets it go
-    expect(await d.run(host, password, port: base), isTrue);
+    expect(await d.run(c, host, port: base), isTrue);
     expect(d.progress.bytes, s43.bytes);
 
     final files = <int, Uint8List>{};
     for (final n in s43.belkas) {
-      final b = await SmpClient.connect(host, port: base + n, password: password);
-      files[n] = await b.download('S00043B${'$n'.padLeft(2, '0')}.MUFS');
-      b.close();
+      files[n] = await c.toUnit(n).download('S00043B${'$n'.padLeft(2, '0')}.MUFS');
     }
     final ref = BytesBuilder(copy: false);
     composeFiles(files, s43.records.values.toList(), ref.add);
@@ -225,6 +216,7 @@ void main() {
       ..add(Uint8List.sublistView(whole, cut));
     expect(steps, isNotEmpty);
     expect(joined, steps);
+    c.close();
   });
 
   test("a session's number never given twice: above the set's highest and the last given", () {
@@ -248,7 +240,7 @@ void main() {
     expect([p.got[3], p.start(3)], [partBytes + 1024, partBytes]);
   });
 
-  test("the session's units: the chosen record, the heads say who, a missing one named", () async {
+  test("the session's units: every one records, the heads say who, a missing one named", () async {
     final c = await SmpClient.connect(host, port: base, password: password);
     // the units' kinds in the set's table (RECORD.md, The set's table)
     await writeTable(c, setTable(animal: [('kind', 'horse')], belkas: [
@@ -257,26 +249,22 @@ void main() {
     ], kinds: {1: 'Z', 3: 'K'}));
     await c.write(groupStrelka, Strelka.session, body: {
       's': 44, 'rate': 100, 'n': 1, 'acc': 16, 'gyro': 2000, 'live': 0,
-      ...sessionUnits({1: kindZvjozdocka, 3: kindKryska}),
     });
     await c.write(groupStrelka, Strelka.record, body: {'run': true});
     await Future<void>.delayed(const Duration(milliseconds: 300));
     await c.write(groupStrelka, Strelka.record, body: {'run': false});
-    await c.write(groupStrelka, Strelka.session, // every unit again
-        body: {'s': 45, 'rate': 100, 'n': 1, 'acc': 16, 'gyro': 2000, 'live': 0});
-    c.close();
-    final s44 = (await sessionsOnSet(host, password, [1, 2, 3, 4], port: base))
-        .firstWhere((s) => s.s == 44);
-    expect(s44.belkas, [1, 3]);
-    final head = await sessionHead(host, password, 1, 44, port: base);
+    final s44 = (await sessionsOnSet(c, [1, 2, 3, 4])).firstWhere((s) => s.s == 44);
+    expect(s44.belkas, [1, 2, 3, 4]);
+    final head = await sessionHead(c, 1, 44);
     expect(head!.units, {1: kindZvjozdocka, 3: kindKryska});
     expect(head.place, 'left fore');
     expect(unitsMissing(s44, head), isEmpty);
     expect(unitsMissing(SessionOnSet(44)..records[1] = s44.records[1]!, head), [3]);
     final c3d = BytesBuilder(copy: false);
-    expect((await downloadSession(host, password, s44, c3d.add, port: base)).over, isTrue);
+    expect((await downloadSession(c, host, s44, c3d.add, port: base)).over, isTrue);
     final text = String.fromCharCodes(c3d.takeBytes());
     expect(text.contains('Z1_AX') && text.contains('K3_GZ') && !text.contains('B1_AX'), isTrue);
+    c.close();
   });
 
   test("a step lost is zeros, the channels named by the units' kinds, and the CSV, as strelka_c3d.py",
@@ -352,7 +340,8 @@ c3.to_csv(open(d + "/ref.c3d", "rb").read(), open(d + "/ref.csv", "w"))
 
   test("a unit's settings by 64/25: a Belka's through Povodok, named, within their limits",
       () async {
-    final b = await SmpClient.connect(host, port: base + 2, password: password);
+    final p = await SmpClient.connect(host, port: base, password: password);
+    final b = p.toUnit(2);
     final before = await b.settings();
     expect([for (final s in before) s.name], ['full', 'warm', 'face', 'cal_left', 'save']);
     final face = before.firstWhere((s) => s.name == 'face');
@@ -363,8 +352,6 @@ c3.to_csv(open(d + "/ref.c3d", "rb").read(), open(d + "/ref.csv", "w"))
         throwsA(isA<SmpError>().having((e) => e.rc, 'rc', Rc.inval)));
     final after = {for (final s in await b.settings()) s.name: s.value};
     expect([after['face'], after['save']], [8, 3]);
-    b.close();
-    final p = await SmpClient.connect(host, port: base, password: password);
     expect([for (final s in await p.settings()) s.name], ['full']);
     p.close();
   });

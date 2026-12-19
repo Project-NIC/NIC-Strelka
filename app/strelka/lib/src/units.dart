@@ -1,7 +1,7 @@
 /// The units of a set as the measurement's choice needs them (APP.md, What it must do, 5 and 7):
-/// each one's kind and calibration, read through its port by 64/0 and 64/3, and how many of the
-/// units chosen are in step — the session taken, 64/14's `rc` 0, and heard by Povodok within two
-/// seconds, its `ago` (COMMANDS.md). The start waits for all of them.
+/// each one's kind and calibration, read through Povodok by 64/0 and 64/3 in 64/27, and how many
+/// of the units chosen are in step — the session taken, 64/14's `rc` 0, and heard by Povodok
+/// within two seconds, its `ago` (COMMANDS.md). The start waits for all of them.
 library;
 
 import 'dart:io';
@@ -36,19 +36,13 @@ class UnitOnSet {
   String get name => '${kindLetter(kind)}$n';
 }
 
-/// The units numbered [belkas], each read through its own port: 64/0 for its kind, its
-/// temperature and its calibration's time, 64/3 for the calibration's temperature.
-Future<List<UnitOnSet>> unitsOnSet(
-  String host,
-  String password,
-  List<int> belkas, {
-  int port = smpPort,
-}) async {
+/// The units numbered [belkas], each asked in turn through [povodok]'s connection: 64/0 for its
+/// kind, its temperature and its calibration's time, 64/3 for the calibration's temperature.
+Future<List<UnitOnSet>> unitsOnSet(SmpClient povodok, List<int> belkas) async {
   final out = <UnitOnSet>[];
   for (final n in belkas) {
-    SmpClient? c;
+    final c = povodok.toUnit(n);
     try {
-      c = await SmpClient.connect(host, port: port + n, password: password);
       final info = await c.read(groupStrelka, Strelka.info);
       final calTime = info['cal'] as int? ?? 0;
       var cal = const <String, Object?>{};
@@ -70,8 +64,6 @@ Future<List<UnitOnSet>> unitsOnSet(
       out.add(UnitOnSet(n, reachable: false));
     } on SocketException {
       out.add(UnitOnSet(n, reachable: false));
-    } finally {
-      c?.close();
     }
   }
   return out;
@@ -103,7 +95,7 @@ List<int> hgRangesFor(Iterable<int?> sensors) {
 /// (DS14623 Rev 3, table 3); a session at another range takes it by the nominal steps.
 const int hgCalRange = 32;
 
-/// One of the six faces asked of a unit through its port (COMMANDS.md, 64/22; FIRMWARE.md,
+/// One of the six faces asked of a unit through Povodok (COMMANDS.md, 64/22; FIRMWARE.md,
 /// Calibration): face 0 with the measurement's ranges and the time, and [hg], the high-g channel's
 /// range where it is calibrated beside, 0 not; the answer read once the Belka's [wait] is over,
 /// again while it measures still.
@@ -141,9 +133,9 @@ Future<FaceAnswer> calibrateFace(
 /// Periods heard within for a unit in step: two seconds of 50.
 const int inStepPeriods = 100;
 
-/// How many of [chosen] are in step in a 64/14 answer: the session taken and heard of late.
-int inStep(Map<String, Object?> setView, Iterable<int> chosen) {
-  final want = chosen.toSet();
+/// How many of [units] are in step in a 64/14 answer: the session taken and heard of late.
+int inStep(Map<String, Object?> setView, Iterable<int> units) {
+  final want = units.toSet();
   var n = 0;
   for (final b in setView['belkas'] as List<Object?>? ?? const []) {
     final m = b as Map<Object?, Object?>;

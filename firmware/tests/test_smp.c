@@ -503,9 +503,6 @@ int main(int argc, char **argv)
 	      got_session.live == S0_QUAT_50 && got_session.stop_s == 15 &&
 	      got_session.t_us == 1760000000000000ull && got_session.tz_min == 120 &&
 	      got_session.p_given && got_session.p == 123456);
-	/* the session's units 5 and 7, 5 a Zvjozdočka and 7 a Kryska */
-	CHECK(got_session.units_given && got_session.units[0] == 0xA0 && got_session.units[1] == 0 &&
-	      got_session.kinds[0] == 0 && got_session.kinds[1] == 0x48 && got_session.kinds[2] == 0);
 	CHECK(got_cal.acc[0] == 16380 && got_cal.acc[1] == -16390 && got_cal.acc[5] == -16400 &&
 	      got_cal.gscale[0] == 32768 && got_cal.gscale[2] == 32700 && got_cal.gzero[1] == -12 &&
 	      got_cal.temp == 2550 && got_cal.t == 1759999000u);
@@ -650,6 +647,86 @@ int main(int argc, char **argv)
 		CHECK(smp_stream_resume(&st, stop_each, NULL) && held_frames == 3);
 		CHECK(!smp_stream_has_rest(&st));
 		CHECK(held_ids[0] == 0 && held_ids[1] == 1 && held_ids[2] == 2);
+	}
+	{	/* 64/27: a unit's frame whole carried, read back and answered; the stream takes it at
+		 * its own length, any other frame at 2 048 B */
+		static uint8_t inner[SMP_FRAME_MAX], req[SMP_UNIT_FRAME_MAX], ans[SMP_UNIT_FRAME_MAX];
+		struct smp_head ih = { .op = SMP_OP_WRITE, .version = 1,
+				       .len = SMP_FRAME_MAX - SMP_HDR_BYTES, .group = SMP_GROUP_FS,
+				       .seq = 7, .id = 0 };
+		struct smp_head oh = { .op = SMP_OP_WRITE, .version = 1, .group = SMP_GROUP_STRELKA,
+				       .seq = 9, .id = CMD_UNIT };
+		const uint8_t *f;
+		size_t flen, n;
+		uint8_t unit = 0;
+		struct smp_stream st;
+		unsigned before;
+
+		for (unsigned i = 0; i < sizeof(inner); i++) {
+			inner[i] = (uint8_t)(i * 7u);
+		}
+		smp_head_write(inner, &ih);
+		{
+			ZCBOR_STATE_E(e, 1, req + SMP_HDR_BYTES, sizeof(req) - SMP_HDR_BYTES, 1);
+
+			CHECK(zcbor_map_start_encode(e, 2) && zcbor_tstr_put_lit(e, "n") &&
+			      zcbor_uint32_put(e, 63) && zcbor_tstr_put_lit(e, "f") &&
+			      zcbor_bstr_encode_ptr(e, (const char *)inner, sizeof(inner)) &&
+			      zcbor_map_end_encode(e, 2));
+			oh.len = (uint16_t)(e->payload - (req + SMP_HDR_BYTES));
+		}
+		smp_head_write(req, &oh);
+		CHECK(SMP_HDR_BYTES + oh.len <= SMP_UNIT_FRAME_MAX);
+		CHECK(smp_unit_read(req + SMP_HDR_BYTES, oh.len, &unit, &f, &flen));
+		CHECK(unit == 63 && flen == sizeof(inner) && memcmp(f, inner, flen) == 0);
+		before = held_frames;
+		smp_stream_init(&st);
+		CHECK(smp_stream_feed(&st, req, SMP_HDR_BYTES + oh.len, stop_each, NULL));
+		CHECK(held_frames == before + 1);
+		{	/* the same length as another command: too long, the connection let go */
+			uint8_t other[SMP_HDR_BYTES];
+			struct smp_head big = oh;
+
+			big.id = CMD_INFO;
+			big.len = SMP_FRAME_MAX - SMP_HDR_BYTES + 1;
+			smp_head_write(other, &big);
+			smp_stream_init(&st);
+			CHECK(!smp_stream_feed(&st, other, sizeof(other), stop_each, NULL));
+		}
+		/* the answer: her frame whole in {f}, the header 64/27's own */
+		n = smp_unit_answer(ans, sizeof(ans), &oh, inner, sizeof(inner));
+		CHECK(n > SMP_HDR_BYTES + sizeof(inner) && n <= SMP_UNIT_FRAME_MAX);
+		{
+			struct smp_head ah;
+			struct zcbor_string key, got;
+
+			smp_head_read(ans, &ah);
+			CHECK(ah.op == SMP_OP_WRITE_RSP && ah.group == SMP_GROUP_STRELKA &&
+			      ah.id == CMD_UNIT && ah.seq == 9 && SMP_HDR_BYTES + ah.len == n);
+			ZCBOR_STATE_D(d, 2, ans + SMP_HDR_BYTES, ah.len, 1, 0);
+			CHECK(zcbor_map_start_decode(d) && zcbor_tstr_decode(d, &key) &&
+			      key.len == 1 && key.value[0] == 'f' && zcbor_bstr_decode(d, &got));
+			CHECK(got.len == sizeof(inner) && memcmp(got.value, inner, got.len) == 0);
+		}
+		/* refused: the number out of 1–63, `f` not one frame whole */
+		{
+			uint8_t bad[64];
+			struct smp_head small = ih;
+
+			small.len = 0;
+			smp_head_write(inner, &small);
+			for (unsigned k = 0; k < 3; k++) {
+				ZCBOR_STATE_E(e, 1, bad, sizeof(bad), 1);
+				uint32_t num = k == 0 ? 0 : k == 1 ? 64 : 5;
+				size_t len = k == 2 ? SMP_HDR_BYTES + 1 : SMP_HDR_BYTES;
+
+				CHECK(zcbor_map_start_encode(e, 2) && zcbor_tstr_put_lit(e, "n") &&
+				      zcbor_uint32_put(e, num) && zcbor_tstr_put_lit(e, "f") &&
+				      zcbor_bstr_encode_ptr(e, (const char *)inner, len) &&
+				      zcbor_map_end_encode(e, 2));
+				CHECK(!smp_unit_read(bad, (size_t)(e->payload - bad), &unit, &f, &flen));
+			}
+		}
 	}
 	printf("SMP OK\n");
 	return 0;

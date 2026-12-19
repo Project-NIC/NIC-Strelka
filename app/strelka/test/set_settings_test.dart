@@ -47,13 +47,14 @@ void main() {
     c.close();
   });
 
-  test("Povodok's own key: the same on every port, its fingerprint, another refused", () async {
+  test("Povodok's own key: the same on every connection, its fingerprint, another refused",
+      () async {
     final c = await SmpClient.connect(host, port: base, password: 'strelka1');
     final key = c.unitKey!;
     c.close();
-    final b1 = await SmpClient.connect(host, port: base + 1, password: 'strelka1', pinned: key);
-    expect(b1.unitKey, key);
-    b1.close();
+    final again = await SmpClient.connect(host, port: base, password: 'strelka1', pinned: key);
+    expect(again.unitKey, key);
+    again.close();
     expect(await keyFingerprint(key), matches(RegExp(r'^([0-9A-F]{4} ){3}[0-9A-F]{4}$')));
     await expectLater(
         SmpClient.connect(host, port: base, password: 'strelka1', pinned: List.filled(32, 0)),

@@ -16,6 +16,7 @@
 #define RING_SET         1         /* set: pin 9 may be driven */
 #define RING_RUN         2         /* measuring */
 #define RING_FAULT       3
+#define RING_ASLEEP      4         /* the sensor stopped, its lines let go: its supply may go off */
 /* byte 1 before the FLPR has looked for the sensor: the main core writes it before the FLPR runs */
 #define RING_NOT_YET     0xFF
 /* byte 2, the main core's command */
@@ -23,6 +24,8 @@
 #define RING_CMD_SET     1
 #define RING_CMD_START   2
 #define RING_CMD_STOP    3
+#define RING_CMD_SLEEP   4         /* stopped and its lines let go, the unit asleep */
+#define RING_CMD_WAKE    5         /* its supply back and its start waited: found again */
 
 struct ring_head {                      /* bytes, the writer */
 	volatile uint8_t state;         /* 0, FLPR */

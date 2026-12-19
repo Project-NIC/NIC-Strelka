@@ -1,16 +1,17 @@
 /* NIC-Strelka — Povodok: it commands the set, gathers it and talks to the phone (FIRMWARE.md). The
  * skeleton with the phone's side on it: the PMIC and the power, the light, the magnets, USB, the
- * clock for the set's grid; SMP over TCP on 1337 and 1337 + n with the lock on every connection
- * (shared/smp_tcp.c) and Strelka's group 64 (common/strelka_mgmt.c), its commands acting on the
- * link's logic (common/povodok_link.c) and on the settings kept across power-ons. The radio itself
- * — the SYNCs on the air, ESB to the Belkas — is shared/link.h, not written: the kit decides it
- * first. What goes to the Belkas over ESB — a Belka's port, the table, the session, 64/0 of a
- * number not taken, the download on port 1401 — is shared/smp_link_povodok.c, which the link is to
- * call, and so is the taking over the radio, 64/8 and 64/9 (common/taking.c), begun by 64/13 there;
- * the live view's messages (shared/live_udp.c) wait for the link to call povodok_period_done. The
- * phone's way in is shared/phone_net.c — the USB network adapter with DHCP for the phone, the Wi-Fi
- * joined with the name and password that Bluetooth LE brought in the first minutes
- * (shared/ble_prov.c). Built against nRF Connect SDK v3.4.0, not run on hardware. */
+ * clock for the set's grid; SMP over TCP on 1337, a unit's frames in 64/27, the lock on every
+ * connection (shared/smp_tcp.c) and Strelka's group 64 (common/strelka_mgmt.c), its commands acting
+ * on the link's logic (common/povodok_link.c) and on the settings kept across power-ons. The radio
+ * itself — the SYNCs on the air, ESB to the Belkas — is shared/link.h, on a thread of its own, and
+ * every use of `link` elsewhere holds its lock. What goes to the Belkas over ESB — a frame from
+ * 64/27, the table, the session, 64/0 of a number not taken, the download on port 1401 — is
+ * shared/smp_link_povodok.c, which the link calls, and so is the taking over the radio, 64/8 and
+ * 64/9 (common/taking.c), begun by 64/13 there; the live view's messages (shared/live_udp.c) go as
+ * the link calls povodok_period_done. The phone's way in is shared/phone_net.c — the USB network
+ * adapter with DHCP for the phone, the Wi-Fi joined with the name and password that Bluetooth LE
+ * brought in the first minutes (shared/ble_prov.c). Built against nRF Connect SDK v3.4.0, not run
+ * on hardware. */
 #include <errno.h>
 #include <stdio.h>
 #include <string.h>
@@ -127,7 +128,8 @@ static void set_record(bool run)
 
 /* ---- the live view to the phone, a message a period (PHONE.md) ------------------------------ */
 
-/* the link calls it after the PASSes of a period, the gathering whole; one message or two */
+/* the link calls it after the PASSes of a period, the gathering whole, its lock held; one message
+ * or two */
 void povodok_period_done(void)
 {
 	static struct live_msg msgs[LIVE_MSG_MESSAGES];
@@ -173,7 +175,7 @@ static int op_session(const struct strelka_session *s, void *ctx)
 	/* the three ways of gathering (PRINCIPLE.md): by the set's radio, or by the network, every
 	 * Povodok sending the application what it heard itself */
 	povodok_link_gather(&link, s->net);
-	povodok_link_units(&link, s->units_given ? s->units : NULL);
+	povodok_link_wake(&link);        /* a START first, every unit awake for it */
 	/* with the period of the instant t, the one it came in, to every Belka over ESB */
 	session.p = link.period;
 	session.p_given = true;
@@ -247,6 +249,16 @@ static int op_forget(void *ctx)
 	factory_restart = true;
 	k_work_reschedule(&reboot_work, K_MSEC(2000));   /* after the orange's 2 s */
 	return 0;
+}
+
+/* every request of group 64 under the link's lock: its commands act on the logic, none long */
+void strelka_mgmt_hold(bool on)
+{
+	if (on) {
+		link_lock();
+	} else {
+		link_unlock();
+	}
 }
 
 /* the set on ESB or about to be: a download running, or its SYNCs not back yet */
@@ -558,7 +570,9 @@ static void on_magnet(enum magnet_event e)
 		break;
 	case MAGNET_A_OFF:
 		boot_ending(BOOTLOG_END_SWITCH);
+		link_lock();
 		op_off(NULL);
+		link_unlock();
 		break;
 	case MAGNET_FACTORY:
 		if (!service) {
@@ -621,7 +635,7 @@ int main(void)
 	boot_step(BOOT_P_BLE, ble_prov_init());  /* the network's name and password, the service
 						  * mode */
 	strelka_mgmt_zephyr_init(&ops, NULL);
-	rc = smp_tcp_init();             /* the phone's side: 1337, and 1337 + n as each is taken */
+	rc = smp_tcp_init();             /* the phone's side: port 1337 */
 	if (rc == 0) {
 		rc = smp_link_povodok_init(&link);   /* their frames over ESB, and 1401 */
 	}
@@ -631,6 +645,12 @@ int main(void)
 		rc = -ENODEV;
 	}
 	boot_step(BOOT_P_LIVE, rc);
+	/* the link's thread, the radio's: after the clock, SMP over ESB and the live view, which it
+	 * calls in */
+	rc = link_povodok_start(&link, unit_table_get(store.table, UT_FULL) != 0);
+	if (rc) {
+		LOG_ERR("the link: %d", rc);
+	}
 	light_set(standing_light());
 	/* the watchdog last, after the start */
 	wdt_ch = wdt_install_timeout(wdt, &wdt_cfg);
@@ -647,12 +667,11 @@ int main(void)
 	/* Povodok on its cable starts as by magnet A and runs on; off the cable it goes off 5 min
 	 * after the cable left, unless the cable has come back — in its service mode with no phone
 	 * joined alone, never at work nor with a phone on it, a set recording not stopped by a
-	 * lead pulled out (FIRMWARE.md, The PMIC): the PMIC's VBUS says. The link's periods — povodok_link_period_begin and _end
-	 * on the radio's timer — are shared/link.h's, to come */
+	 * lead pulled out (FIRMWARE.md, The PMIC): the PMIC's VBUS says. The link's periods are its
+	 * own thread's (shared/link.h); what the loop does with the logic, it does under its lock */
 	bool cable_seen = false;
 
 	for (unsigned off_cable_s = 0;;) {
-		bool taken[STRELKA_BELKAS_MAX + 1];
 		static unsigned s;
 
 		wdt_feed(wdt, wdt_ch);
@@ -660,7 +679,9 @@ int main(void)
 		if (smp_tcp_joined()) {
 			ble_prov_stop_soon();    /* a phone joined: the network given, the radio the set's */
 		}
+		link_lock();
 		povodok_link_downloads(&link, smp_tcp_joined());   /* the SYNC's bit 13 */
+		link_unlock();
 		ble_prov_poll();
 		if (go_off) {
 			power_off();     /* ship mode; on the cable, idle dark until it leaves */
@@ -685,14 +706,12 @@ int main(void)
 		}
 		if (off_cable_s == 5 * 60 || (gauge_empty() && !pmic_vbus())) {
 			boot_ending(off_cable_s == 5 * 60 ? BOOTLOG_END_ALONE : BOOTLOG_END_CELL);
+			link_lock();
 			op_off(NULL);
+			link_unlock();
 		}
 		light_set(standing_light());
 		boot_live((measuring ? 1u : 0u) | (service ? 2u : 0u), 0xFF);
-		for (unsigned n = 0; n <= STRELKA_BELKAS_MAX; n++) {
-			taken[n] = link.belka[n].taken;
-		}
-		smp_tcp_belka_ports(taken);
 	}
 	return 0;
 }

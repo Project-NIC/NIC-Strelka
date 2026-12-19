@@ -34,13 +34,13 @@
       }
     }
   },
-  "measChoose": "Units: choose by a touch",
+  "measUnits": "Units: every one in the session, chosen afterwards in the curves",
   "measNote": "Note: the place, the animal, what happened",
   "measNone": "No unit of the set heard yet.",
-  "measChosen": "Chosen {chosen} of {all}",
-  "@measChosen": {
+  "measCalibrated": "Calibrated {n} of {all}",
+  "@measCalibrated": {
     "placeholders": {
-      "chosen": {
+      "n": {
         "type": "int"
       },
       "all": {
@@ -60,7 +60,7 @@
   "liveRaw50": "raw steps 50 Hz",
   "liveRaw100": "raw steps 100 Hz",
   "measSyncFirst": "Synchro: the session not sent yet",
-  "measInStep": "Synchro: {n} of {all} chosen in step",
+  "measInStep": "Synchro: {n} of {all} in step",
   "@measInStep": {
     "placeholders": {
       "n": {
@@ -104,6 +104,10 @@
     }
   },
   "setLost": "The connection to Povodok is lost",
+  "setAwake": "the phone's screen while joined",
+  "awakeOn": "kept on",
+  "awakeOff": "may go off",
+  "setAwakeNote": "With the screen off the phone falls silent: Povodok lets it go after 3 s, then join again.",
   "setPower": "the radio's power",
   "powerFull": "full, within the rules",
   "setLight": "the light while measuring",

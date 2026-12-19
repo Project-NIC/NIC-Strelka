@@ -39,21 +39,23 @@ match. No part is chosen on this page.
   lower, so that two firsts are never mixed in one unit's time.
 - **The set works on one channel at a time**: chosen at its making, the quietest offered from the
   map of the band; moved by the first Povodok on its own when the margin falls and another channel
-  is quieter, or at the application's word at rest (64/24). Two sets side by side keep apart by
-  their channels; one measurement is one set's.
+  is quieter, or at the application's word while nothing is recorded (64/24). Two sets side by side
+  keep apart by their channels; one measurement is one set's.
 
-Strelka's own frame carries the small things alone, in six packets. The settings, the commands,
+Strelka's own frame carries the small things alone, in eight packets. The settings, the commands,
 the download and the firmware go by the maker's own, ESB with SMP on it (*The download*, below),
 and so does the taking of a new Belka — its number, the set's address and key.
 
 | the packet | what | sent by | when |
 |---|---|---|---|
 | **SYNC** | the set's time and state | a Povodok | at each period's start, in its fixed slot |
-| **LIVE** | the steps and the Belka's state | a Belka | in its slot, every period |
+| **LIVE** | the steps and the Belka's state | a Belka | in its slot, every period awake, or after a CHECK |
 | **MISS** | "these I missed", the Belkas the first Povodok did not hear in the period | the first Povodok | after the slots |
 | **PASS** | the missed Belkas' LIVEs, handed to the first Povodok | the other Povodoks | each in its window after the MISS |
 | **CALL** | "is a new Belka here?" | a Povodok | searching for new Belkas |
 | **HERE** | "here I am", the new Belka's chip ID | a new Belka | in its window after a CALL |
+| **START** | "wake up", the set's time and channel | the first Povodok | a train of 4 s on 2480 MHz, the set woken |
+| **CHECK** | "say your state", the set's time | the first Povodok | a train of 4 s on 2480 MHz, every 5 minutes while the set sleeps |
 
 Every packet has one shape, in bytes:
 
@@ -75,7 +77,7 @@ preamble 2 | address 4 | who 1 | length 1 | S0 1 | period 4 | state 2 | body | C
 
 | S0 | the high nibble | the low nibble |
 |---|---|---|
-| from a Povodok | the live view: 0 off, 1–2 quaternions at 50, 100 Hz, 4–5 raw at 50, 100 Hz; 15 (0xF) a CALL, 14 (0xE) a MISS, 12 (0xC) a PASS | the item of the Belkas' state asked; in a CALL, the attempt, 0–15; in a MISS or a PASS, 0 |
+| from a Povodok | the live view: 0 off, 1–2 quaternions at 50, 100 Hz, 4–5 raw at 50, 100 Hz; 15 (0xF) a CALL, 14 (0xE) a MISS, 12 (0xC) a PASS, 11 (0xB) a START, 10 (0xA) a CHECK | the item of the Belkas' state asked, 0 none: the set asleep; in a CALL, the attempt, 0–15; in a MISS, a PASS, a START or a CHECK, 0 |
 | from a Belka | its steps: 0 none, 1–2 quaternions, 4–5 raw, as above, 3 and 6 the raw at 50 and 100 Hz whose accelerometer is the high-g channel's; 13 (0xD) a HERE | the item its state carries |
 
 **The set's state**, in a SYNC: the record and the move the first Povodok's, the margin, the
@@ -94,11 +96,11 @@ spare channel and the margin, in an odd one the Povodok's measurement, and durin
 
 **A Belka's state**, in its LIVE: one item a period, the one the SYNC's S0 asks, named in the LIVE's
 own S0. The SYNC asks item 8 in every other period the Belkas send in, and items 1–7 in turn
-between: the first Povodok holds every Belka's whole state in some 14 s with the live view off, a
-LIVE a second, and several times a second with it on, and the channels' measurements from the
-Belkas at half that pace (*The channels*, below); the two bytes are there in every LIVE, whatever
-is asked. Trouble first: a Belka whose state or fault changes sends item 6 in its next
-LIVE, whatever is asked.
+between, none while the set sleeps: the first Povodok holds every Belka's whole state in some 14 s
+with the live view off, a LIVE a second, and several times a second with it on, and the channels'
+measurements from the Belkas at half that pace (*The channels*, below); the two bytes are there in
+every LIVE, whatever is asked. Trouble first: a Belka whose state or fault changes sends item 6 in
+its next LIVE, whatever is asked.
 
 | item | the state's 2 B |
 |---|---|
@@ -138,20 +140,24 @@ LIVE, whatever is asked.
 | PASS | the set's | each missed Belka's number, S0, state and steps, up to 28 B a Belka, 249 B at most | up to 267 B |
 | CALL | a SYNC's, a new Belka not reading it | a SYNC's | 22 B |
 | HERE | 0 | the chip's ID, 8 B | 26 B |
+| START | the set's channel | a signature of 4 B, the time to the set's period 4 B | 26 B |
+| CHECK | 0 | a START's | 26 B |
 <!-- /calc -->
 
 **The SYNC's signature** is AES-CCM's tag of 4 B with the set's key over the packet's head, who to
 the state, the nonce the set's address, who, the period, S0 and three zeros, 13 B — the fragment's
 nonce with the period in the count's place and no receiver, the SYNC being everyone's
 ([`COMMANDS.md`](COMMANDS.md), *The frame over ESB*); a Belka drops a SYNC whose signature fails, so
-that no one forges the set's time or its state.
+that no one forges the set's time or its state. A START and a CHECK are signed the same, their
+period in the head (*The set asleep and awake*, below).
 
 **A period of 20 ms, the SYNCs first.** Up to four Povodoks stand round the animal, each sending its
 SYNC in a fixed slot of its own at the period's start — four slots always, a missing Povodok's
 silent. The first Povodok's clock is the set's; the others lock on its SYNC and send theirs from
 their own clocks, the content the first one's, a period later; what the first sends to the Belkas,
 the others repeat in their own slots. **At rest**, nothing recorded and the live view off, the
-Belkas asleep, the SYNCs go in the state's period alone, once a second, and in the periods of a
+Belkas idle between, the SYNCs go in the state's period alone, once a second — asking no item while
+the set sleeps (*The set asleep and awake*, below) — and in the periods of a
 move, the others' too, each in its slot with the first's last content; a Belka counts a SYNC missed
 only where one comes. Each sends its SYNC as one repeating, the first its time comes from named in
 it; of two lower numbers heard in a period the one with the lower first is taken. A Povodok that has
@@ -189,16 +195,18 @@ Povodok has stood under 10 dB for a second and the spare was measured quieter th
 channel by 6 dB or more — a margin low because the units are far finds the two alike, and the set
 stays; the move counted down in the state, 2 and then 1, so that every Belka moves in the same
 period, having heard it in any of eight SYNCs, four Povodoks' in two periods — at rest the 2 said in
-a state's period, so that the Belkas asleep hear it and stay awake for the move; a new spare is
-named after. A Belka that heard none of them, hearing no SYNC after the move, looks for the set on
-the spare channel every other period; failing that, after a second without a SYNC, it listens a
-period on each of the set's other channels in turn, the set's own between each — where another
-Povodok stands up as the first after five seconds — its clock and its record running on meanwhile; a
-Povodok that lost the first tries the spare the same way, and takes over on the set's channel after
-the five seconds. At rest a Belka goes by the state's periods: a SYNC missed there is a second's,
-the set's own heard again in the next, the spare after two missed, the other channels after four,
-one a state's period, the own between, asleep in the periods between; a Belka that never had the
-set's time listens a second on its own channel, then a second on the others, a period each:
+a state's period, so that the Belkas idle hear it and stay awake for the move, and the set asleep
+the Belkas taking the new channel from the next START; a new spare is named after. A Belka that
+heard none of them, hearing no SYNC after the move, looks for the set on the spare channel every
+other period; failing that, after a second without a SYNC, it listens a period on each of the set's
+other channels in turn, the set's own between each — where another Povodok stands up as the first
+after five seconds — its clock and its record running on meanwhile; a Povodok that lost the first
+tries the spare the same way, and takes over on the set's channel after the five seconds. At rest a
+Belka goes by the state's periods: a SYNC missed there is a second's, the set's own heard again in
+the next, the spare after two missed, the other channels after four, one a state's period, the own
+between, idle in the periods between. A Belka switched on listens a second on its own channel, then
+a second on the others, a period each; a SYNC of the set awake keeps it awake, one asking no item,
+or none, puts it to sleep:
 
 <!-- calc:radio-channels -->
 32 Belkas, each measuring a channel a period, go through the set's 39 in 2 periods, 40 ms; a Belka
@@ -215,6 +223,42 @@ again: what no Povodok hears lies in the Belka's memory and comes afterwards, on
 seconds without a SYNC stop the record, a setting, and the Belka's sending; it listens on, and a
 SYNC saying the record runs takes it up again in the same session. Ten seconds leave its clock
 within microseconds of the set's (*The clock loop*), far inside the 36 µs between two slots.
+
+**The set asleep and awake.** A Belka goes the same way every time: switched on, asleep, woken by
+a START, its session set, the record, and back. The live view and the record start only in a set
+awake, never from sleep.
+
+- **Asleep**, a Belka keeps no time: its crystal and its timer stopped, its sensor and its card off
+  ([`FIRMWARE.md`](FIRMWARE.md), *The power*). Once a second it listens half a millisecond on 2480
+  MHz, at the set's address, for a train, and sends nothing.
+- **A START wakes it**: the first Povodok sends a train of 4 s on 2480 MHz, a packet every 160 µs,
+  each naming the period the train ends at, a state's period, the time to that period's start in
+  µs from the packet's own end, and the set's channel in its state. A Belka asleep hears one within
+  a second, keeps its crystal, goes to the set's channel and listens for that period's SYNC as
+  widely as after 4 s without one; from it on the Belka is awake. The first wakes the set so when a
+  phone joins it, and sends a START again before a session is passed on at rest (64/1), so that
+  every unit of the set, asleep or lost, is awake for it.
+- **Awake**, a Belka goes by the SYNCs as above: in every period while the record or the live view
+  runs, at rest in the state's period alone, idle between, its crystal held. The first keeps the
+  set awake while a phone is joined to it, the record runs, ESB has the radio or the search runs,
+  and ten minutes after the last of them; then the set is asleep, its SYNCs at rest asking no item,
+  and a Belka hearing such a SYNC goes asleep — as does one not recording that has heard no SYNC
+  for ten seconds, or for two minutes back from ESB (*The download*, below).
+- **A CHECK** goes every five minutes while the set is asleep: the same train with no channel in
+  it, waking no one, its period the one after a state's period. A Belka asleep takes the set's time
+  from it as from a START and, in the eight periods from that one, listens on 2480 MHz for the
+  first's SYNC, items 1 to 8 asked in turn, and sends its LIVE in its slot after it; then it sleeps
+  again. The first listens in those slots: a Belka not heard is empty or gone. A Belka asleep that
+  hears neither train for 64/1's `off`, 10 minutes by default, switches itself off, so that a set
+  switched off at its Povodoks follows them.
+- **The trains keep to one channel.** A Belka asleep keeps no time and so cannot follow the set's
+  moves: the trains and a CHECK's answers go on 2480 MHz, out of the set's work, beside the
+  search's CALLs at the search's address. A train of 4 s gives each Belka four listenings and a
+  CHECK eight answers, against the noise; the first's SYNC in the state's period goes on the set's
+  channel as ever, the train around it, so that the other Povodoks and the Belkas idle keep it.
+- **A train is signed** as a SYNC is, over its head, the period in it; the time after the
+  signature is outside it, as a SYNC's instant is. A Belka takes a train only with a period above
+  the last it took, so that an old one sent again wakes no one.
 
 **The LIVE**'s body is the steps of the last whole period, 1 or 2 at 50 or 100 Hz, each a quaternion
 of 4 B or a raw step of 12 B; with the live view off, the Belka's state alone. Both come of the step
@@ -375,11 +419,11 @@ every rate; the tables here count them.
 The record stopped, on the table or still on the animal: the Belkas give their records over the
 radio by Nordic's ESB, its own acknowledgements and repeats in the radio, with SMP on it, which asks
 for a file from a given byte ([`COMMANDS.md`](COMMANDS.md)). The SYNCs say it first, bit 14 of the
-set's state for two of the state's periods, so that every Belka hears it, asleep or not; then they
+set's state for two of the state's periods, so that every Belka hears it, idle or not; then they
 pause and ESB has the radio whole, every unit kept on it while packets come to it, and 10 s with
 none bring the set back to its SYNCs. Through a long download the first leaves ESB once a minute,
 for two of the state's periods, and sends its SYNC there, so that a unit back on the SYNCs — done,
-or never asked — hears the set and does not switch itself off. The phone asks once, 64/21, and the
+or never asked — hears the set and does not go asleep. The phone asks once, 64/21, and the
 first Povodok goes round the Belkas, a frame from each in turn, passing every one on as it comes by
 USB or Wi-Fi, both far faster than the set's radio, so that the phone writes the set's one file as
 it goes and waits on nothing; one Belka alone, or one after another, is asked the same way. When the
@@ -447,12 +491,14 @@ The Belka's radio, from the timetable, draws 27–216 µA on average; the proces
 sensor draw the rest.
 <!-- /calc -->
 
-**Asleep** — the live view off and nothing recorded, the radio awake for one period a second
+**Idle**, the set awake at rest, the radio awake for one period a second, the crystal held;
+**asleep**, no time kept, half a millisecond's listening a second and a CHECK every five minutes
 ([`FIRMWARE.md`](FIRMWARE.md), *The power*):
 
 <!-- calc:power-asleep -->
-Asleep, a Belka draws 19–27 µA: the cell's 720 mAh would last 37 months and more, its own
-self-discharge the limit; the board's LDOs, PMIC and Hall switches 11 µA of it.
+Idle, a Belka draws 53–90 µA, the crystal held most of it. Asleep, it draws 20–28 µA: the cell's 720
+mAh would last 36 months and more, its own self-discharge the limit; the board's LDOs, PMIC and Hall
+switches 11 µA of it.
 <!-- /calc -->
 
 ## The reach — rough

@@ -6,7 +6,8 @@ decides."""
 import textwrap
 
 from memory import bytes_a_second
-from params import (AWAKE_S, BELKAS, BOARD_MA, CARD_BIT_S, CARD_BUSY_FACTOR, CARD_IDLE_MA,
+from params import (AWAKE_S, CHECK_ANSWERS, CHECK_EVERY_S, TRAIN_DRIFT_S, TRAIN_LISTEN_S,
+                    TRAIN_S, BELKAS, BOARD_MA, CARD_BIT_S, CARD_BUSY_FACTOR, CARD_IDLE_MA,
                     CARD_WRITE_MA, CELL_MAH, KRYSKA_PER_MAH,
                     KRYSKA_TOP_HZ, KRYSKA_USUAL_HZ, PER_MAH, RAW_HZ, USUAL_HZ, CPU_DUTY, CPU_IDLE_MA, CPU_MA,
                     HFXO_MA, IMU_MA, LED_ASLEEP_DUTY, LED_DUTY, LED_MA, LIVE_HZ, LIVE_OFF_EVERY_S, PERIOD_S,
@@ -106,19 +107,34 @@ def table():
 
 
 def belka_asleep_ma(case):
-    """Asleep (FIRMWARE.md, The power): the live view off, nothing recorded — the radio awake
-    for the state's period once a second, a SYNC heard and the state sent; the sensor's supply
-    off, the card's supply off, the processor idle between; low dark, high a short blink."""
+    """Asleep (PRINCIPLE.md, The set asleep and awake): no time kept, the crystal stopped, the
+    sensor's supply and the card's off; once a second the crystal started and a train listened for;
+    every CHECK the crystal held to the train's end and a LIVE sent in each of the periods after it,
+    its SYNC heard first; low dark, high a short blink."""
+    i = 0 if case == "low" else 1
+    second = TRAIN_LISTEN_S * RX_MA + AWAKE_S[i] * (CPU_MA + HFXO_MA[i])
+    answer = ((RAMP_S + SYNC_GUARD_S + TRAIN_DRIFT_S + air_s(sync_bytes())) * RX_MA +
+              (RAMP_S + air_s(packet_bytes(0))) * TX_MA + AWAKE_S[i] * CPU_MA)
+    check = (TRAIN_S * HFXO_MA[i] + CHECK_ANSWERS * (answer + PERIOD_S * HFXO_MA[i])) / CHECK_EVERY_S
+    return CPU_IDLE_MA + BOARD_MA + second + check + LED_MA * LED_ASLEEP_DUTY[i]
+
+
+def belka_idle_ma(case):
+    """Idle (FIRMWARE.md, The power): the set awake at rest — the radio awake for the state's period
+    once a second, a SYNC heard and the state sent; the sensor's supply off, the card's supply off,
+    the crystal held, the processor idle between; low dark, high a short blink."""
     i = 0 if case == "low" else 1
     radio = ((RAMP_S + SYNC_GUARD_S + air_s(sync_bytes())) * RX_MA +
              (RAMP_S + air_s(packet_bytes(0))) * TX_MA) / LIVE_OFF_EVERY_S
-    awake = AWAKE_S[i] * (CPU_MA + HFXO_MA[i]) / LIVE_OFF_EVERY_S
-    return CPU_IDLE_MA + BOARD_MA + radio + awake + LED_MA * LED_ASLEEP_DUTY[i]
+    awake = AWAKE_S[i] * CPU_MA / LIVE_OFF_EVERY_S
+    return CPU_IDLE_MA + BOARD_MA + HFXO_MA[i] + radio + awake + LED_MA * LED_ASLEEP_DUTY[i]
 
 
 def line_asleep():
     lo, hi = belka_asleep_ma("low"), belka_asleep_ma("high")
-    return textwrap.fill(f"Asleep, a Belka draws {lo * 1e3:.0f}–{hi * 1e3:.0f} µA: the cell's "
+    ilo, ihi = belka_idle_ma("low"), belka_idle_ma("high")
+    return textwrap.fill(f"Idle, a Belka draws {ilo * 1e3:.0f}–{ihi * 1e3:.0f} µA, the crystal held "
+                         f"most of it. Asleep, it draws {lo * 1e3:.0f}–{hi * 1e3:.0f} µA: the cell's "
                          f"{CELL_MAH} mAh would last {CELL_MAH / hi / 24 / 30:.0f} months and more, "
                          f"its own self-discharge the limit; the board's LDOs, PMIC and Hall "
                          f"switches {BOARD_MA * 1e3:.0f} µA of it.", 100,

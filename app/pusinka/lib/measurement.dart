@@ -1,9 +1,9 @@
-/// The measurement's choice (APP.md, What it must do, 5; The menus, 3; the sketch
+/// The measurement (APP.md, What it must do, 5; The menus, 3; the sketch
 /// app/mockups/en/measurement-a-choice.png): the units of the set as tiles, each its place's
-/// code, its kind and number, chosen by a touch — one without a valid calibration never; the
-/// session's settings; the synchronisation, the session sent with the units chosen and their kinds
-/// (64/1), each one shown in step once it has taken it and Povodok hears it (64/14); the start only
-/// then, and the live view after it.
+/// code, its kind and number, every one in the session — one without a valid calibration marked,
+/// the units chosen afterwards in the curves; the session's settings; the synchronisation, the
+/// session sent (64/1), Povodok waking the set with a START first, each unit shown in step once it
+/// has taken it and Povodok hears it (64/14); the start only then, and the live view after it.
 library;
 
 import 'dart:async';
@@ -20,13 +20,9 @@ import 'main.dart';
 
 class MeasurementScreen extends StatefulWidget {
   const MeasurementScreen(
-      {super.key,
-      required this.host,
-      required this.password,
-      required this.client,
-      required this.info});
+      {super.key, required this.host, required this.client, required this.info});
 
-  final String host, password;
+  final String host;
   final SmpClient client;
   final Map<String, Object?> info;
 
@@ -34,20 +30,20 @@ class MeasurementScreen extends StatefulWidget {
   State<MeasurementScreen> createState() => _MeasurementScreenState();
 }
 
-/// What a tile shows of its unit: chosen, free to be, or not to be chosen and why.
-enum TileState { chosen, free, noCalibration, expired, unreachable }
+/// What a tile shows of its unit: in the session and calibrated, in it without a valid
+/// calibration and why, or out of reach.
+enum TileState { inSession, noCalibration, expired, unreachable }
 
-TileState tileState(UnitOnSet u, Set<int> chosen, AppSettings s, int now) {
+TileState tileState(UnitOnSet u, AppSettings s, int now) {
   if (!u.reachable) return TileState.unreachable;
   if (u.calTime == 0) return TileState.noCalibration;
   if (!s.calibrationValid(u.calTime, now)) return TileState.expired;
-  return chosen.contains(u.n) ? TileState.chosen : TileState.free;
+  return TileState.inSession;
 }
 
 class _MeasurementScreenState extends State<MeasurementScreen> {
   List<UnitOnSet>? _units;
   final Map<int, int> _chips = {};       // each unit's chip, for the set's table
-  final Set<int> _chosen = {};
   int _rate = 100, _acc = 16, _gyro = 2000, _hg = 0;
 
   /// The samples a step: ten at 100 Hz and below, so the sensor runs at 500 or 1 000 Hz on the
@@ -95,29 +91,26 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
         }
       }
       belkas.sort();
-      final units = await unitsOnSet(widget.host, widget.password, belkas);
+      final units = await unitsOnSet(widget.client, belkas);
       if (mounted) setState(() => _units = units);
     } on Exception catch (e) {
       if (mounted) setState(() => _trouble = '$e');
     }
   }
 
-  void _touch(UnitOnSet u) {
-    final st = tileState(u, _chosen, settings.value, nowS());
-    if (st != TileState.chosen && st != TileState.free) return;
-    setState(() {
-      st == TileState.chosen ? _chosen.remove(u.n) : _chosen.add(u.n);
-      _sent = false;                     // another choice: the synchronisation again
-    });
-  }
+  /// The units in reach: every one in the session, the whole animal measured.
+  List<UnitOnSet> get _present => [
+        for (final u in _units ?? const <UnitOnSet>[])
+          if (u.reachable) u
+      ];
 
   Future<void> _synchronise() async {
-    final units = {for (final u in _units ?? const <UnitOnSet>[]) u.n: u};
+    final all = _units ?? const <UnitOnSet>[];
     final now = DateTime.now();
     try {
-      // the set's table first, the animal and the units' places, into every unit's file
-      final table = tableOf(settings.value, {for (final n in _chosen) n: _chips[n] ?? 0},
-          kinds: {for (final n in _chosen) n: units[n]?.kind ?? kindBelka});
+      // the set's table first, the animal and every unit's place, into every unit's file
+      final table = tableOf(settings.value, {for (final u in all) u.n: _chips[u.n] ?? 0},
+          kinds: {for (final u in all) u.n: u.kind});
       await writeTable(widget.client, table);
       final session = {
         's': settings.value.nextSession,
@@ -130,13 +123,11 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
         'live': _live.code,
         't': now.microsecondsSinceEpoch,
         'tz': now.timeZoneOffset.inMinutes,
-        ...sessionUnits({for (final n in _chosen) n: units[n]?.kind ?? kindBelka}),
       };
       await widget.client.write(groupStrelka, Strelka.session, body: session);
       // what the live view saved needs, the units' 64/0 and 64/3 read before the start
       _saveHead = LiveSaveHead(session: session, table: tableBodies(table), units: [
-        for (final n in _chosen.toList()..sort())
-          if (units[n] != null) (n, units[n]!.info, units[n]!.cal),
+        for (final u in _present) (u.n, u.info, u.cal),
       ]);
       if (mounted) setState(() => _sent = true);
     } on Exception catch (e) {
@@ -144,21 +135,18 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
     }
   }
 
-  int get _inStep => _view == null ? 0 : inStep(_view!, _chosen);
+  int get _inStep => _view == null ? 0 : inStep(_view!, [for (final u in _present) u.n]);
 
-  /// The chosen units' sensors by 64/0's `sensor`; every unit's while none is chosen.
-  List<int?> get _sensors => [
-        for (final u in _units ?? const <UnitOnSet>[])
-          if (_chosen.isEmpty || _chosen.contains(u.n)) u.info['sensor'] as int?
-      ];
+  /// The units' sensors by 64/0's `sensor`.
+  List<int?> get _sensors => [for (final u in _present) u.info['sensor'] as int?];
 
   List<int> get _accRanges => rangesOfAll(_sensors, accRangesOf);
   List<int> get _gyroRanges => rangesOfAll(_sensors, gyroRangesOf);
 
-  /// The high-g channel's ranges where a chosen unit has the LSM6DSV320X (hgRangesFor).
+  /// The high-g channel's ranges where a unit has the LSM6DSV320X (hgRangesFor).
   List<int> get _hgRanges => hgRangesFor(_sensors);
 
-  /// The settings kept within what the chosen units have: a range one has not back to the nearest
+  /// The settings kept within what the units have: a range one has not back to the nearest
   /// below, the default where none.
   void _fit() {
     int fit(int v, List<int> have, int otherwise) => have.contains(v)
@@ -170,7 +158,7 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
     _gyro = fit(_gyro, _gyroRanges, 2000);
   }
 
-  bool get _canStart => _sent && _chosen.isNotEmpty && _inStep == _chosen.length;
+  bool get _canStart => _sent && _present.isNotEmpty && _inStep == _present.length;
 
   Future<void> _start() async {
     try {
@@ -207,15 +195,12 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
     final units = _units;
     _fit();
     final now = nowS();
-    final usable = units?.where((u) {
-          final st = tileState(u, _chosen, s, now);
-          return st == TileState.chosen || st == TileState.free;
-        }).length ??
-        0;
+    final calibrated =
+        units?.where((u) => tileState(u, s, now) == TileState.inSession).length ?? 0;
     return Scaffold(
       appBar: AppBar(title: Text('${t.menuMeasurement} · ${t.measSession(s.nextSession)}')),
       body: ListView(padding: const EdgeInsets.all(12), children: [
-        Text(t.measChoose, style: const TextStyle(color: Look.yellow)),
+        Text(t.measUnits, style: const TextStyle(color: Look.yellow)),
         const SizedBox(height: 8),
         if (units == null)
           const Center(child: CircularProgressIndicator())
@@ -223,15 +208,15 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
           Text(t.measNone)
         else
           Wrap(spacing: 8, runSpacing: 8, children: [
-            for (final u in units) UnitTile(unit: u, state: tileState(u, _chosen, s, now),
-                onTap: () => _touch(u)),
+            for (final u in units) UnitTile(unit: u, state: tileState(u, s, now)),
           ]),
         const SizedBox(height: 6),
-        Text(t.measChosen(_chosen.length, usable), style: const TextStyle(color: Look.yellow)),
+        Text(t.measCalibrated(calibrated, _present.length),
+            style: const TextStyle(color: Look.yellow)),
         const Divider(),
         _choice<int>(t.measRate, _rate, {for (final r in [50, 100, 200, 500, 1000]) r: '$r Hz'},
             (v) => _rate = v),
-        // the ranges every chosen unit's sensor has; both channels with the low-g at ±16 g at most
+        // the ranges every unit's sensor has; both channels with the low-g at ±16 g at most
         _choice<int>(t.measAcc, _acc,
             {for (final g in _accRanges) if (_hg == 0 || g <= 16) g: '±$g g'}, (v) => _acc = v),
         _choice<int>(t.measGyro, _gyro, {for (final d in _gyroRanges) d: '±$d °/s'},
@@ -270,7 +255,7 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
           color: Look.black,
           padding: const EdgeInsets.all(10),
           child: Text(
-              _sent ? t.measInStep(_inStep, _chosen.length) : t.measSyncFirst,
+              _sent ? t.measInStep(_inStep, _present.length) : t.measSyncFirst,
               style: TextStyle(color: _canStart ? const Color(0xFF55FF55) : Look.yellow)),
         ),
         if (_trouble != null)
@@ -284,7 +269,7 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
           const SizedBox(width: 8),
           Expanded(
               child: FilledButton(
-                  onPressed: _chosen.isEmpty ? null : _synchronise, child: Text(t.measSync))),
+                  onPressed: _present.isEmpty ? null : _synchronise, child: Text(t.measSync))),
           const SizedBox(width: 8),
           Expanded(
               child: FilledButton(
@@ -316,22 +301,21 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
       );
 }
 
-/// A unit's tile: its place's code large, its kind and number, and why it cannot be chosen.
+/// A unit's tile: its place's code large, its kind and number, and what is wrong with it.
 class UnitTile extends StatelessWidget {
-  const UnitTile({super.key, required this.unit, required this.state, required this.onTap});
+  const UnitTile({super.key, required this.unit, required this.state});
 
   final UnitOnSet unit;
   final TileState state;
-  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final code = settings.value.places[unit.n] ?? '--';
     final (bg, fg) = switch (state) {
-      TileState.chosen => (const Color(0xFF00AA00), Look.black),
-      TileState.free => (const Color(0xFFAA0000), Look.white),
-      _ => (const Color(0xFF555555), const Color(0xFFAAAAAA)),
+      TileState.inSession => (const Color(0xFF00AA00), Look.black),
+      TileState.unreachable => (const Color(0xFF555555), const Color(0xFFAAAAAA)),
+      _ => (const Color(0xFFAA0000), Look.white),   // in the session, its calibration marked
     };
     final apart = (unit.tempCenti - unit.calTempCenti).abs() / 100;
     final note = switch (state) {
@@ -340,23 +324,24 @@ class UnitTile extends StatelessWidget {
       TileState.unreachable => t.measUnreachable,
       _ => unit.calTime != 0 && apart > settings.value.tempApartC ? t.measTempApart(apart.round()) : '',
     };
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        width: 120,
-        height: 92,
-        color: bg,
-        padding: const EdgeInsets.all(4),
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Text(code, style: TextStyle(color: fg, fontSize: 26, fontWeight: FontWeight.bold)),
-          Text(unit.name, style: TextStyle(color: fg)),
-          if (note.isNotEmpty)
-            Text(note,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: state == TileState.free ? Look.yellow : fg, fontSize: 11)),
-        ]),
-      ),
+    return Container(
+      width: 120,
+      height: 92,
+      color: bg,
+      padding: const EdgeInsets.all(4),
+      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        Text(code, style: TextStyle(color: fg, fontSize: 26, fontWeight: FontWeight.bold)),
+        Text(unit.name, style: TextStyle(color: fg)),
+        if (note.isNotEmpty)
+          Text(note,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                  color: state == TileState.noCalibration || state == TileState.expired
+                      ? Look.yellow
+                      : fg,
+                  fontSize: 11)),
+      ]),
     );
   }
 }

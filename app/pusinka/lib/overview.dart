@@ -1,7 +1,7 @@
 /// The overview (APP.md, What it must do, 2; The menus, 1; the sketches
 /// app/mockups/en/overview.png and unit.png): the Povodoks, the joined one and those it hears; every
 /// unit of the set, its place's code, kind and number, its state and fault as Povodok has them by
-/// 64/14 once a second, its cell, temperature and card as it says by 64/0 through its port; a
+/// 64/14 once a second, its cell, temperature and card as it says by 64/0 through Povodok; a
 /// touch on a row opens the unit's page: what it says of itself, and a blink, the card erased and
 /// the unit forgotten under the password asked again, the unit switched off.
 library;
@@ -64,13 +64,9 @@ String hexBytes(Object? bytes, {bool reversed = true}) {
 
 class OverviewScreen extends StatefulWidget {
   const OverviewScreen(
-      {super.key,
-      required this.host,
-      required this.password,
-      required this.client,
-      required this.info});
+      {super.key, required this.password, required this.client, required this.info});
 
-  final String host, password;
+  final String password;
   final SmpClient client;
   final Map<String, Object?> info;
 
@@ -108,12 +104,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
       final n = u['n'] as int;
       _infos[n] = null;
       try {
-        final c = await SmpClient.connect(widget.host, port: smpPort + n, password: widget.password);
-        try {
-          _infos[n] = await c.read(groupStrelka, Strelka.info);
-        } finally {
-          c.close();
-        }
+        _infos[n] = await widget.client.toUnit(n).read(groupStrelka, Strelka.info);
       } on Object {
         // out of reach: its row says what 64/14 knows
       }
@@ -183,7 +174,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
     final fault = faultName(t, u['fault'] as int?);
     return DataRow(
       onSelectChanged: (_) => Navigator.of(context).push(MaterialPageRoute<void>(
-          builder: (_) => UnitScreen(host: widget.host, password: widget.password, n: n))),
+          builder: (_) => UnitScreen(client: widget.client, password: widget.password, n: n))),
       cells: [
         DataCell(Text(settings.value.places[n] ?? '--',
             style: const TextStyle(color: Look.yellow, fontWeight: FontWeight.bold))),
@@ -207,9 +198,10 @@ class _OverviewScreenState extends State<OverviewScreen> {
 
 /// A unit's own page: what it says of itself, and what can be done with it.
 class UnitScreen extends StatefulWidget {
-  const UnitScreen({super.key, required this.host, required this.password, required this.n});
+  const UnitScreen({super.key, required this.client, required this.password, required this.n});
 
-  final String host, password;
+  final SmpClient client;       // Povodok's, the unit asked through it
+  final String password;
   final int n;
 
   @override
@@ -226,14 +218,7 @@ class _UnitScreenState extends State<UnitScreen> {
     unawaited(_load());
   }
 
-  Future<T> _with<T>(Future<T> Function(SmpClient c) act) async {
-    final c = await SmpClient.connect(widget.host, port: smpPort + widget.n, password: widget.password);
-    try {
-      return await act(c);
-    } finally {
-      c.close();
-    }
-  }
+  Future<T> _with<T>(Future<T> Function(SmpClient c) act) => act(widget.client.toUnit(widget.n));
 
   Future<void> _load() async {
     try {

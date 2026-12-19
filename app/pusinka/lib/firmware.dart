@@ -34,15 +34,12 @@ class FirmwareScreen extends StatefulWidget {
   const FirmwareScreen(
       {super.key,
       this.client,
-      this.host = '',
-      this.password = '',
       this.dir,
       this.source,
       this.loadRows,
       this.update});
 
-  final SmpClient? client;      // Povodok's
-  final String host, password;
+  final SmpClient? client;      // Povodok's, the units updated through it one at a time
 
   /// For the tests: the phone's folder, the folder fetched from, the units, the update.
   final Directory? dir;
@@ -85,7 +82,7 @@ class _FirmwareScreenState extends State<FirmwareScreen> {
     }
   }
 
-  /// The units: the Belkas of the set by their ports, then Povodok itself.
+  /// The units: the Belkas of the set, asked through Povodok, then Povodok itself.
   Future<List<FirmwareRow>> _readRows() async {
     final c = widget.client!;
     final set = await c.read(groupStrelka, Strelka.set);
@@ -93,7 +90,7 @@ class _FirmwareScreenState extends State<FirmwareScreen> {
       for (final b in set['belkas'] as List<Object?>? ?? const [])
         (b as Map<Object?, Object?>)['n'] as int
     ]..sort();
-    final units = await unitsOnSet(widget.host, widget.password, belkas);
+    final units = await unitsOnSet(c, belkas);
     return [
       for (final u in units) FirmwareRow(u.n, u.info, reachable: u.reachable),
       FirmwareRow(null, await c.read(groupStrelka, Strelka.info)),
@@ -139,13 +136,9 @@ class _FirmwareScreenState extends State<FirmwareScreen> {
 
   Future<void> _give(FirmwareRow r, Uint8List image, void Function(int, int) progress) async {
     if (widget.update != null) return widget.update!(r.n, image, progress);
-    final c = await SmpClient.connect(widget.host,
-        port: smpPort + (r.n ?? 0), password: widget.password);
-    try {
-      await updateUnit(c, image, onProgress: progress);
-    } finally {
-      c.close();
-    }
+    final n = r.n;
+    await updateUnit(n == null ? widget.client! : widget.client!.toUnit(n), image,
+        onProgress: progress);
   }
 
   /// Every unit not on the version, one at a time: the Belkas, then Povodok.

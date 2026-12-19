@@ -114,6 +114,7 @@ static void povodok_sends(struct world *w, int j, const struct frame *f, bool re
 
 	for (unsigned k = 1; k <= NB; k++) {
 		if (w->b_on[k] && w->b_listen[k] == ch && !w->bl[k].asleep && !w->bl[k].esb &&
+		    !w->bl[k].deep &&
 		    chance(w, w->hear_pb[j][k])) {
 			belka_link_heard(&w->bl[k], f, w->rssi_pb[j][k]);
 		}
@@ -507,7 +508,7 @@ static void world_period(struct world *w)
 			continue;
 		}
 		povodok_link_period_begin(&w->pv[j], &w->so[j]);
-		if (w->so[j].send) {
+		if (w->so[j].send && !w->po[j].train) {   /* a train's period: the train alone */
 			f = (struct frame){ .kind = w->so[j].call ? FRAME_CALL : FRAME_SYNC,
 					    .root = w->so[j].root,
 					    .sender = WHO_POVODOK, .number = (uint8_t)j,
@@ -542,6 +543,7 @@ static void world_period(struct world *w)
 				    .body_len = live_body_bytes(S0_HIGH(w->lv[k].s0)) };
 		for (int j = 0; j < (int)NP; j++) {
 			if (w->p_on[j] && w->p_listen[j] == w->b_listen[k] && !w->pv[j].esb &&
+			    !w->po[j].train &&
 			    chance(w, w->hear_pb[j][k])) {
 				w->heard_by[j][k] = true;
 				povodok_link_heard(&w->pv[j], &f, w->rssi_pb[j][k]);
@@ -694,6 +696,8 @@ static void povodok_boot(struct world *w, int j, uint8_t channel)
 	for (unsigned k = 1; k <= SET_BELKAS; k++) {
 		povodok_link_take(&w->pv[j], (uint8_t)k, 0x100u + k);
 	}
+	povodok_link_wake(&w->pv[j]);    /* the set awake ten minutes, as a phone joined keeps it */
+	memset(&w->po[j], 0, sizeof(w->po[j]));
 	w->p_on[j] = true;
 	w->p_listen[j] = channel;
 }

@@ -73,7 +73,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get measChoose => 'Unidades: escolha com um toque';
+  String get measUnits => 'Unidades: todas na sessão, escolhidas depois nas curvas';
 
   @override
   String get measNote => 'Nota: o lugar, o animal, o que aconteceu';
@@ -82,8 +82,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get measNone => 'Nenhuma unidade do conjunto ouvida ainda.';
 
   @override
-  String measChosen(int chosen, int all) {
-    return 'Escolhidas $chosen de $all';
+  String measCalibrated(int n, int all) {
+    return 'Calibradas $n de $all';
   }
 
   @override
@@ -124,7 +124,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String measInStep(int n, int all) {
-    return 'Sincronia: $n de $all escolhidas em sincronia';
+    return 'Sincronia: $n de $all em sincronia';
   }
 
   @override
@@ -187,6 +187,19 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get setLost => 'A conexão com o Povodok foi perdida';
+
+  @override
+  String get setAwake => 'a tela do telefone enquanto conectado';
+
+  @override
+  String get awakeOn => 'sempre ligada';
+
+  @override
+  String get awakeOff => 'pode apagar';
+
+  @override
+  String get setAwakeNote =>
+      'Com a tela apagada o telefone se cala: o Povodok o solta após 3 s; depois, conecte-se de novo.';
 
   @override
   String get setPower => 'potência do rádio';

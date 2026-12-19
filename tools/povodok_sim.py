@@ -1,13 +1,14 @@
 """Černuška: a Povodok and its set simulated on a computer, for the application to be written against
-before a board exists: SMP over TCP as COMMANDS.md and PHONE.md have it — port 1337 Povodok's own,
-1337 + n the Belka numbered n, every connection beginning with the lock; Strelka's group 64 whole,
-the system group's echo, parameters and information, the images' state, and on a Belka's ports
-the files' group, giving a record built by strelka_record.py, so that a download is checked to
+before a board exists: SMP over TCP as COMMANDS.md and PHONE.md have it — port 1337 the one,
+Povodok's own frames and a unit's in 64/27, one phone at a time beginning with the lock and let
+go after 3 s without a frame; Strelka's
+group 64 whole, the system group's echo, parameters and information, the images' state, and to a
+Belka the files' group, giving a record built by strelka_record.py, so that a download is checked to
 the byte; and the live view's messages a period over UDP (live_view.py), a made-up motion in them,
 to the address the application's connection came from. What is simulated here is the talk, not
 the radio: the Belkas answer at once, their records are made up, the time is the computer's.
 
-    python3 tools/povodok_sim.py                  # 127.0.0.1, ports 1337 and 1338–1341, four Belkas
+    python3 tools/povodok_sim.py                  # 127.0.0.1, ports 1337 and 1401, four Belkas
     python3 tools/povodok_sim.py --host 0.0.0.0 --belkas 8 --password strelka1
 
 The password is strelka1 unless given; the factory one of the firmware is the same.
@@ -41,7 +42,9 @@ import test_cal  # noqa: E402
 FW = (0, 8, 0)
 BUILD = b"\x00\x00\x00\x00"
 PERIOD_S = 0.02
-LIVE_QUIET_S = 3                   # the live view stops after the phone is this long silent
+QUIET_S = smp.QUIET_S              # the phone this long silent is let go: its live view stops,
+                                   # its connection closed (PHONE.md, The link)
+LOCK_S = 5                         # a connection that has not passed the lock by then is let go
 FS_ERR_FILE_NOT_FOUND = 3          # Zephyr's fs_mgmt.h
 FS_ERR_OFFSET_LARGER = 12
 DL_CHUNK = 1024                    # bytes a download answer carries, under a frame of 2 048
@@ -110,13 +113,6 @@ class Images:
         if self.pending and self.whole():
             self.fw = tuple(int(x) for x in strelka_images.version_of(bytes(self.slot)).split("."))
             self.slot, self.length, self.pending = bytearray(), 0, False
-
-
-def chosen(cfg):
-    """The session's units from 64/1, each unit's number and kind; None, every unit chosen."""
-    if "units" not in cfg:
-        return None
-    return rec.units_of(cfg["units"], cfg.get("kinds", bytes(16)))
 
 
 # a unit's settings as firmware/common/unit_table.c has them: the name, the unit, the limits, the
@@ -231,11 +227,10 @@ class Povodok:
         self.search_started = 0.0
         self.period0 = time.monotonic()
         self.record_started = None
-        self.on_set_changed = lambda: None
         self.phone = None               # (address, port) the live view goes to: the last
-                                        # connection on Povodok's port that passed the lock
+                                        # connection that passed the lock
         self.phone_seen = 0.0           # when a frame last came from it: the live view goes
-                                        # while it is under LIVE_QUIET_S (COMMANDS.md, 64/14)
+                                        # while it is under QUIET_S (COMMANDS.md, 64/14)
 
     def period(self):
         return int((time.monotonic() - self.period0) / PERIOD_S)
@@ -257,9 +252,7 @@ class Povodok:
         if body["acc"] not in ACC_RANGES or body["gyro"] not in GYRO_RANGES or \
                 body["live"] not in (0, 1, 2, 4, 5) or not 1 <= body["n"] <= 10 or \
                 (body["rate"] >= 4000 and body["n"] != 1) or body["rate"] < 1 or \
-                body.get("stop", 10) < 1 or body.get("off", 600) < 1 or \
-                ("kinds" in body and "units" not in body) or \
-                len(body.get("units", bytes(8))) != 8 or len(body.get("kinds", bytes(16))) != 16:
+                body.get("stop", 10) < 1 or body.get("off", 600) < 1:
             raise smp.SmpError(smp.INVAL)
         self.session = dict(body)
         for b in self.belkas.values():
@@ -269,18 +262,12 @@ class Povodok:
         self.live = body["live"]
         return {}
 
-    def aside(self, n):
-        """A Belka not among the session's units: it neither records nor sends the live view."""
-        units = chosen(self.session)
-        return units is not None and n not in units
-
     def record(self, run):
         if run and not self.record_on:
             self.record_on = True
             self.record_started = self.period() + 1
             for b in self.belkas.values():
-                if not self.aside(b.n):
-                    b.state = BELKA_STATE["recording"]
+                b.state = BELKA_STATE["recording"]   # every unit of the set records
         elif not run and self.record_on:
             self.record_on = False
             for b in self.belkas.values():
@@ -313,10 +300,9 @@ class Povodok:
         if chip not in self.found:
             raise smp.SmpError(smp.NOENT)
         self.belkas[n] = Belka(n, chip)
-        if self.record_on and not self.aside(n):
+        if self.record_on:
             self.belkas[n].state = BELKA_STATE["recording"]
         del self.found[chip]
-        self.on_set_changed()
         return {}
 
     def set_view(self):
@@ -355,7 +341,6 @@ class Povodok:
         if n not in self.belkas:
             raise smp.SmpError(smp.NOENT)
         del self.belkas[n]
-        self.on_set_changed()
         return {}
 
     def start_fetch(self, body):
@@ -445,8 +430,8 @@ class Povodok:
         t = period / 50.0
         belkas = []
         for b in sorted(self.belkas.values(), key=lambda b: b.n):
-            if not b.reachable or (self.aside(b.n) and period % 50 != 0):
-                continue                 # a Belka aside: once a second, as at rest
+            if not b.reachable:
+                continue
             steps = []
             for k in range(live_view.STEPS[code]):
                 tt = t + k / (100.0 if code in (2, 5) else 50.0)
@@ -474,12 +459,19 @@ def as_bool(v):
 
 
 class Connection(socketserver.BaseRequestHandler):
-    """One TCP connection: the stream cut into frames, the lock, the answers."""
+    """The phone's TCP connection, one at a time: the stream cut into frames, the lock, the
+    answers; a second refused while it stands, the phone let go after QUIET_S without a frame."""
 
     def handle(self):
+        server = self.server
+        with server.place:
+            if server.phone is not None:
+                return                                  # the phone's place taken: refused
+            server.phone = self
         stream = smp.Stream()
         self.open, self.nonce, self.fresh = False, None, False
-        self.request.settimeout(600)
+        self.request.settimeout(QUIET_S)
+        came = time.monotonic()
         try:
             while True:
                 data = self.request.recv(4096)
@@ -487,12 +479,17 @@ class Connection(socketserver.BaseRequestHandler):
                     return
                 for fr in stream.feed(data):
                     answer = self.answer(fr)
-                    if self.open and self.server.belka_n is None:
+                    if self.open:
                         self.server.sim.phone_seen = time.monotonic()
                     if answer:
                         self.request.sendall(answer)
+                if not self.open and time.monotonic() - came > LOCK_S:
+                    return
         except (ConnectionError, socket.timeout, ValueError):
             return
+        finally:
+            with server.place:
+                server.phone = None
 
     def answer(self, fr):
         op, version, _, length, group, seq, cmd = smp.parse_header(fr)
@@ -508,13 +505,11 @@ class Connection(socketserver.BaseRequestHandler):
         except (ValueError, cbor2.CBORDecodeError):
             return smp.frame(rsp_op, group, seq, cmd, {"rc": smp.INVAL})
         try:
+            if group == smp.GROUP_STRELKA and cmd == smp.UNIT:
+                result = self.unit(op, body)
+                return smp.frame(rsp_op, group, seq, cmd, result)
             if not (group == smp.GROUP_STRELKA and cmd == smp.AUTH):
-                # 64/5 and 64/7 only as the next frame after the lock written again, which every
-                # other frame spends (COMMANDS.md, The lock)
-                fresh, self.fresh = self.fresh, False
-                if not self.open or (group == smp.GROUP_STRELKA and
-                                     cmd in (smp.CARD, smp.FORGET) and not fresh):
-                    raise smp.SmpError(smp.ACCESS)
+                self.passes(group, cmd)
             result = self.dispatch(op, group, cmd, body)
         except smp.SmpError as e:
             result = {"rc": e.rc} if e.group is None else {"err": {"group": e.group, "rc": e.rc}}
@@ -522,33 +517,74 @@ class Connection(socketserver.BaseRequestHandler):
             result = {"rc": smp.INVAL}
         return smp.frame(rsp_op, group, seq, cmd, result)
 
+    def passes(self, group, cmd):
+        """The lock: 64/5 and 64/7 only as the next frame after the lock written again, which
+        every other frame spends (COMMANDS.md, The lock)."""
+        fresh, self.fresh = self.fresh, False
+        if not self.open or (group == smp.GROUP_STRELKA and cmd in (smp.CARD, smp.FORGET) and
+                             not fresh):
+            raise smp.SmpError(smp.ACCESS)
+
+    def unit(self, op, body):
+        """64/27: the unit's frame taken out, judged by the lock as it would be alone and by the
+        service mode, and answered as she answers it, her answer whole in {f}; Povodok's own
+        refusals in 64/27's answer (COMMANDS.md, A unit through Povodok)."""
+        sim = self.server.sim
+        if not self.open:
+            self.fresh = False
+            raise smp.SmpError(smp.ACCESS)
+        if op != smp.OP_WRITE:
+            raise smp.SmpError(smp.NOTSUP)
+        n, f = body.get("n"), body.get("f")
+        if not isinstance(n, int) or not 1 <= n <= 63 or not isinstance(f, bytes) or \
+                not 8 <= len(f) <= smp.FRAME_MAX:
+            self.fresh = False
+            raise smp.SmpError(smp.INVAL)
+        i_op, i_version, _, i_len, i_group, i_seq, i_cmd = smp.parse_header(f)
+        if 8 + i_len != len(f) or i_op not in (smp.OP_READ, smp.OP_WRITE) or \
+                (i_group == smp.GROUP_STRELKA and i_cmd == smp.AUTH):
+            self.fresh = False
+            raise smp.SmpError(smp.INVAL)
+        self.passes(i_group, i_cmd)
+        if not sim.service and i_group == smp.GROUP_STRELKA and \
+                i_cmd in (smp.CARD, smp.FORGET, smp.KEY, smp.JOIN):
+            raise smp.SmpError(smp.BAD_STATE)           # a setting: the service mode's alone
+        b = sim.belkas.get(n)
+        if b is None or not b.reachable:
+            raise smp.SmpError(smp.STRELKA_UNREACHABLE, smp.GROUP_STRELKA)
+        i_rsp = smp.OP_READ_RSP if i_op == smp.OP_READ else smp.OP_WRITE_RSP
+        if i_version > smp.VERSION:                     # she answers it herself
+            return {"f": smp.frame(i_rsp, i_group, i_seq, i_cmd, {"rc": smp.TOO_NEW}, i_version)}
+        try:
+            i_body = cbor2.loads(f[8:]) if i_len else {}
+            if not isinstance(i_body, dict):
+                raise smp.SmpError(smp.INVAL)
+            with sim.lock:
+                result = self.belka_command(b, i_op, i_group, i_cmd, i_body)
+        except smp.SmpError as e:
+            result = {"rc": e.rc} if e.group is None else {"err": {"group": e.group, "rc": e.rc}}
+        except (KeyError, TypeError, ValueError, cbor2.CBORDecodeError):
+            result = {"rc": smp.INVAL}
+        return {"f": smp.frame(i_rsp, i_group, i_seq, i_cmd, result, i_version)}
+
     def dispatch(self, op, group, cmd, body):
-        sim, belka = self.server.sim, self.server.belka_n
+        sim = self.server.sim
         read = op == smp.OP_READ
         if group == smp.GROUP_STRELKA and cmd == smp.AUTH:
             if read:
                 self.nonce = os.urandom(16)
-                self.key = sim.identity              # Povodok's own key, on every port
+                self.key = sim.identity              # Povodok's own key, on every connection
                 pub = self.key.public_key().public_bytes(serialization.Encoding.Raw,
                                                          serialization.PublicFormat.Raw)
                 return {"nonce": self.nonce, "pub": pub}
             self.fresh = False
             self.check_mac(body)
             self.open = self.fresh = True
-            if belka is None:
-                sim.phone = (self.client_address[0], self.server.server_address[1])
+            sim.phone = (self.client_address[0], self.server.server_address[1])
             return {}
-        if not sim.service and group == smp.GROUP_STRELKA and (
-                (belka is None and cmd in (smp.FORGET, smp.SEARCH, smp.TAKE, smp.DROP,
-                                           smp.PASSWORD, smp.GIVE) and op == smp.OP_WRITE) or
-                (belka is not None and cmd in (smp.CARD, smp.FORGET, smp.KEY, smp.JOIN))):
+        if not sim.service and group == smp.GROUP_STRELKA and op == smp.OP_WRITE and \
+                cmd in (smp.FORGET, smp.SEARCH, smp.TAKE, smp.DROP, smp.PASSWORD, smp.GIVE):
             raise smp.SmpError(smp.BAD_STATE)           # a setting: the service mode's alone
-        if belka is not None:
-            b = sim.belkas.get(belka)
-            if b is None or not b.reachable:
-                raise smp.SmpError(smp.STRELKA_UNREACHABLE, smp.GROUP_STRELKA)
-            with sim.lock:
-                return self.belka_command(b, op, group, cmd, body)
         with sim.lock:
             return self.povodok_command(op, group, cmd, body)
 
@@ -605,7 +641,6 @@ class Connection(socketserver.BaseRequestHandler):
             sim.belkas.clear()
             sim.password_hash = sim.factory_hash        # the factory settings
             sim.identity = X25519PrivateKey.generate()  # and a key of its own anew
-            sim.on_set_changed()
             return {}
         if cmd == smp.GIVE and not read:
             from cryptography.hazmat.primitives.ciphers.aead import AESCCM
@@ -739,7 +774,6 @@ class Connection(socketserver.BaseRequestHandler):
             return {}
         if cmd == smp.FORGET and not read:
             del self.server.sim.belkas[b.n]
-            self.server.sim.on_set_changed()
             return {}
         if cmd == smp.TABLE and not read:
             return self.server.sim.table_piece(body)
@@ -834,24 +868,22 @@ class Server(socketserver.ThreadingTCPServer):
     allow_reuse_address = True
     daemon_threads = True
 
-    def __init__(self, address, sim, belka_n):
-        self.sim, self.belka_n = sim, belka_n
+    def __init__(self, address, sim):
+        self.sim = sim
+        self.place = threading.Lock()                   # the phone's one place
+        self.phone = None
         super().__init__(address, Connection)
 
 
 class Simulator:
-    """Povodok's port and one for each Belka in the set, opened and closed as the set changes;
-    the live view's messages a period over UDP to the phone that passed the lock, to the port
-    number Povodok's own TCP port has."""
+    """Povodok's port, the download's beside it, and the live view's messages a period over UDP
+    to the phone that passed the lock, to the port number Povodok's own TCP port has."""
 
     def __init__(self, host="127.0.0.1", base=smp.PORT, belkas=4, password=b"strelka1"):
         self.host, self.base = host, base
         self.sim = Povodok(belkas, password)
-        self.servers = {}
-        self.threads = {}
-        self.sim.on_set_changed = self.sync_ports
-        self.open_port(None)
-        self.sync_ports()
+        self.server = Server((host, base), self.sim)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.stream = StreamServer((host, base + smp.FETCH_PORT - smp.PORT), self.sim)
         threading.Thread(target=self.stream.serve_forever, daemon=True).start()
         self.running = True
@@ -867,7 +899,7 @@ class Simulator:
                 last = period
                 phone = self.sim.phone
                 if phone is not None and not self.sim.service and \
-                        time.monotonic() - self.sim.phone_seen <= LIVE_QUIET_S:
+                        time.monotonic() - self.sim.phone_seen <= QUIET_S:
                     with self.sim.lock:
                         messages = self.sim.live_messages(period)
                     for m in messages:
@@ -877,46 +909,28 @@ class Simulator:
                             pass
             time.sleep(0.005)
 
-    def open_port(self, belka_n):
-        port = self.base + (belka_n or 0)
-        server = Server((self.host, port), self.sim, belka_n)
-        thread = threading.Thread(target=server.serve_forever, daemon=True)
-        thread.start()
-        self.servers[belka_n] = server
-        self.threads[belka_n] = thread
-
-    def sync_ports(self):
-        wanted = set(self.sim.belkas)
-        for n in list(self.servers):
-            if n is not None and n not in wanted:
-                self.servers.pop(n).shutdown()
-        for n in wanted - set(self.servers):
-            self.open_port(n)
-
     def close(self):
         self.running = False
         self.udp.close()
         self.stream.shutdown()
         self.stream.server_close()
-        for server in list(self.servers.values()):
-            server.shutdown()
-            server.server_close()
-        self.servers.clear()
+        self.server.shutdown()
+        self.server.server_close()
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--host", default="127.0.0.1")
-    parser.add_argument("--port", type=int, default=smp.PORT, help="Povodok's; the Belkas' follow")
+    parser.add_argument("--port", type=int, default=smp.PORT,
+                        help="Povodok's; the download's 64 above it")
     parser.add_argument("--belkas", type=int, default=4)
     parser.add_argument("--password", default="strelka1")
     parser.add_argument("--face-s", type=float, default=5.0, help="a face's time in 64/22")
     args = parser.parse_args()
     sim = Simulator(args.host, args.port, args.belkas, args.password.encode("utf-8"))
     sim.sim.face_s = args.face_s
-    print("Povodok on %s:%d, the Belkas 1–%d on %d–%d; the password %r" %
-          (args.host, args.port, args.belkas, args.port + 1, args.port + args.belkas,
-           args.password))
+    print("Povodok on %s:%d, the Belkas 1–%d through it by 64/27, the download on %d; the "
+          "password %r" % (args.host, args.port, args.belkas, args.port + 64, args.password))
     try:
         while True:
             time.sleep(1)

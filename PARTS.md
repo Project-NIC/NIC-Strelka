@@ -212,9 +212,10 @@ SLVSET3D:
   and its own draw is a tenth of a microampere. Its cost: a coil switching beside the two radios,
   kept off the module by FB2 and C11 as Fanstel asks ([`BOARD.md`](BOARD.md), *Povodok*), and
   some 21 mm² with its parts; the PMIC's own bucks give 200 mA, under the Wi-Fi's peaks.
-- **The unit asleep**, the radio awake for one period a second, the sensor's supply off and the
-  processor idle between ([`FIRMWARE.md`](FIRMWARE.md), *The power*): a Belka some 19–27 µA
-  ([`PRINCIPLE.md`](PRINCIPLE.md), *The current*), of which the board's own, U5, U6 off, the PMIC
+- **The unit asleep**, no time kept, the radio listening half a millisecond a second, the sensor's
+  supply off and the processor idle between ([`FIRMWARE.md`](FIRMWARE.md), *The power*): a Belka
+  some 20–28 µA ([`PRINCIPLE.md`](PRINCIPLE.md), *The current*), of which the board's own, U5,
+  U6 off, the PMIC
   and the two Hall switches, some 10.6 µA ([`BOARD.md`](BOARD.md), *The Belka*); Povodok's Wi-Fi off
   behind the module's own switch, Toshiba's TCK127BG, 3 nA (its sheet, the standby current). Fanstel
   measured its BM20E and BM20XE at 6.1–7.3 µA idle (the BM20C specification, *Power consumption*),

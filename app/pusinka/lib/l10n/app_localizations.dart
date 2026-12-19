@@ -228,11 +228,11 @@ abstract class AppLocalizations {
   /// **'Session {s}'**
   String measSession(int s);
 
-  /// No description provided for @measChoose.
+  /// No description provided for @measUnits.
   ///
   /// In en, this message translates to:
-  /// **'Units: choose by a touch'**
-  String get measChoose;
+  /// **'Units: every one in the session, chosen afterwards in the curves'**
+  String get measUnits;
 
   /// No description provided for @measNote.
   ///
@@ -246,11 +246,11 @@ abstract class AppLocalizations {
   /// **'No unit of the set heard yet.'**
   String get measNone;
 
-  /// No description provided for @measChosen.
+  /// No description provided for @measCalibrated.
   ///
   /// In en, this message translates to:
-  /// **'Chosen {chosen} of {all}'**
-  String measChosen(int chosen, int all);
+  /// **'Calibrated {n} of {all}'**
+  String measCalibrated(int n, int all);
 
   /// No description provided for @measRate.
   ///
@@ -327,7 +327,7 @@ abstract class AppLocalizations {
   /// No description provided for @measInStep.
   ///
   /// In en, this message translates to:
-  /// **'Synchro: {n} of {all} chosen in step'**
+  /// **'Synchro: {n} of {all} in step'**
   String measInStep(int n, int all);
 
   /// No description provided for @measSync.
@@ -443,6 +443,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The connection to Povodok is lost'**
   String get setLost;
+
+  /// No description provided for @setAwake.
+  ///
+  /// In en, this message translates to:
+  /// **'the phone\'s screen while joined'**
+  String get setAwake;
+
+  /// No description provided for @awakeOn.
+  ///
+  /// In en, this message translates to:
+  /// **'kept on'**
+  String get awakeOn;
+
+  /// No description provided for @awakeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'may go off'**
+  String get awakeOff;
+
+  /// No description provided for @setAwakeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'With the screen off the phone falls silent: Povodok lets it go after 3 s, then join again.'**
+  String get setAwakeNote;
 
   /// No description provided for @setPower.
   ///

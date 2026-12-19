@@ -1,13 +1,16 @@
-/* NIC-Strelka — SMP over TCP on Povodok: a transport of MCUmgr's for Povodok's own port, the
- * Belkas' ports bridged to the link, the lock on every connection (smp_tcp.h). One thread polls
- * the listening sockets and the connections; a whole frame cut from a stream goes to MCUmgr in a
- * net_buf whose user data names the connection and its generation, and MCUmgr's answer comes back
- * through `output` to that connection — one request in flight a connection, the stream read no
- * further until the answer has gone, so that a frame pipelined behind the lock's own is judged
- * after it. The connections' table is under one mutex, since the TCP thread, MCUmgr's work queue
- * and the link's thread all reach it; no send waits under it — a socket that will not take the
- * bytes within its time is closed, so that a phone gone quiet holds nothing else up. Built
- * against nRF Connect SDK v3.4.0, not run on hardware. */
+/* NIC-Strelka — SMP over TCP on Povodok: a transport of MCUmgr's for Povodok's own frames, a
+ * unit's in 64/27 bridged to the link, the lock on the connection (smp_tcp.h). One phone at a
+ * time: a second connection while it stands is refused. One thread polls the listening socket and
+ * the phone's connection; a whole frame of Povodok's own goes to MCUmgr in a net_buf whose user
+ * data names the connection and its generation, and MCUmgr's answer comes back through `output`
+ * — one such request in flight, the stream read no further until its answer has gone, so that a
+ * frame pipelined behind the lock's own is judged after it. A unit's frame is judged as it is
+ * read and queued, 16 kB, the units asked one at a time and the stream read on meanwhile. The
+ * phone silent for 3 s while Povodok owes it no answer is let go: it reads 64/14 once a second
+ * when it has nothing else to ask. The table is under one mutex, since the TCP thread, MCUmgr's
+ * work queue and the link's thread all reach it; no send waits under it — a socket that will not
+ * take the bytes within its time is closed. Built against nRF Connect SDK v3.4.0, not run on
+ * hardware. */
 #include <errno.h>
 #include <string.h>
 #include <zephyr/kernel.h>
@@ -25,34 +28,41 @@
 
 LOG_MODULE_REGISTER(smp_tcp, LOG_LEVEL_INF);
 
-#define CONNS      8                      /* connections at once, every port together */
-#define LISTENERS  (1 + STRELKA_BELKAS_MAX)
+#define CONNS      1                      /* the phone, one at a time */
 #define BACKLOG    2
 #define SEND_MS    1000                   /* an answer's time to go: a peer slower is dropped */
-#define IDLE_S     120                    /* a connection without a frame that long is closed */
-#define KEEP_IDLE_S 60                    /* TCP's keep-alive: after 60 s idle, every 10 s, 3 */
-#define KEEP_INTVL_S 10
-#define KEEP_CNT   3
-#define LIVE_QUIET_MS 3000                /* the live view stops after the phone is this long
-					   * silent; it reads 64/14 once a second (COMMANDS.md) */
+#define QUIET_MS   3000                   /* the phone this long without a frame, owed no answer,
+					   * is let go: its live view stops, its connection closed;
+					   * it reads 64/14 once a second (COMMANDS.md) */
+#define LOCK_MS    5000                   /* a connection that has not passed the lock by then is
+					   * let go, so that no stranger holds the one place */
+#define QUEUE_BYTES 16384                 /* the units' frames waiting, 64/27's whole */
+#define ROOM_TO_READ (2u * SMP_UNIT_FRAME_MAX + 512u)  /* what one read can complete */
 #define HELD_BYTES 48                     /* a wrong MAC's answer, held for its delay */
 
 struct conn {
 	int sock;                         /* -1 free */
 	uint16_t gen;                     /* one up each time the slot is taken: a late answer to
 					   * a connection gone finds another generation */
-	uint8_t belka;                    /* 0 Povodok's own port, else the Belka's number */
-	bool in_flight;                   /* a request handed on, its answer not yet gone */
+	uint8_t unit;                     /* the unit whose answer is awaited, 0 none */
+	bool in_flight;                   /* Povodok's own request handed on, or a wrong MAC's
+					   * answer held: nothing read meanwhile */
 	struct net_sockaddr_in peer;      /* where it came from */
 	uint32_t opened;                  /* the count when it passed the lock; 0 not yet */
+	int64_t accepted;                 /* when it came */
 	int64_t last_frame;               /* when its last whole frame came */
+	int64_t answered;                 /* when Povodok last answered it: its silence counted from
+					   * this or its last frame, the later */
 	int64_t flight_until;             /* a bridged request's deadline */
-	struct smp_head flight_head;      /* the bridged request's header, for its timeout */
+	struct smp_head flight_head;      /* 64/27's header, for its answer and its timeout */
+	struct smp_head flight_inner;     /* the unit's frame's: her answer is known by it */
 	uint8_t held[HELD_BYTES];         /* a wrong MAC's answer, sent at held_until: this */
 	uint8_t held_len;                 /* connection waits alone, nothing read on it meanwhile */
 	int64_t held_until;
 	struct smp_stream stream;
 	struct smp_lock lock;
+	size_t queued;                    /* the units' frames waiting, whole, one after another */
+	uint8_t queue[QUEUE_BYTES];
 };
 
 struct tag {                              /* a net_buf's user data: 2 of the 4 B */
@@ -63,9 +73,9 @@ BUILD_ASSERT(sizeof(struct tag) <= CONFIG_MCUMGR_TRANSPORT_NETBUF_USER_DATA_SIZE
 	     "the connection's tag fits the net_buf's user data");
 
 static struct conn conns[CONNS];
-static int listeners[LISTENERS];          /* [0] Povodok's, [n] the Belka's; -1 closed */
-static bool wanted[LISTENERS];
-static struct k_mutex lock;               /* conns[], the listeners' wants */
+static int listener = -1;                 /* port 1337's; -1 not yet open */
+static struct k_mutex lock;               /* conns[] */
+static uint8_t wrapped[SMP_UNIT_FRAME_MAX]; /* a unit's answer in 64/27's, under the mutex */
 static uint32_t opened_count;             /* connections that passed the lock, so far */
 static uint8_t wrong_run;                 /* wrong MACs in a row, every connection together:
 					   * the next is answered after 1 s, 2, 4 … 32 */
@@ -125,15 +135,15 @@ static bool send_all(int sock, const uint8_t *data, size_t len, int ms)
 	return true;
 }
 
-/* under the mutex: the phone's address for the live view, the latest connection on Povodok's
- * own port that passed the lock */
+/* under the mutex: the phone's address for the live view, the latest connection that passed
+ * the lock */
 static void phone_update(void)
 {
 	struct conn *latest = NULL;
 	k_spinlock_key_t key;
 
 	for (unsigned k = 0; k < CONNS; k++) {
-		if (conns[k].sock >= 0 && conns[k].belka == 0 && conns[k].opened &&
+		if (conns[k].sock >= 0 && conns[k].opened &&
 		    (latest == NULL || conns[k].opened > latest->opened)) {
 			latest = &conns[k];
 		}
@@ -161,6 +171,13 @@ static void frame_seen(struct conn *c)
 	k_spin_unlock(&phone_lock, key);
 }
 
+/* under the mutex: Povodok's own answer gone, the stream read again */
+static void read_again(struct conn *c)
+{
+	c->in_flight = false;
+	c->answered = k_uptime_get();
+}
+
 /* under the mutex: the lock passed on a connection, noted when its answer goes out */
 static void note_opened(struct conn *c)
 {
@@ -177,6 +194,8 @@ static void close_conn(struct conn *c)
 		zsock_close(c->sock);
 		c->sock = -1;
 		c->in_flight = false;
+		c->unit = 0;
+		c->queued = 0;
 		c->held_len = 0;
 		strelka_x25519_end(&c->lock.pair);   /* a lock begun and never answered */
 		phone_update();
@@ -227,7 +246,7 @@ static int output(struct net_buf *nb)
 		ok = send_all(sock, nb->data, nb->len, SEND_MS);
 		k_mutex_lock(&lock, K_FOREVER);
 		if (conns[t.idx].sock == sock && conns[t.idx].gen == t.gen) {
-			conns[t.idx].in_flight = false;
+			read_again(&conns[t.idx]);
 			if (ok) {
 				note_opened(&conns[t.idx]);
 			} else {
@@ -270,13 +289,98 @@ static bool answer_error(struct conn *c, const uint8_t *out, size_t n)
 		close_conn(c);
 		return false;
 	}
+	c->answered = k_uptime_get();
 	return true;
 }
 
+/* 64/27, a unit's frame, under the mutex: the lock open; the unit's frame judged by the lock
+ * as it would be alone — 64/5 and 64/7 only right after the lock was written again — and by
+ * the service mode as it is read, then queued for the link (`dispatch`). False as on_frame's */
+static bool on_unit(struct conn *c, const uint8_t *frame, size_t len, const struct smp_head *h)
+{
+	const uint8_t *f;
+	size_t flen, n;
+	uint8_t unit, out[32];
+	struct smp_head inner;
+	bool bad;
+
+	if (!c->lock.open) {
+		c->lock.fresh = false;
+		n = smp_error_frame(out, sizeof(out), h, SMP_ERR_ACCESS);
+		return answer_error(c, out, n);
+	}
+	if (h->op != SMP_OP_WRITE) {
+		n = smp_error_frame(out, sizeof(out), h, SMP_ERR_NOTSUP);
+		return answer_error(c, out, n);
+	}
+	bad = !smp_unit_read(frame + SMP_HDR_BYTES, h->len, &unit, &f, &flen);
+	if (!bad) {
+		smp_head_read(f, &inner);
+		bad = (inner.op != SMP_OP_READ && inner.op != SMP_OP_WRITE) ||
+		      (inner.group == SMP_GROUP_STRELKA && inner.id == CMD_AUTH);  /* the lock's */
+	}
+	if (bad) {
+		c->lock.fresh = false;
+		n = smp_error_frame(out, sizeof(out), h, SMP_ERR_INVAL);
+		return answer_error(c, out, n);
+	}
+	if (!smp_lock_passes(&c->lock, &inner)) {
+		n = smp_error_frame(out, sizeof(out), h, SMP_ERR_ACCESS);
+		return answer_error(c, out, n);
+	}
+	if (!atomic_get(&service_mode) && a_setting(&inner)) {
+		n = smp_error_frame(out, sizeof(out), h, SMP_ERR_BAD_STATE);
+		return answer_error(c, out, n);
+	}
+	if (len > sizeof(c->queue) - c->queued) {
+		n = smp_error_frame(out, sizeof(out), h, SMP_ERR_NOMEM);   /* more than reads bring */
+		return answer_error(c, out, n);
+	}
+	memcpy(c->queue + c->queued, frame, len);
+	c->queued += len;
+	return true;
+}
+
+/* under the mutex, the TCP thread's: the queue's first frame to its unit while none is awaited;
+ * one the link will not take answered at once with group 64's 1, and the next tried. The link
+ * copies the frame */
+static void dispatch(struct conn *c)
+{
+	struct tag t = { .idx = (uint8_t)(c - conns), .gen = c->gen };
+	uint32_t token = ((uint32_t)t.idx << 16) | t.gen;
+
+	while (c->sock >= 0 && c->unit == 0 && c->queued >= SMP_HDR_BYTES) {
+		struct smp_head h, inner;
+		const uint8_t *f;
+		size_t flen, whole, n;
+		uint8_t unit, out[32];
+		bool sent = true;
+
+		smp_head_read(c->queue, &h);
+		whole = SMP_HDR_BYTES + h.len;
+		(void)smp_unit_read(c->queue + SMP_HDR_BYTES, h.len, &unit, &f, &flen); /* read once */
+		smp_head_read(f, &inner);
+		if (bridge != NULL && bridge(unit, token, f, flen) == 0) {
+			c->unit = unit;                  /* the answer comes by smp_tcp_from_belka */
+			c->flight_until = k_uptime_get() + SMP_TCP_BRIDGE_MS;
+			c->flight_head = h;
+			c->flight_inner = inner;
+		} else {
+			n = smp_group_error_frame(out, sizeof(out), &h, SMP_GROUP_STRELKA,
+						  STRELKA_ERR_UNREACHABLE);
+			sent = answer_error(c, out, n);
+		}
+		if (!sent) {
+			return;                          /* closed, the queue with it */
+		}
+		memmove(c->queue, c->queue + whole, c->queued - whole);
+		c->queued -= whole;
+	}
+}
+
 /* a whole frame from a connection, the TCP thread's, under the mutex: the version, the lock
- * first; Povodok's own to MCUmgr, a Belka's to the link — the lock's own command answered here
- * for both. False: one in flight now, the stream read no further until it is answered, or the
- * connection closed */
+ * first; Povodok's own to MCUmgr, a unit's in 64/27 to the queue. False: Povodok's own in flight
+ * now, the stream read no further until it is answered, or the connection closed */
 static bool on_frame(const uint8_t *frame, size_t len, void *ctx)
 {
 	struct conn *c = ctx;
@@ -295,26 +399,12 @@ static bool on_frame(const uint8_t *frame, size_t len, void *ctx)
 		n = smp_error_frame(out, sizeof(out), &h, SMP_ERR_TOO_NEW);   /* 0 and 1 taken */
 		return answer_error(c, out, n);
 	}
+	if (h.group == SMP_GROUP_STRELKA && h.id == CMD_UNIT) {
+		return on_unit(c, frame, len, &h);
+	}
 	if (!smp_lock_passes(&c->lock, &h)) {
 		n = smp_error_frame(out, sizeof(out), &h, SMP_ERR_ACCESS);
 		return answer_error(c, out, n);
-	}
-	if (c->belka && !atomic_get(&service_mode) && a_setting(&h)) {
-		n = smp_error_frame(out, sizeof(out), &h, SMP_ERR_BAD_STATE);
-		return answer_error(c, out, n);
-	}
-	if (c->belka && !(h.group == SMP_GROUP_STRELKA && h.id == CMD_AUTH)) {
-		uint32_t token = ((uint32_t)t.idx << 16) | t.gen;
-
-		if (bridge == NULL || bridge(c->belka, token, frame, len) != 0) {
-			n = smp_group_error_frame(out, sizeof(out), &h, SMP_GROUP_STRELKA,
-						  STRELKA_ERR_UNREACHABLE);
-			return answer_error(c, out, n);
-		}
-		c->in_flight = true;             /* the answer comes by smp_tcp_from_belka */
-		c->flight_until = k_uptime_get() + SMP_TCP_BRIDGE_MS;
-		c->flight_head = h;
-		return false;
 	}
 	nb = smp_packet_alloc();
 	if (nb == NULL) {
@@ -324,7 +414,6 @@ static bool on_frame(const uint8_t *frame, size_t len, void *ctx)
 	net_buf_add_mem(nb, frame, len);
 	memcpy(net_buf_user_data(nb), &t, sizeof(t));
 	c->in_flight = true;
-	c->flight_head.group = 0xFFFF;           /* MCUmgr's: no deadline here */
 	smp_rx_req(&smpt, nb);
 	return false;
 }
@@ -348,59 +437,30 @@ static int open_listener(uint16_t port)
 	return sock;
 }
 
-/* the listeners as the set stands: Povodok's always, a Belka's while it is taken */
-static void sync_listeners(void)
-{
-	k_mutex_lock(&lock, K_FOREVER);
-	for (unsigned i = 0; i < LISTENERS; i++) {
-		if (wanted[i] && listeners[i] < 0) {
-			listeners[i] = open_listener((uint16_t)(SMP_PORT + i));
-			if (listeners[i] >= 0) {
-				LOG_INF("port %u open", SMP_PORT + i);
-			}
-		} else if (!wanted[i] && listeners[i] >= 0) {
-			zsock_close(listeners[i]);
-			listeners[i] = -1;
-			for (unsigned k = 0; k < CONNS; k++) {
-				if (conns[k].sock >= 0 && conns[k].belka == i) {
-					close_conn(&conns[k]);
-				}
-			}
-		}
-	}
-	k_mutex_unlock(&lock);
-}
-
-static void accept_on(unsigned i)
+static void accept_one(void)
 {
 	struct net_sockaddr_in peer;
 	net_socklen_t peer_len = sizeof(peer);
-	int sock = zsock_accept(listeners[i], (struct net_sockaddr *)&peer, &peer_len);
+	int sock = zsock_accept(listener, (struct net_sockaddr *)&peer, &peer_len);
 
 	if (sock < 0) {
 		return;
 	}
-	/* a peer gone without a FIN — a phone's Wi-Fi dropped — is found by TCP's keep-alive,
-	 * so that its slot comes free */
-	{
-		int on = 1, idle = KEEP_IDLE_S, intvl = KEEP_INTVL_S, cnt = KEEP_CNT;
-
-		(void)zsock_setsockopt(sock, ZSOCK_SOL_SOCKET, ZSOCK_SO_KEEPALIVE, &on, sizeof(on));
-		(void)zsock_setsockopt(sock, NET_IPPROTO_TCP, ZSOCK_TCP_KEEPIDLE, &idle, sizeof(idle));
-		(void)zsock_setsockopt(sock, NET_IPPROTO_TCP, ZSOCK_TCP_KEEPINTVL, &intvl,
-				       sizeof(intvl));
-		(void)zsock_setsockopt(sock, NET_IPPROTO_TCP, ZSOCK_TCP_KEEPCNT, &cnt, sizeof(cnt));
-	}
+	/* a phone gone without a FIN — its Wi-Fi dropped — falls silent, and its place comes free
+	 * after QUIET_MS */
 	k_mutex_lock(&lock, K_FOREVER);
 	for (unsigned k = 0; k < CONNS; k++) {
 		if (conns[k].sock < 0) {
 			conns[k].sock = sock;
 			conns[k].gen++;
-			conns[k].belka = (uint8_t)i;
+			conns[k].unit = 0;
 			conns[k].in_flight = false;
 			conns[k].peer = peer;
 			conns[k].opened = 0;
-			conns[k].last_frame = k_uptime_get();
+			conns[k].accepted = k_uptime_get();
+			conns[k].last_frame = conns[k].accepted;
+			conns[k].answered = conns[k].accepted;
+			conns[k].queued = 0;
 			conns[k].held_len = 0;
 			smp_stream_init(&conns[k].stream);
 			smp_lock_init(&conns[k].lock);
@@ -409,27 +469,31 @@ static void accept_on(unsigned i)
 		}
 	}
 	k_mutex_unlock(&lock);
-	zsock_close(sock);                       /* no room: refused */
+	zsock_close(sock);                       /* the phone's place taken: refused */
 }
 
 static void thread_fn(void *a, void *b, void *c)
 {
 	static uint8_t buf[SMP_STREAM_REST];
-	struct zsock_pollfd fds[LISTENERS + CONNS];
-	int who[LISTENERS + CONNS];              /* a listener's index, or -1 - a connection's */
+	struct zsock_pollfd fds[1 + CONNS];
+	int who[1 + CONNS];                      /* 0 the listener, or -1 - a connection's */
 
 	ARG_UNUSED(a); ARG_UNUSED(b); ARG_UNUSED(c);
 	for (;;) {
 		unsigned n = 0;
+		int wait_ms = 100;
 
-		sync_listeners();
-		k_mutex_lock(&lock, K_FOREVER);
-		for (unsigned i = 0; i < LISTENERS; i++) {
-			if (listeners[i] >= 0) {
-				fds[n].fd = listeners[i];
-				fds[n].events = ZSOCK_POLLIN;
-				who[n++] = (int)i;
+		if (listener < 0) {                      /* the network up: opened once */
+			listener = open_listener(SMP_PORT);
+			if (listener >= 0) {
+				LOG_INF("port %u open", SMP_PORT);
 			}
+		}
+		k_mutex_lock(&lock, K_FOREVER);
+		if (listener >= 0) {
+			fds[n].fd = listener;
+			fds[n].events = ZSOCK_POLLIN;
+			who[n++] = 0;
 		}
 		for (unsigned k = 0; k < CONNS; k++) {
 			struct conn *cn = &conns[k];
@@ -447,39 +511,50 @@ static void thread_fn(void *a, void *b, void *c)
 				if (!sent) {
 					continue;
 				}
-				cn->in_flight = false;
+				read_again(cn);
 			}
-			/* a bridged request the Belka never answered: a timeout to the peer, and
-			 * the connection reads on; a connection idle too long let go */
-			if (cn->in_flight && cn->flight_head.group != 0xFFFF && now >= cn->flight_until) {
+			/* a bridged request the unit never answered: a timeout to the peer, and
+			 * the queue goes on */
+			if (cn->unit && now >= cn->flight_until) {
 				uint8_t out[32];
 				size_t n = smp_error_frame(out, sizeof(out), &cn->flight_head,
 							   SMP_ERR_TIMEOUT);
 
-				cn->in_flight = false;
+				cn->unit = 0;
 				if (!answer_error(cn, out, n)) {
 					continue;
 				}
 			}
-			if (now - cn->last_frame > (int64_t)IDLE_S * 1000 ||
+			/* silent too long, owed nothing; the lock not passed in time; three wrong MACs */
+			if ((!cn->in_flight && !cn->unit && !cn->queued &&
+			     now - MAX(cn->last_frame, cn->answered) > QUIET_MS) ||
+			    (!cn->in_flight && !cn->lock.open && now - cn->accepted > LOCK_MS) ||
 			    (cn->lock.failures >= 3 && !cn->held_len)) {
-				close_conn(cn);          /* idle too long; or three wrong MACs */
+				close_conn(cn);
 				continue;
 			}
 			/* an answer gone, bytes kept behind the last frame: they go first */
 			if (!cn->in_flight && smp_stream_has_rest(&cn->stream) &&
+			    sizeof(cn->queue) - cn->queued >= ROOM_TO_READ &&
 			    !smp_stream_resume(&cn->stream, on_frame, cn)) {
 				close_conn(cn);
 				continue;
 			}
-			if (!cn->in_flight) {
+			dispatch(cn);
+			if (cn->sock < 0) {
+				continue;
+			}
+			if (cn->unit || cn->queued) {
+				wait_ms = 10;            /* a unit's answer comes on the link's thread */
+			}
+			if (!cn->in_flight && sizeof(cn->queue) - cn->queued >= ROOM_TO_READ) {
 				fds[n].fd = cn->sock;
 				fds[n].events = ZSOCK_POLLIN;
 				who[n++] = -1 - (int)k;
 			}
 		}
 		k_mutex_unlock(&lock);
-		if (zsock_poll(fds, (int)n, 100) <= 0) {
+		if (zsock_poll(fds, (int)n, wait_ms) <= 0) {
 			continue;
 		}
 		for (unsigned i = 0; i < n; i++) {
@@ -487,7 +562,7 @@ static void thread_fn(void *a, void *b, void *c)
 				continue;
 			}
 			if (who[i] >= 0) {
-				accept_on((unsigned)who[i]);
+				accept_one();
 				continue;
 			}
 			struct conn *cn = &conns[-1 - who[i]];
@@ -510,10 +585,6 @@ int smp_tcp_init(void)
 	for (unsigned k = 0; k < CONNS; k++) {
 		conns[k].sock = -1;
 	}
-	for (unsigned i = 0; i < LISTENERS; i++) {
-		listeners[i] = -1;
-	}
-	wanted[0] = true;
 	smpt.functions.output = output;
 	smpt.functions.get_mtu = get_mtu;
 	smpt.functions.ud_copy = ud_copy;
@@ -532,15 +603,6 @@ void smp_tcp_set_bridge(smp_tcp_bridge_fn fn)
 	bridge = fn;
 }
 
-void smp_tcp_belka_ports(const bool taken[STRELKA_BELKAS_MAX + 1])
-{
-	k_mutex_lock(&lock, K_FOREVER);
-	for (unsigned n = 1; n <= STRELKA_BELKAS_MAX; n++) {
-		wanted[n] = taken[n];
-	}
-	k_mutex_unlock(&lock);
-}
-
 void smp_tcp_from_belka(uint8_t belka, uint32_t token, const uint8_t *frame, size_t len)
 {
 	unsigned idx = token >> 16;
@@ -556,14 +618,18 @@ void smp_tcp_from_belka(uint8_t belka, uint32_t token, const uint8_t *frame, siz
 	c = idx < CONNS ? &conns[idx] : NULL;
 	/* the answer to the request awaited, by its group, command and sequence: one come after
 	 * its request was answered with 4 is dropped, not taken for the next request's */
-	if (c != NULL && c->sock >= 0 && c->gen == gen && c->belka == belka && c->in_flight &&
-	    h.group == c->flight_head.group && h.id == c->flight_head.id &&
-	    h.seq == c->flight_head.seq) {
-		c->in_flight = false;
+	if (c != NULL && c->sock >= 0 && c->gen == gen && c->unit != 0 && c->unit == belka &&
+	    h.group == c->flight_inner.group && h.id == c->flight_inner.id &&
+	    h.seq == c->flight_inner.seq) {
+		size_t n = smp_unit_answer(wrapped, sizeof(wrapped), &c->flight_head, frame, len);
+
+		c->unit = 0;                     /* the next from the queue on the TCP thread */
 		/* the link's thread: no waiting on the socket; a peer that cannot take an answer
 		 * at once has stopped reading, and is let go */
-		if (!send_all(c->sock, frame, len, 0)) {
+		if (n == 0 || !send_all(c->sock, wrapped, n, 0)) {
 			close_conn(c);
+		} else {
+			c->answered = k_uptime_get();
 		}
 	}
 	k_mutex_unlock(&lock);
@@ -572,7 +638,7 @@ void smp_tcp_from_belka(uint8_t belka, uint32_t token, const uint8_t *frame, siz
 bool smp_tcp_phone_address(struct net_sockaddr_in *addr)
 {
 	k_spinlock_key_t key = k_spin_lock(&phone_lock);
-	bool known = phone_known && k_uptime_get() - phone_seen <= LIVE_QUIET_MS;
+	bool known = phone_known && k_uptime_get() - phone_seen <= QUIET_MS;
 
 	if (known) {
 		*addr = phone;

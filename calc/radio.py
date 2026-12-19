@@ -8,7 +8,8 @@ from params import (BELKAS, BODY_MAX_BYTES, LIVE_MSG_EACH_BYTES, LIVE_MSG_HEAD_B
                     SET_CHANNELS, UDP_MAX_BYTES, CRC_BYTES, LIVE_HZ, MEASURE_S, MISS_BYTES,
                     PASS_EACH_BYTES, PACKET_HEAD_BYTES, PERIOD_S,
                     PHY_BIT_S, POVODOKS, QUATERNION_BYTES, SEARCH_ID_BYTES, SEARCH_NUMBERS,
-                    SLOT_GAP_S, STEP_BYTES, SYNC_BODY_BYTES, SYNC_GUARD_S, TURN_S, USB_BIT_S,
+                    SLOT_GAP_S, STEP_BYTES, SYNC_BODY_BYTES, SYNC_GUARD_S, TRAIN_BODY_BYTES, TURN_S,
+                    USB_BIT_S,
                     WIFI_BIT_S)
 
 CONTENTS = (("quaternions", QUATERNION_BYTES), ("raw", STEP_BYTES))
@@ -95,6 +96,9 @@ def table_packets():
          f"a Belka, {BODY_MAX_BYTES} B at most", f"up to {packet_bytes(BODY_MAX_BYTES)} B"),
         ("CALL", "a SYNC's, a new Belka not reading it", "a SYNC's", f"{sync_bytes()} B"),
         ("HERE", "0", f"the chip's ID, {SEARCH_ID_BYTES} B", f"{packet_bytes(SEARCH_ID_BYTES)} B"),
+        ("START", "the set's channel", f"a signature of {SYNC_BODY_BYTES} B, the time to the set's "
+         f"period {TRAIN_BODY_BYTES - SYNC_BODY_BYTES} B", f"{packet_bytes(TRAIN_BODY_BYTES)} B"),
+        ("CHECK", "0", "a START's", f"{packet_bytes(TRAIN_BODY_BYTES)} B"),
     )
     lines = ["| the packet | its state | its body | all |", "|---|---|---|---|"]
     lines += [f"| {name} | {state} | {body} | {size} |" for name, state, body, size in rows]

@@ -1,20 +1,25 @@
 /// SMP over TCP as Strelka speaks it (COMMANDS.md): the header of 8 B, big-endian, then a CBOR
 /// map; the frames on a connection one after another, one request in flight; the lock first on
-/// every connection.
+/// the connection.
 ///
 ///     final c = await SmpClient.connect('192.168.7.1', password: 'strelka1'); // the lock passed
 ///     print(await c.read(groupStrelka, Strelka.info));
 ///     await c.write(groupStrelka, Strelka.record, body: {'run': true});
-///     final belka = await SmpClient.connect('192.168.7.1', port: smpPort + 3,
-///         password: 'strelka1');                                   // the Belka numbered 3
+///     final belka = c.toUnit(3);        // the unit numbered 3, by 64/27, on the same connection
+///     print(await belka.read(groupStrelka, Strelka.info));
 ///
-/// The lock agrees a secret by X25519 on every connection and answers the nonce with an HMAC
-/// over the nonce and the secret, so that a listener has nothing to try passwords on
-/// (COMMANDS.md, The lock). An answer is its map; a Zephyr code comes back as an [SmpError]
-/// with the code, a group's own with the group too. The standard codes (mgmt_defines.h): 0 all
-/// well, 1 unknown, 2 no memory, 3 a bad value, 4 a timeout, 5 not found, 6 a bad state, 7 too
-/// large, 8 unsupported, 9 corrupt, 10 busy, 11 access denied, 12 and 13 a version too old or
-/// too new. Strelka's group 64: 1 the bridged target out of reach.
+/// Povodok takes one phone at a time and lets it go after 3 s without a frame while it owes the
+/// phone no answer (PHONE.md, The link): the client reads 64/14 once a second when it has nothing
+/// else to send, and [SmpClient.connect] tries again for a few seconds while Povodok still holds
+/// its place for a phone gone. The lock agrees a secret by X25519 and answers the nonce with an
+/// HMAC over the nonce and the secret, so that a listener has nothing to try passwords on
+/// (COMMANDS.md, The lock). A unit's view sends every request but the lock's in 64/27 with her
+/// number and takes her answer out of 64/27's (COMMANDS.md, A unit through Povodok). An answer is
+/// its map; a Zephyr code comes back as an [SmpError] with the code, a group's own with the group
+/// too. The standard codes (mgmt_defines.h): 0 all well, 1 unknown, 2 no memory, 3 a bad value, 4 a
+/// timeout, 5 not found, 6 a bad state, 7 too large, 8 unsupported, 9 corrupt, 10 busy, 11 access
+/// denied, 12 and 13 a version too old or too new. Strelka's group 64: 1 the bridged target out of
+/// reach.
 library;
 
 import 'dart:async';
@@ -28,6 +33,9 @@ import 'package:cryptography/cryptography.dart';
 const int smpHeaderBytes = 8;
 const int smpVersion = 1;
 const int smpFrameMax = 2048;
+
+/// 64/27's frame at most: a unit's frame whole inside it, 64/27's header and map around it.
+const int smpUnitFrameMax = smpFrameMax + 24;
 const int smpPort = 1337;
 
 /// The download's port: 64/21's frames out, Povodok's own port + 64 (COMMANDS.md).
@@ -44,17 +52,6 @@ const int groupFs = 8;
 const int groupStrelka = 64;
 
 /// Strelka's group, 64: the commands by their id (COMMANDS.md).
-/// The session's units for 64/1, each one's number and kind: `units` a bit a unit, `kinds` 2 bits
-/// each (COMMANDS.md, 64/1); left out, every unit is chosen.
-Map<String, Object> sessionUnits(Map<int, int> units) {
-  final mask = Uint8List(8), kinds = Uint8List(16);
-  units.forEach((n, kind) {
-    mask[n ~/ 8] |= 1 << (n % 8);
-    kinds[n ~/ 4] |= (kind & 3) << (2 * (n % 4));
-  });
-  return {'units': mask, 'kinds': kinds};
-}
-
 abstract final class Strelka {
   static const int info = 0;
   static const int session = 1;
@@ -83,6 +80,7 @@ abstract final class Strelka {
   static const int move = 24; // the set moved to a channel at the application's word
   static const int settings = 25; // a unit's settings, its table read and written
   static const int boot = 26; // a unit's boot log, its starts newest first
+  static const int unit = 27; // a unit's frame through Povodok, her number and her frame
 
   /// The group's own code: the bridged target out of reach.
   static const int unreachable = 1;
@@ -261,15 +259,19 @@ Map<String, Object?> smpAnswer(Map<String, Object?> body) {
 class SmpStream {
   Uint8List _buf = Uint8List(0);
 
-  /// The whole frames arrived so far, header included; a header saying more than [smpFrameMax]
-  /// is a [FormatException], and the connection is to be closed.
+  /// The whole frames arrived so far, header included; a header saying more than [smpFrameMax],
+  /// [smpUnitFrameMax] for 64/27, is a [FormatException], and the connection is to be closed.
   List<Uint8List> feed(Uint8List data) {
     _buf = _buf.isEmpty ? data : Uint8List.fromList([..._buf, ...data]);
     final frames = <Uint8List>[];
     var at = 0;
     while (_buf.length - at >= smpHeaderBytes) {
-      final length = ByteData.sublistView(_buf, at, at + smpHeaderBytes).getUint16(2);
-      if (length > smpFrameMax) throw FormatException('a frame of $length B');
+      final head = ByteData.sublistView(_buf, at, at + smpHeaderBytes);
+      final length = head.getUint16(2);
+      final cap = head.getUint16(4) == groupStrelka && head.getUint8(7) == Strelka.unit
+          ? smpUnitFrameMax
+          : smpFrameMax;
+      if (length > cap) throw FormatException('a frame of $length B');
       if (_buf.length - at < smpHeaderBytes + length) break;
       frames.add(Uint8List.sublistView(_buf, at, at + smpHeaderBytes + length));
       at += smpHeaderBytes + length;
@@ -318,11 +320,11 @@ class _Pending {
   final Completer<Map<String, Object?>> completer = Completer();
 }
 
-/// One connection: the lock passed in [connect] when a password is given; the requests one
-/// after another, each answered before the next goes.
-class SmpClient {
-  SmpClient._(this._socket) {
-    _socket.listen(
+/// The connection itself, Povodok's one phone's: shared by Povodok's client and its units' views,
+/// the requests one after another, each answered before the next goes.
+class _Link {
+  _Link(this.socket) {
+    socket.listen(
       _onData,
       onError: _fail,
       onDone: () => _fail(const SocketException('the connection closed')),
@@ -330,46 +332,133 @@ class SmpClient {
     );
   }
 
-  final Socket _socket;
-  final SmpStream _stream = SmpStream();
-  int _seq = 0;
-  _Pending? _pending;
-  Future<void> _chain = Future<void>.value();
-  Object? _dead;
+  final Socket socket;
+  final SmpStream stream = SmpStream();
+  int seq = 0;
+  _Pending? pending;
+  Future<void> chain = Future<void>.value();
+  Object? dead;
+
+  /// Since a frame last went: the phone heard by Povodok (PHONE.md, The link).
+  final Stopwatch sinceSent = Stopwatch()..start();
+  Timer? here;
+
+  /// 64/14 read once a second while nothing else goes, so that Povodok knows the phone is there.
+  void keepHere(SmpClient povodok) {
+    here ??= Timer.periodic(const Duration(seconds: 1), (_) {
+      if (dead != null || pending != null || sinceSent.elapsed < const Duration(seconds: 1)) {
+        return;
+      }
+      unawaited(povodok.read(groupStrelka, Strelka.set).then((_) {}, onError: (Object _) {}));
+    });
+  }
+
+  void close() {
+    here?.cancel();
+    socket.destroy();
+  }
+
+  void _onData(Uint8List data) {
+    final List<Uint8List> frames;
+    try {
+      frames = stream.feed(data);
+    } on FormatException catch (e) {
+      _fail(e);
+      socket.destroy();
+      return;
+    }
+    for (final f in frames) {
+      final h = SmpHeader.parse(f);
+      final p = pending;
+      if (p == null ||
+          p.completer.isCompleted ||
+          h.seq != p.seq ||
+          h.group != p.group ||
+          h.cmd != p.cmd ||
+          h.op != p.op) {
+        continue;
+      }
+      try {
+        p.completer.complete(h.length == 0
+            ? <String, Object?>{}
+            : decodeCborMap(Uint8List.sublistView(f, smpHeaderBytes, smpHeaderBytes + h.length)));
+      } catch (e, s) {
+        p.completer.completeError(e, s);
+      }
+    }
+  }
+
+  void _fail(Object error, [StackTrace? stack]) {
+    dead ??= error;
+    here?.cancel();
+    final p = pending;
+    if (p != null && !p.completer.isCompleted) {
+      p.completer.completeError(error, stack ?? StackTrace.current);
+    }
+  }
+}
+
+/// Povodok's one connection, the lock passed in [connect] when a password is given, or a unit's
+/// view of it ([toUnit]): every request but the lock's to the unit of that number in 64/27.
+class SmpClient {
+  SmpClient._(this._link, this.unit);
+
+  final _Link _link;
+
+  /// The unit this client talks to through Povodok, 1–63; 0 Povodok itself.
+  final int unit;
+
+  /// The same connection, its requests to the unit numbered [n] through Povodok (64/27); its
+  /// [close] leaves the connection to Povodok's client.
+  SmpClient toUnit(int n) => SmpClient._(_link, n);
 
   /// The address this connection comes from, where Povodok sends the live view.
-  InternetAddress get localAddress => _socket.address;
+  InternetAddress get localAddress => _link.socket.address;
 
   /// The keys pinned by host, the application's: every connection to that host held to it, a
-  /// Belka's port as Povodok's own, unless [connect] is given another.
+  /// unit's as Povodok's own, unless [connect] is given another.
   static final Map<String, List<int>> pins = {};
 
   /// With [pinned], the unit's own key kept from the first joining: another one refused by
-  /// [KeyMismatch] before the MAC goes out (COMMANDS.md, The lock).
+  /// [KeyMismatch] before the MAC goes out (COMMANDS.md, The lock). Refused while Povodok still
+  /// holds its place for a phone gone, it is tried again for [wait]; joined, it reads 64/14 once
+  /// a second while nothing else goes.
   static Future<SmpClient> connect(
     String host, {
     int port = smpPort,
     String? password,
     List<int>? pinned,
     Duration timeout = const Duration(seconds: 5),
+    Duration wait = const Duration(seconds: 4),
   }) async {
-    final socket = await Socket.connect(host, port, timeout: timeout);
-    socket.setOption(SocketOption.tcpNoDelay, true);
-    final client = SmpClient._(socket);
-    if (password != null) {
+    final until = DateTime.now().add(wait);
+    for (;;) {
+      final socket = await Socket.connect(host, port, timeout: timeout);
+      socket.setOption(SocketOption.tcpNoDelay, true);
+      final client = SmpClient._(_Link(socket), 0);
+      if (password == null) return client;
       try {
         await client.unlock(password, pinned: pinned ?? pins[host]);
+        client._link.keepHere(client);
+        return client;
+      } on SocketException {
+        client.close();
+        if (!DateTime.now().isBefore(until)) rethrow;
+        await Future<void>.delayed(const Duration(milliseconds: 250));
       } catch (_) {
         client.close();
         rethrow;
       }
     }
-    return client;
   }
 
-  void close() => _socket.destroy();
+  /// The connection closed; a unit's view leaves it to Povodok's client.
+  void close() {
+    if (unit == 0) _link.close();
+  }
 
-  /// One request, its answer's map back, an [SmpError] thrown for a code.
+  /// One request, its answer's map back, an [SmpError] thrown for a code: to the [unit] when
+  /// the client has one and the request is not [own], Povodok's lock's.
   Future<Map<String, Object?>> request(
     int op,
     int group,
@@ -377,9 +466,10 @@ class SmpClient {
     Map<String, Object?>? body,
     int version = smpVersion,
     Duration timeout = const Duration(seconds: 10),
+    bool own = false,
   }) {
-    final done = _chain.then((_) => _send(op, group, cmd, body, version, timeout));
-    _chain = done.then<void>((_) {}, onError: (Object _) {});
+    final done = _link.chain.then((_) => _send(op, group, cmd, body, version, timeout, own));
+    _link.chain = done.then<void>((_) {}, onError: (Object _) {});
     return done;
   }
 
@@ -432,13 +522,14 @@ class SmpClient {
   Uint8List? unitKey;
 
   Future<void> unlock(String password, {List<int>? pinned}) async {
-    final challenge = await read(groupStrelka, Strelka.auth);
+    final challenge = await request(opRead, groupStrelka, Strelka.auth, own: true);
     final key = challenge['pub'] as Uint8List;
     unitKey = key;
     if (pinned != null && !_same(key, pinned)) throw KeyMismatch(key);
     final agreed = await agree(challenge['pub'] as Uint8List);
     final mac = await macFor(utf8.encode(password), challenge['nonce'] as Uint8List, agreed.secret);
-    await write(groupStrelka, Strelka.auth, body: {'pub': agreed.pub, 'mac': mac});
+    await request(opWrite, groupStrelka, Strelka.auth,
+        body: {'pub': agreed.pub, 'mac': mac}, own: true);
   }
 
   /// 64/5 or 64/7: the lock written again just before, the password asked of the user again
@@ -451,15 +542,15 @@ class SmpClient {
 
   /// 64/17: the old password proved by a fresh nonce's MAC, the new one's SHA-256 set.
   Future<void> changePassword(String old, String fresh) async {
-    final challenge = await read(groupStrelka, Strelka.auth);
+    final challenge = await request(opRead, groupStrelka, Strelka.auth, own: true);
     final agreed = await agree(challenge['pub'] as Uint8List);
     final mac = await macFor(utf8.encode(old), challenge['nonce'] as Uint8List, agreed.secret);
     final hash = await Sha256().hash(utf8.encode(fresh));
-    await write(groupStrelka, Strelka.password, body: {
+    await request(opWrite, groupStrelka, Strelka.password, body: {
       'pub': agreed.pub,
       'mac': mac,
       'new': Uint8List.fromList(hash.bytes),
-    });
+    }, own: true);
   }
 
   /// 8/0: a file from byte [from] on, the whole from 0, as Zephyr's file group gives it; a
@@ -483,7 +574,7 @@ class SmpClient {
     return out.takeBytes();
   }
 
-  /// 64/2 on a Belka's port: her sessions, page after page (COMMANDS.md).
+  /// 64/2 to a Belka, the client's [unit]: her sessions, page after page (COMMANDS.md).
   Future<List<Map<String, Object?>>> sessions() async {
     final out = <Map<String, Object?>>[];
     var from = 0;
@@ -531,57 +622,33 @@ class SmpClient {
     Map<String, Object?>? body,
     int version,
     Duration timeout,
+    bool own,
   ) async {
-    final dead = _dead;
+    final link = _link;
+    final dead = link.dead;
     if (dead != null) throw dead;
-    final seq = _seq;
-    _seq = (_seq + 1) & 0xFF;
-    final pending = _Pending(op + 1, group, seq, cmd);
-    _pending = pending;
+    final seq = link.seq;
+    link.seq = (link.seq + 1) & 0xFF;
+    final through = unit != 0 && !own;
+    final pending = through
+        ? _Pending(opWriteRsp, groupStrelka, seq, Strelka.unit)
+        : _Pending(op + 1, group, seq, cmd);
+    link.pending = pending;
     try {
-      _socket.add(smpFrame(op, group, seq, cmd, body: body, version: version));
-      final answer = await pending.completer.future.timeout(timeout);
-      return smpAnswer(answer);
-    } finally {
-      _pending = null;
-    }
-  }
-
-  void _onData(Uint8List data) {
-    final List<Uint8List> frames;
-    try {
-      frames = _stream.feed(data);
-    } on FormatException catch (e) {
-      _fail(e);
-      _socket.destroy();
-      return;
-    }
-    for (final f in frames) {
+      final frame = smpFrame(op, group, seq, cmd, body: body, version: version);
+      link.socket.add(through
+          ? smpFrame(opWrite, groupStrelka, seq, Strelka.unit, body: {'n': unit, 'f': frame})
+          : frame);
+      link.sinceSent.reset();
+      final answer = smpAnswer(await pending.completer.future.timeout(timeout));
+      if (!through) return answer;
+      final f = answer['f'] as Uint8List;          // her answer whole, in 64/27's
       final h = SmpHeader.parse(f);
-      final p = _pending;
-      if (p == null ||
-          p.completer.isCompleted ||
-          h.seq != p.seq ||
-          h.group != p.group ||
-          h.cmd != p.cmd ||
-          h.op != p.op) {
-        continue;
-      }
-      try {
-        p.completer.complete(h.length == 0
-            ? <String, Object?>{}
-            : decodeCborMap(Uint8List.sublistView(f, smpHeaderBytes, smpHeaderBytes + h.length)));
-      } catch (e, s) {
-        p.completer.completeError(e, s);
-      }
-    }
-  }
-
-  void _fail(Object error, [StackTrace? stack]) {
-    _dead ??= error;
-    final p = _pending;
-    if (p != null && !p.completer.isCompleted) {
-      p.completer.completeError(error, stack ?? StackTrace.current);
+      return smpAnswer(h.length == 0
+          ? <String, Object?>{}
+          : decodeCborMap(Uint8List.sublistView(f, smpHeaderBytes, smpHeaderBytes + h.length)));
+    } finally {
+      link.pending = null;
     }
   }
 }

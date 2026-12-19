@@ -9,7 +9,7 @@ import 'package:test/test.dart';
 
 /// The firmware's update held to the Python tools: a folder made by tools/strelka_images.py served
 /// as GitHub would serve it, fetched, gunzipped, checked and kept; a tampered image refused; then
-/// an image given to the simulated Povodok and a Belka through its port, tested and taken at the
+/// an image given to the simulated Povodok and a Belka through 64/27, tested and taken at the
 /// reset, 64/0 saying the new version. Python 3 with cryptography and cbor2 is wanted.
 
 const int base = 3537;
@@ -94,11 +94,12 @@ void main() {
     expect(imageVersion(Uint8List(64)), isNull);
   });
 
-  test('an image given to Povodok and to a Belka through its port: tested, taken at the reset',
+  test('an image given to Povodok and to a Belka through it: tested, taken at the reset',
       () async {
     final fw = (await keptFirmware(phone))!;
-    for (final port in [base + 2, base]) {          // the Belka first, Povodok last
-      final c = await SmpClient.connect(host, port: port, password: password);
+    for (final unit in [2, 0]) {                    // the Belka first, Povodok last
+      final p = await SmpClient.connect(host, port: base, password: password);
+      final c = unit == 0 ? p : p.toUnit(unit);
       final info = await c.read(groupStrelka, Strelka.info);
       expect(fwOf(info), '0.8.0');
       final seen = <int>[];
@@ -106,7 +107,7 @@ void main() {
       await updateUnit(c, image, onProgress: (done, _) => seen.add(done));
       expect(seen.last, image.length);
       expect(fwOf(await c.read(groupStrelka, Strelka.info)), '0.8.6');
-      c.close();
+      p.close();
     }
   });
 }

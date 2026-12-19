@@ -41,6 +41,8 @@ target_sources(app PRIVATE
   ${SHARED}/boot.c
   ${SHARED}/strelka_mgmt_zephyr.c
   ${SHARED}/smp_link_belka.c
+  ${SHARED}/link_radio.c
+  ${SHARED}/link_belka.c
   ${COMMON}/cal.c
   ${COMMON}/bootnames.c
   ${NIC_SDK}/bootlog/bootlog.c

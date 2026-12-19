@@ -18,13 +18,14 @@ struct belka_link_cfg {
 	uint32_t address;       /* the set's */
 	uint8_t channel;        /* the set's, 0–38 */
 	uint16_t stop_s;        /* seconds without a SYNC that pause the record; 0 the default */
-	uint16_t off_s;         /* seconds without a SYNC that switch it off; 0 the default */
+	uint16_t off_s;         /* seconds asleep without a train that switch it off; 0 the
+				 * default */
 	uint16_t warm_s;        /* seconds awake after a session set, 64/1; 0 the default (its
 				 * settings' warm, unit_table.h) */
-	bool sleep;             /* the radio asleep between the state's periods while the live
-				 * view is off and nothing is recorded (FIRMWARE.md, The power) */
-	bool aside;             /* not among the session's units (64/1): it neither records nor
-				 * sends the live view, staying as at rest */
+	bool sleep;             /* idle between the state's periods while the live view is off and
+				 * nothing is recorded, and asleep when the set sleeps (FIRMWARE.md,
+				 * The power); false, awake always and off after off_s without a
+				 * SYNC */
 };
 
 struct belka_facts {        /* what the unit knows of itself, for the state's items */
@@ -57,7 +58,12 @@ struct belka_period_out {   /* the next period, and what this one was */
 	uint8_t stop_why;
 	bool pause, resume;
 	bool asleep;            /* the next period the radio stays off: no SYNC listened, no LIVE,
-				 * nothing measured; the unit sleeps, its sensor and card off */
+				 * nothing measured */
+	bool unit_asleep;       /* the unit idle or asleep: its sensor and card off, through the
+				 * state's periods too (FIRMWARE.md, The power) */
+	bool deep;              /* asleep from the next period: no time kept, no period run — the
+				 * link listens once a second on 2480 MHz for a train
+				 * (belka_link_train), the crystal let go between */
 	bool off;               /* the set silent long enough: the unit switches itself off */
 	bool esb;               /* the next period on ESB, on listen_channel, its Povodok's — a new
 				 * Belka's the search's, for the taking (taking.h): no SYNC
@@ -131,6 +137,20 @@ struct belka_link {
 				 * this period's is measured */
 	int8_t last_noise;
 	uint8_t state;
+	/* asleep (PRINCIPLE.md, The set asleep and awake) */
+	bool deep;              /* no time kept: the periods stopped until a train */
+	uint32_t deep_s;        /* seconds asleep without a train */
+	bool train_known;
+	uint32_t train_last;    /* the last train's period, or the last period known at falling
+				 * asleep: a train is taken only with a later one */
+	uint8_t check_left;     /* a CHECK's answers: the periods on 2480 MHz still */
+	bool esb_back;          /* back from ESB, no SYNC heard since */
+};
+
+struct belka_train_out {    /* a train taken: the period it names and the channel to listen on */
+	bool check;             /* a CHECK: the eight answers on 2480 MHz, then asleep again */
+	uint32_t period;
+	uint8_t channel;
 };
 
 #define BELKA_RING_MISSED 0u   /* listened, no SYNC */
@@ -159,5 +179,11 @@ void belka_link_warm(struct belka_link *l);
 void belka_link_period_end(struct belka_link *l, const struct belka_facts *facts,
 			   struct belka_period_out *out);
 uint32_t belka_link_period(const struct belka_link *l);
+/* asleep: a START or a CHECK heard, read and its signature checked by the caller; false when not
+ * taken — not a train, or its period not above the last taken. Taken, the periods run again from
+ * t->period: a START's awake on the set's channel, a CHECK's eight answers on 2480 MHz */
+bool belka_link_train(struct belka_link *l, const struct frame *f, struct belka_train_out *t);
+/* asleep: a second with no train; true when the unit is to switch itself off, 64/1's `off` */
+bool belka_link_asleep_second(struct belka_link *l);
 
 #endif

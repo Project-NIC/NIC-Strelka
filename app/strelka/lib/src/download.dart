@@ -86,15 +86,13 @@ List<int> unitsMissing(SessionOnSet session, RecordHead? head) =>
     [for (final n in head?.units.keys ?? const <int>[]) if (!session.records.containsKey(n)) n]
       ..sort();
 
-/// Every session on the Belkas numbered [belkas], read through their ports and gathered by the
-/// session's number, the newest first; a Belka out of reach left out.
-Future<List<SessionOnSet>> sessionsOnSet(String host, String password, List<int> belkas,
-    {int port = smpPort}) async {
+/// Every session on the Belkas numbered [belkas], read in turn through [povodok]'s connection and
+/// gathered by the session's number, the newest first; a Belka out of reach left out.
+Future<List<SessionOnSet>> sessionsOnSet(SmpClient povodok, List<int> belkas) async {
   final bySession = <int, SessionOnSet>{};
   for (final n in belkas) {
-    SmpClient? c;
+    final c = povodok.toUnit(n);
     try {
-      c = await SmpClient.connect(host, port: port + n, password: password);
       for (final e in await c.sessions()) {
         final s = e['s'] as int;
         (bySession[s] ??= SessionOnSet(s)).records[n] =
@@ -104,8 +102,6 @@ Future<List<SessionOnSet>> sessionsOnSet(String host, String password, List<int>
       // out of reach: left out of the list
     } on SocketException {
       // the same
-    } finally {
-      c?.close();
     }
   }
   return bySession.values.toList()..sort((a, b) => b.s.compareTo(a.s));
@@ -179,13 +175,13 @@ class SessionDownload {
     _stream?.destroy();
   }
 
-  /// Until the download is over or broken off: true when it is over, the C3D whole.
-  Future<bool> run(String host, String password,
+  /// Until the download is over or broken off: true when it is over, the C3D whole; 64/21 asked
+  /// through [povodok]'s connection, the records read from [host]'s download port.
+  Future<bool> run(SmpClient povodok, String host,
       {int port = smpPort, void Function(DownloadProgress p)? onProgress}) async {
     if (progress.over) return true;
     _cancelled = false;
     final stream = _stream = await Socket.connect(host, port + fetchPortOffset);
-    final povodok = await SmpClient.connect(host, port: port, password: password);
     try {
       final left = [for (final n in session.belkas) if (!progress.gone.contains(n)) n];
       final resumed = left.any((n) => progress.got[n]! > 0);
@@ -214,7 +210,6 @@ class SessionDownload {
     } on SocketException {
       if (!_cancelled) rethrow;
     } finally {
-      povodok.close();
       stream.destroy();
       _stream = null;
     }
@@ -223,37 +218,32 @@ class SessionDownload {
   }
 }
 
-/// Session [session] downloaded through Povodok at [host] into one C3D written to [sink], at one
-/// go (SessionDownload).
-Future<DownloadProgress> downloadSession(String host, String password, SessionOnSet session,
+/// Session [session] downloaded through [povodok], at [host], into one C3D written to [sink], at
+/// one go (SessionDownload).
+Future<DownloadProgress> downloadSession(SmpClient povodok, String host, SessionOnSet session,
     void Function(Uint8List bytes) sink,
     {int port = smpPort, void Function(DownloadProgress p)? onProgress}) async {
   final d = SessionDownload(session, sink);
-  await d.run(host, password, port: port, onProgress: onProgress);
+  await d.run(povodok, host, port: port, onProgress: onProgress);
   return d.progress;
 }
 
 /// A session's head, for the list: one Belka's file read by 8/0 from its start until the head has
 /// its place and the session's units from the set's table, the blocks after it (RECORD.md).
-Future<RecordHead?> sessionHead(String host, String password, int belka, int s,
-    {int port = smpPort}) async {
-  final c = await SmpClient.connect(host, port: port + belka, password: password);
-  try {
-    final name = '/SD:/S${'$s'.padLeft(5, '0')}B${'$belka'.padLeft(2, '0')}.MUFS';
-    final reader = RecordReader((_) {});
-    var off = 0;
-    while (!reader.settled && off < _headMost) {
-      final rsp = await c.read(groupFs, 0, body: {'name': name, 'off': off});
-      final data = rsp['data'] as Uint8List;
-      if (data.isEmpty) break;
-      reader.add(data);
-      off += data.length;
-      if (off == data.length && !reader.begun && off >= blockBytes) break; // not a record
-    }
-    return reader.head;
-  } finally {
-    c.close();
+Future<RecordHead?> sessionHead(SmpClient povodok, int belka, int s) async {
+  final c = povodok.toUnit(belka);
+  final name = '/SD:/S${'$s'.padLeft(5, '0')}B${'$belka'.padLeft(2, '0')}.MUFS';
+  final reader = RecordReader((_) {});
+  var off = 0;
+  while (!reader.settled && off < _headMost) {
+    final rsp = await c.read(groupFs, 0, body: {'name': name, 'off': off});
+    final data = rsp['data'] as Uint8List;
+    if (data.isEmpty) break;
+    reader.add(data);
+    off += data.length;
+    if (off == data.length && !reader.begun && off >= blockBytes) break; // not a record
   }
+  return reader.head;
 }
 
 const int _headMost = 64 * blockBytes; // the head and a table of 63 blocks at most read for it

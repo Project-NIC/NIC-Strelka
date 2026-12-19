@@ -27,8 +27,8 @@ Plain C11 without Zephyr, compiled on the host for the tests and into both units
 | [`frame`](common/frame.h) | the six packets built and read, the SYNC's signature, the search's draw |
 | [`timetable.h`](common/timetable.h) | the period's timetable in microseconds |
 | [`link_rules.h`](common/link_rules.h) | the link's rules as numbers of periods |
-| [`belka_link`](common/belka_link.h) | what the Belka says and answers period by period: the record from the SYNC's state, the LIVE and its items |
-| [`povodok_link`](common/povodok_link.h) | what Povodok says and answers period by period: the SYNC, the MISS and the PASSes, the map and the move, the takeover, the search |
+| [`belka_link`](common/belka_link.h) | what the Belka says and answers period by period: the record from the SYNC's state, the LIVE and its items; idle and asleep, a START or a CHECK taken |
+| [`povodok_link`](common/povodok_link.h) | what Povodok says and answers period by period: the SYNC, the MISS and the PASSes, the map and the move, the takeover, the search; the set awake or asleep, the START and the CHECK |
 | [`loop`](common/loop.h) | the clock loop's arithmetic, the sensor's clock steered to the set's grid |
 | **SMP, the commands** | |
 | [`smp`](common/smp.h) | SMP's header, a TCP stream cut into frames, the lock on a connection |
@@ -63,7 +63,7 @@ Plain C11 without Zephyr, compiled on the host for the tests and into both units
 | [`gauge`](shared/gauge.h) | Nordic's nRF Fuel Gauge fed from the PMIC's charger, its state kept |
 | [`light`](shared/light.h) | the red and green light's patterns on the PMIC's LED drivers, the charge's light given back to the PMIC |
 | [`magnet`](shared/magnet.h) | the two magnets: A from the PMIC's events, B on a pin |
-| [`clock`](shared/clock.h) | the sensor's clock, CLKIN, and the stamps on the timers |
+| [`clock`](shared/clock.h) | the sensor's clock, CLKIN, and the stamps on the timers; the crystal and TIMER22 let go asleep and held again |
 | [`usb`](shared/usb.h) | the USB device: the console, MCUboot's door, the Belka's disk, Povodok's network adapter |
 | [`store`](shared/store.h) | what a unit keeps across power-ons, one home for both |
 | [`boot`](shared/boot.h) | the boot log kept: its records in a ZMS of their own, the running start's last words in RAM, the fatal error's handler |
@@ -71,13 +71,16 @@ Plain C11 without Zephyr, compiled on the host for the tests and into both units
 | [`vbusgate/`](shared/vbusgate/) | Strelka's module built into MCUboot: the serial recovery skipped without VBUS |
 | **The commands and the phone** | |
 | [`strelka_mgmt_zephyr`](shared/strelka_mgmt_zephyr.h) | group 64 registered with MCUmgr |
-| [`smp_tcp`](shared/smp_tcp.h) | SMP over TCP on Povodok: port 1337 its own, 1337 + n a Belka's, the lock on every connection |
-| [`smp_link_povodok`](shared/smp_link_povodok.h) | SMP over ESB on Povodok: a Belka's port bridged, the round, port 1401, the fragments' counts kept, the taking begun by 64/13 |
+| [`smp_tcp`](shared/smp_tcp.h) | SMP over TCP on Povodok: port 1337 the one, one phone at a time, a unit's frame in 64/27 with her number queued, 16 kB, the lock first, a phone silent for 3 s let go |
+| [`smp_link_povodok`](shared/smp_link_povodok.h) | SMP over ESB on Povodok: a Belka's frame from 64/27 bridged, the round, port 1401, the fragments' counts kept, the taking begun by 64/13 |
 | [`smp_link_belka`](shared/smp_link_belka.h) | SMP over ESB on a Belka: MCUmgr's transport of its own, the fragments' counts kept; a new Belka's taking, her move once 64/9's answer is out |
 | [`live_udp`](shared/live_udp.h) | the live view's messages from Povodok to the phone's address over UDP |
 | [`phone_net`](shared/phone_net.h) | the phone's way to Povodok: the lead's network with DHCP for the phone, the Wi-Fi joined with the stored name and password |
 | [`ble_prov`](shared/ble_prov.h) | the Wi-Fi's name and password given to Povodok over Bluetooth LE in the service mode |
-| [`link.h`](shared/link.h) | the radio's interface, no code yet |
+| [`link.h`](shared/link.h) | the link on the radio: its turns, its timing and the units' calls |
+| [`link_radio`](shared/link_radio.h) | the radio's plan: windows, packets and measurements enabled by TIMER22 through the DPPI, the frame's settings, ESB's turns |
+| [`link_belka`](shared/link_belka.c) | the Belka's link thread: the SYNCs' window, her LIVE, a new Belka's HERE, the noise, ESB as the PRX; asleep, half a millisecond a second on 2480 MHz for a train |
+| [`link_povodok`](shared/link_povodok.c) | Povodok's link thread: its SYNC or CALL, the slots, the MISS or its PASS, the noise, ESB as the PTX; the trains, a packet every 160 µs |
 
 ### `belka/` — the Belka's project, Kryska's too
 
@@ -89,7 +92,7 @@ Plain C11 without Zephyr, compiled on the host for the tests and into both units
 | [`boards/flpr.overlay`](belka/boards/flpr.overlay) | the sensor on the FLPR: the FLPR's code and the ring in RAM, the last words' place |
 | [`boards/sensor_on_app.overlay`](belka/boards/sensor_on_app.overlay) | the fallback, the sensor on the main core, should the FLPR not prove itself |
 | [`dts/bindings/`](belka/dts/bindings/) | the motion sensor's devicetree binding |
-| [`src/main.c`](belka/src/main.c) | the Belka's start and loop: the PMIC and the power, the light, the magnets, the clock, the sensor, the card, USB, and the record's path from a sample to a block on the card |
+| [`src/main.c`](belka/src/main.c) | the Belka's start and loop: the PMIC and the power, the states of power as the link says them, the light, the magnets, the clock, the sensor, the card, USB, and the record's path from a sample to a block on the card |
 | [`src/imu`](belka/src/imu.h) | the motion sensor's driver: ST's LSM6DSV16X and LSM6DSV320X, TDK's ICM-42686-P and ICM-42688-P, told apart by WHO_AM_I |
 | [`src/sensor_flpr.c`](belka/src/sensor_flpr.c) | the same calls answered from the ring while the FLPR reads the sensor |
 | [`src/card`](belka/src/card.h) | the card's writer behind its buffer: a session a file, the file's room taken in one run, a file a power cut left cut at the start |
@@ -99,7 +102,7 @@ Plain C11 without Zephyr, compiled on the host for the tests and into both units
 
 | file | what it does |
 |---|---|
-| [`src/main.c`](flpr/src/main.c) | the sensor alone: found, set at the main core's word, each sample read at its data-ready into the ring |
+| [`src/main.c`](flpr/src/main.c) | the sensor alone: found, set at the main core's word, each sample read at its data-ready into the ring; asleep, stopped and its lines let go, found again awake |
 | `CMakeLists.txt`, `prj.conf`, `boards/` | the program built apart from the Belka's sysbuild; SPIM21 and the sensor in its view |
 | [`merge.py`](flpr/merge.py) | the two programs merged and signed as the Belka's one image for MCUboot |
 
@@ -149,9 +152,10 @@ Each run by `tools/test_firmware.py`, as the next section has them.
 `python3 tools/test_firmware.py` compiles `common/` with gcc, `-Wall -Wextra -Werror`, together
 with each test and runs it:
 
-- the packets' sizes on the air, 18 to 42 B a LIVE, 22 B a SYNC, 26 a MISS or a HERE, a PASS
-  filled to its last byte and read back item by item; the SYNC's signature made and checked, a
-  changed period or another set's address caught; the period's timetable as `PRINCIPLE.md`
+- the packets' sizes on the air, 18 to 42 B a LIVE, 22 B a SYNC, 26 a MISS, a HERE, a START or a
+  CHECK, a PASS filled to its last byte and read back item by item; the SYNC's signature made and
+  checked, a changed period or another set's address caught, a train's the same, its time outside
+  it; the period's timetable as `PRINCIPLE.md`
   computes it; a turn packed into 4 B within 0.003 a component;
 - the record's blocks and a whole session composed in C, 130 steps with and without lost ones,
   **byte for byte what [`tools/strelka_record.py`](../tools/strelka_record.py) builds in Python**
@@ -167,13 +171,17 @@ with each test and runs it:
   SYNC saying it runs, stopped after five saying it does not, paused after ten seconds without
   any and taken up again; the LIVE every period or once a second, trouble first, the items'
   values; the move said twice and taken in the same period; the spare tried, then every channel;
-  a new Belka's window after a CALL; asleep with the live view off, the radio one period in 50, and
-  every Povodok gone, off after the setting, a paused record ended "the set silent";
+  a new Belka's window after a CALL; idle with the live view off, the radio one period in 50;
+  asleep at the set's word, after ten seconds alone or two at the switching on, woken by a START
+  once, an old one sent again refused, a CHECK's eight answers each after its SYNC, off after the
+  setting asleep; a paused record ended "the set silent";
 - a Povodok's side against scripted frames: the first after three seconds' listening at rest, its
   SYNC then once a second and the measurement every other, item 8 every other time and items 1–7 in
   turn between, the move at the application's word, the MISS and the gathering, another's repeat a
   period later and its PASS of what the MISS names, the takeover and the yield, the move decided
-  from the margin, the search's CALLs and the HEREs found;
+  from the margin, the search's CALLs and the HEREs found; the set asleep, item 0 asked and a
+  CHECK every five minutes, its answers' eight periods on 2480 MHz; woken, a START ending at a
+  state's period, the live view's too; recording, no train; a CHECK cut short by the set woken;
 - **the whole set simulated** (`tests/test_world.c`): 32 Belkas and 4 Povodoks for some three
   minutes of periods, each Povodok hearing its side's Belkas well and the far ones poorly, every
   loss drawn at random — the gathering held every period against what went over the air, exactly;
@@ -287,10 +295,10 @@ its head that it is built and unrun.
 
 | image | flash | RAM |
 |---|---|---|
-| Belka | 294 kB of 975 with SMP over ESB and the taking, the FLPR's 24 kB at `0x70000` right above the Belka's 384 KB, in the one slot — the merged image signed and sent 418 kB before it | 130 kB of RAM_00's 256, the filter's 16 kB of samples in it; the card's buffer of 128 kB, the ring's 25 kB and the FLPR's 96 kB in RAM_01 (`FIRMWARE.md`, The sensor on the FLPR) |
+| Belka | 331 kB of 975 with SMP over ESB, the taking and the link, the FLPR's 24 kB at `0x70000` right above the Belka's 384 KB, in the one slot — the merged image signed and sent, built before the link, 418 kB | 142 kB of RAM_00's 256, the filter's 16 kB of samples in it; the card's buffer of 128 kB, the ring's 25 kB and the FLPR's 96 kB in RAM_01 (`FIRMWARE.md`, The sensor on the FLPR) |
 | Kryska | 277 kB of 975, the FLPR's beside it as on the Belka, the signed image 418 kB — built while it still drove the PMIC's BUCK2 and charged to 4.00 V; without them, the supply and the cell the Belka's, not built again | 106 kB of RAM_00's 256 |
 | the FLPR | 24 kB, inside the Belka's image | 29 kB of its 96 |
-| Povodok | 838 kB of 975, the nRF7002's driver and its firmware in it | 490 kB of 511, the network's 128 contexts for a port a Belka and the eight connections' frames in it, SMP over ESB's queue of four frames and port 1401's ring of four — the kit decides whether so many ports are kept or opened on demand |
+| Povodok | 867 kB of 975, the nRF7002's driver and its firmware in it | 399 kB of 511, the link's thread, its queue of 12 packets and ESB's FIFOs in it, the network's 32 sockets and the phone's frames and queue in it, SMP over ESB's queue of four frames and port 1401's ring of four |
 | MCUboot, each | 89 kB of 968, the watchdog fed | 37 kB |
 
 **What the PMIC's build taught** (step 4 of the three boards): the SDK's LED driver for the nPM1300
@@ -380,20 +388,19 @@ in `STATUS.md`.
 
 **Not written yet**, in the order the kit asks for them:
 
-1. **the link** on the radio, `shared/link.h`: Strelka's frame and ESB taking turns by Nordic's
-   way, `esb_init()` when the set is given over to ESB and `esb_disable()` when the SYNCs return,
-   the radio handed over clean, ESB's give-up told to `smp_esb_povodok_failed`
-   (`FIRMWARE.md`, *The inside link*) — the first thing tried on the kit; the Belka's MPSL cut to
-   FEM only, Povodok's released by `bt_disable()` and the clock's
-   DPPI channels taken through `nrfx_gppi` are in the code and built (`FIRMWARE.md`, *The
-   platform*), the SYNC's route from RADIO.END to `clock_sync_capture_task()` the link's, by
-   `nrfx_gppi_conn_alloc()`; the SYNC's stamp through the DPPI's bridge, its delay measured; the
-   frames carried for `common/belka_link.c` and `common/povodok_link.c`, whose logic is written;
+1. **the link on the kit**: the link is written and built (`shared/link.h`, `shared/link_radio.c`,
+   `shared/link_belka.c`, `shared/link_povodok.c`) — Strelka's frame and ESB taking turns by
+   Nordic's way, `esb_init()` when the set is given over to ESB and `esb_disable()` when the SYNCs
+   return, the radio handed over clean, every action started by TIMER22 through the DPPI — and
+   not run; the kit measures the figures marked its own in `shared/link.h` and `shared/clock.h`
+   (`FIRMWARE.md`, *The inside link*), the first thing tried on it; a Belka's record paused by the
+   link runs on, on its own clock;
 2. SMP over ESB is written — MCUmgr's transport on the Belka (`shared/smp_link_belka.c`), a
-   Belka's port, the table, the session, 64/0 of a number not taken and the download on port 1401
-   from Povodok (`shared/smp_link_povodok.c`, `common/smp_round.c`), the fragments' counts kept
-   every 1 024 — and so is the taking over the radio, 64/8 and 64/9 (`common/taking.c`), begun by
-   64/13; both built with the Belka and Povodok, and they wait for the link to call them;
+   Belka's frame from 64/27, the table, the session, 64/0 of a number not taken and the download
+   on port 1401 from Povodok (`shared/smp_link_povodok.c`, `common/smp_round.c`), the fragments'
+   counts kept every 1 024 — and so is the taking over the radio, 64/8 and 64/9
+   (`common/taking.c`), begun by 64/13; both built with the Belka and Povodok, the link calling
+   them;
 3. the fallback's FIFO at the raw rates, emptied by a timer — its reader `imu_read_fifo` written,
    the timer not — wanted only should the FLPR not prove itself (`FIRMWARE.md`, Reading the
    sensor);
@@ -407,10 +414,13 @@ in `STATUS.md`.
 7. the FLPR idle between two data-readies, woken by the data-ready's interrupt — GPIOTE20's
    second line or the VPR's event interface, the kit's to settle — its loop polling the stamp at
    the core's full speed until then (`FIRMWARE.md`, The sensor on the FLPR);
-8. the states of power, the link's verdict taken by the main core's loop: asleep, the sensor's
-   supply and the card's off, their lines driven low or let go first, the crystal let go; awake,
-   both on again, the sensor's start waited and its registers written anew (`FIRMWARE.md`, The
-   power; The PMIC) — until then the Belka stays awake.
+8. the set asleep: the four states of power are written — idle, the crystal held; asleep, the
+   crystal, TIMER22 and the constant latency let go, half a millisecond's listening a second on
+   2480 MHz for a train; the first's START and CHECK; the sensor's supply and the card's off, their
+   lines let go first, both on again awake — built, the host's tests passing, unrun on the kit,
+   which measures the train's pitch
+   of 160 µs, the radio's turn between two packets, and the crystal's start asleep within the
+   listening's margin (`FIRMWARE.md`, The power; `PRINCIPLE.md`, The set asleep and awake).
 
 ## Building
 

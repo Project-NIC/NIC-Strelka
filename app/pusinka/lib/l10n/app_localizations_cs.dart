@@ -74,7 +74,7 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get measChoose => 'Jednotky: vyber ťuknutím';
+  String get measUnits => 'Jednotky: v sezení všechny, výběr až v křivkách';
 
   @override
   String get measNote => 'Poznámka: místo, zvíře, co se stalo';
@@ -83,8 +83,8 @@ class AppLocalizationsCs extends AppLocalizations {
   String get measNone => 'Zatím není slyšet žádná jednotka sady.';
 
   @override
-  String measChosen(int chosen, int all) {
-    return 'Vybráno $chosen z $all';
+  String measCalibrated(int n, int all) {
+    return 'Kalibrováno $n z $all';
   }
 
   @override
@@ -125,7 +125,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String measInStep(int n, int all) {
-    return 'Synchro: $n z $all vybraných v synchru';
+    return 'Synchro: $n z $all v synchru';
   }
 
   @override
@@ -188,6 +188,19 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get setLost => 'Spojení s Povodokem je ztracené';
+
+  @override
+  String get setAwake => 'displej telefonu při připojení';
+
+  @override
+  String get awakeOn => 'nechat zapnutý';
+
+  @override
+  String get awakeOff => 'smí zhasnout';
+
+  @override
+  String get setAwakeNote =>
+      'Se zhasnutým displejem telefon zmlkne: Povodok ho po 3 s pustí, pak se připoj znovu.';
 
   @override
   String get setPower => 'výkon vysílače';

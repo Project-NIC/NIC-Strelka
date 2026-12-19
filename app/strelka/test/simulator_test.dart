@@ -8,7 +8,7 @@ import 'package:strelka/strelka.dart';
 import 'package:test/test.dart';
 
 /// The Povodok simulator of tools/povodok_sim.py driven as the application will drive it: the
-/// lock, the system's answers, the record, a Belka through its port, its card erased with the
+/// lock, the system's answers, the record, a Belka through 64/27, her card erased with the
 /// password given again, the live view's messages to the address the lock was passed from. Python 3 with cryptography and cbor2 is wanted.
 
 const int base = 2337;
@@ -75,7 +75,8 @@ void main() {
   });
 
   test("a Belka's card erased only with the password given again", () async {
-    final b = await SmpClient.connect(host, port: base + 3, password: password);
+    final p = await SmpClient.connect(host, port: base, password: password);
+    final b = p.toUnit(3);
     expect((await b.read(groupStrelka, Strelka.info))['n'], 3);   // the connection's lock spent
     await expectLater(b.write(groupStrelka, Strelka.card, body: {'do': 1}), code(Rc.access));
     await expectLater(b.afresh(password, Strelka.card, body: {'do': 3}), code(Rc.badState));
@@ -83,11 +84,11 @@ void main() {
     await expectLater(b.write(groupStrelka, Strelka.card, body: {'do': 1}), code(Rc.access));
     final sessions = await b.read(groupStrelka, Strelka.sessions, body: {'from': 0});
     expect(sessions['list'], isEmpty);
-    b.close();
+    p.close();
   });
 
   test('the record refused in the service mode, started and stopped at work; a Belka through '
-      'its own port', () async {
+      "Povodok's connection", () async {
     final c = await SmpClient.connect(host, port: base, password: password);
     await expectLater(c.write(groupStrelka, Strelka.record, body: {'run': true}), code(Rc.badState));
     await c.write(groupStrelka, Strelka.work); // the settings closed, from here on at work
@@ -95,18 +96,19 @@ void main() {
     expect((await c.read(groupStrelka, Strelka.info))['state'], 0);
     await c.write(groupStrelka, Strelka.record, body: {'run': false});
     expect((await c.read(groupStrelka, Strelka.info))['state'], 4);
-    final b = await SmpClient.connect(host, port: base + 2, password: password);
+    final b = c.toUnit(2);
     final info = await b.read(groupStrelka, Strelka.info);
     expect(info['n'], 2);
     expect(info['who'], 2);
     final sessions = await b.read(groupStrelka, Strelka.sessions, body: {'from': 0});
     expect(sessions['list'], isNotEmpty);
-    b.close();
     c.close();
   });
 
-  test('64/14 read once a second keeps the live view going; a silent phone loses it', () async {
-    final c = await SmpClient.connect(host, port: base, password: password);
+  test('64/14 read once a second keeps the live view going; a silent phone is let go, its live '
+      'view with it; joined again, the client reads 64/14 itself', () async {
+    final c = await SmpClient.connect(host, port: base);    // no 64/14 of its own: left, silent
+    await c.unlock(password);
     final views = await c.watchSet().take(2).toList().timeout(const Duration(seconds: 5));
     expect(views.length, 2);
     expect(views.last['belkas'], isA<List<Object?>>());
@@ -120,22 +122,25 @@ void main() {
     got.clear();
     await Future<void>.delayed(const Duration(milliseconds: 500));
     expect(got, isEmpty);
-    await c.read(groupStrelka, Strelka.set);                             // back
-    await Future<void>.delayed(const Duration(milliseconds: 500));
+    await expectLater(c.read(groupStrelka, Strelka.set), throwsA(isA<SocketException>()));
+    c.close();
+    final d = await SmpClient.connect(host, port: base, password: password);   // joined again
+    await Future<void>.delayed(const Duration(milliseconds: 1500));
     expect(got, isNotEmpty);
     await sub.cancel();
     r.close();
-    c.close();
+    d.close();
   });
 
   test("a Belka's record downloaded whole, and again from a byte", () async {
-    final b = await SmpClient.connect(host, port: base + 2, password: password);
+    final p = await SmpClient.connect(host, port: base, password: password);
+    final b = p.toUnit(2);
     final list = (await b.read(groupStrelka, Strelka.sessions))['list'] as List<Object?>;
     final file = (list.first as Map<Object?, Object?>)['file'] as String;
     final whole = await b.download(file);
     final rest = await b.download(file, from: 1000);
     expect(rest, whole.sublist(1000));
-    b.close();
+    p.close();
   });
 
   test('the live view comes to the address the lock was passed from', () async {

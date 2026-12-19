@@ -1,7 +1,8 @@
 """The Povodok simulator driven as the application will drive it, through smp.py: the lock, the
-system group, the session and the table, the record and the set, a Belka's port — its sessions
-and its record downloaded by the files' group and read back by strelka_record.py to the byte —
-the search and the taking, a drop, the password changed, a Belka out of reach.
+one phone, the system group, the session and the table, the record and the set, a Belka by 64/27
+on the same connection — her sessions and her record downloaded by the files' group and read back
+by strelka_record.py to the byte — the search and the taking, a drop, the phone let go when
+silent, the password changed, a Belka out of reach.
 
     python3 tools/test_povodok_sim.py
 """
@@ -10,7 +11,6 @@ import gzip
 import hashlib
 import os
 import random
-import socket
 import sys
 import tempfile
 import time
@@ -34,9 +34,9 @@ def start():
     raise SystemExit("no free ports")
 
 
-def expect(code, fn, *args, group=None):
+def expect(code, fn, *args, group=None, **kw):
     try:
-        fn(*args)
+        fn(*args, **kw)
     except smp.SmpError as e:
         assert e.rc == code and e.group == group, f"{e.rc}/{e.group}, wanted {code}/{group}"
         return
@@ -50,6 +50,7 @@ def main():
         # the lock: a wrong password refused, a command before the lock refused
         c = smp.Client("127.0.0.1", base)
         expect(smp.ACCESS, c.read, G, smp.INFO)
+        expect(smp.ACCESS, c.write, G, smp.UNIT, {"n": 2, "f": smp.frame(smp.OP_READ, G, 0, 0)})
         expect(smp.ACCESS, c.unlock, "wrong-one")
         c.unlock(PASSWORD)
         info = c.read(G, smp.INFO)
@@ -134,15 +135,23 @@ def main():
         view = c.read(G, smp.SET)
         assert all(b["state"] == 4 for b in view["belkas"])
         sim.sim.service = True                          # switched off and on
-        # Povodok's own key: the same on every connection and on a Belka's port, another refused
+        # one phone: a second connection refused while the first stands
+        try:
+            smp.Client("127.0.0.1", base, password=PASSWORD, wait=0)
+            raise AssertionError("a second phone taken")
+        except ConnectionError:
+            pass
+        # Povodok's own key: the same on every connection, another refused
         key = c.unit_key
-        with smp.Client("127.0.0.1", base + 2, password=PASSWORD, pinned=key) as again:
+        c.close()
+        with smp.Client("127.0.0.1", base, password=PASSWORD, pinned=key) as again:
             assert again.unit_key == key
         try:
             smp.Client("127.0.0.1", base, password=PASSWORD, pinned=bytes(32))
             raise AssertionError("a key other than the pinned one taken")
         except ValueError:
             pass
+        c = smp.Client("127.0.0.1", base, password=PASSWORD)
         # 64/23: what Povodok knows, 8 Belkas a page, the band with the first
         diag = c.read(G, smp.DIAG)
         assert [b["n"] for b in diag["belkas"]] == [1, 2, 3, 4] and not diag["more"]
@@ -155,23 +164,30 @@ def main():
         expect(smp.INVAL, c.write, G, smp.MOVE, {"ch": 39})
         print("ok the record on and off, the set's view, the diagnostics")
 
-        # a Belka's port: its info, its sessions, its record downloaded and read back
-        b2 = smp.Client("127.0.0.1", base + 2, password=PASSWORD)
-        info = b2.read(G, smp.INFO)
+        # a Belka by 64/27 on the same connection: her info, her sessions, her record downloaded
+        # and read back; 64/27 refused for a number out of 1–63, for the lock's own inside it, for
+        # a frame not whole
+        expect(smp.INVAL, c.write, G, smp.UNIT, {"n": 64, "f": smp.frame(smp.OP_READ, G, 0, 0)})
+        expect(smp.INVAL, c.write, G, smp.UNIT,
+               {"n": 2, "f": smp.frame(smp.OP_READ, G, 0, smp.AUTH)})
+        expect(smp.INVAL, c.write, G, smp.UNIT, {"n": 2, "f": smp.frame(smp.OP_READ, G, 0, 0)[:7]})
+        expect(smp.NOTSUP, c.read, G, smp.UNIT, {"n": 2, "f": smp.frame(smp.OP_READ, G, 0, 0)})
+        info = c.read(G, smp.INFO, unit=2)
         assert info["who"] == 2 and info["n"] == 2 and info["sensor"] == 0x44 and info["kind"] == 2
-        sessions = b2.read(G, smp.SESSIONS, {"from": 0})
+        sessions = c.read(G, smp.SESSIONS, {"from": 0}, unit=2)
         assert len(sessions["list"]) == 1 and not sessions["more"]
         entry = sessions["list"][0]
         assert entry["s"] == 3 and entry["steps"] == 130 and entry["end"] == 1 and \
             entry["file"] == "S00003B02.MUFS"
-        assert b2.read(smp.GROUP_FS, 1, {"name": entry["file"]})["len"] == entry["bytes"]
-        data = b2.download(entry["file"])
-        assert b2.download(entry["file"], start=1000) == data[1000:], "the download from a byte"
+        assert c.read(smp.GROUP_FS, 1, {"name": entry["file"]}, unit=2)["len"] == entry["bytes"]
+        data = c.download(entry["file"], unit=2)
+        assert c.download(entry["file"], start=1000, unit=2) == data[1000:], \
+            "the download from a byte"
         assert len(data) == entry["bytes"]
-        digest = b2.read(smp.GROUP_FS, 2, {"name": entry["file"], "type": "sha256"})
+        digest = c.read(smp.GROUP_FS, 2, {"name": entry["file"], "type": "sha256"}, unit=2)
         assert digest["output"] == hashlib.sha256(data).digest()
-        expect(povodok_sim.FS_ERR_FILE_NOT_FOUND, b2.read, smp.GROUP_FS, 1, {"name": "none"},
-               group=smp.GROUP_FS)
+        expect(povodok_sim.FS_ERR_FILE_NOT_FOUND, c.read, smp.GROUP_FS, 1, {"name": "none"},
+               group=smp.GROUP_FS, unit=2)
         s = rec.read(data)
         assert s["head"]["belka"] == 2 and s["head"]["session"] == 3 and s["bad"] == 0 and \
             s["end"]["steps"] == 130 and s["table"] == table and s["gaps"] == []
@@ -180,61 +196,57 @@ def main():
         # the calibration, the card, a blink
         cal = dict(acc=[16380, -16390, 16385, -16395, 16390, -16400], gscale=[32768, 32750, 32700],
                    gzero=[5, -12, 3], range=[16, 2000], temp=2550, t=1759999000)
-        b2.write(G, smp.CAL, cal)
-        assert b2.read(G, smp.CAL) == cal
+        c.write(G, smp.CAL, cal, unit=2)
+        assert c.read(G, smp.CAL, unit=2) == cal
         # 64/22: face by face, each answered once its time is over, out of turn refused; the
         # sixth computes and keeps the calibration, as tools/strelka_cal.py does
         sim.sim.face_s = 0.05
-        expect(smp.INVAL, b2.write, G, smp.CALIBRATE, {"face": 0})          # no ranges
-        b2.write(G, smp.CALIBRATE, dict(face=0, acc=16, gyro=2000, t=1760000000))
-        assert b2.read(G, smp.CALIBRATE) == {"face": 0, "got": 3}          # measuring still
-        expect(smp.INVAL, b2.write, G, smp.CALIBRATE, {"face": 1})          # before its answer
+        expect(smp.INVAL, c.write, G, smp.CALIBRATE, {"face": 0}, unit=2)      # no ranges
+        c.write(G, smp.CALIBRATE, dict(face=0, acc=16, gyro=2000, t=1760000000), unit=2)
+        assert c.read(G, smp.CALIBRATE, unit=2) == {"face": 0, "got": 3}      # measuring still
+        expect(smp.INVAL, c.write, G, smp.CALIBRATE, {"face": 1}, unit=2)  # before its answer
         time.sleep(0.1)
-        assert b2.read(G, smp.CALIBRATE) == {"face": 0, "got": 0}
-        expect(smp.INVAL, b2.write, G, smp.CALIBRATE, {"face": 3})          # out of turn
+        assert c.read(G, smp.CALIBRATE, unit=2) == {"face": 0, "got": 0}
+        expect(smp.INVAL, c.write, G, smp.CALIBRATE, {"face": 3}, unit=2)      # out of turn
         for face in range(1, 6):
-            b2.write(G, smp.CALIBRATE, {"face": face})
+            c.write(G, smp.CALIBRATE, {"face": face}, unit=2)
             time.sleep(0.1)
-            last = b2.read(G, smp.CALIBRATE)
+            last = c.read(G, smp.CALIBRATE, unit=2)
         want = povodok_sim.strelka_cal.calibrate(*povodok_sim.test_cal.unit(), 16, 2000, 100)
         assert last["got"] == 0 and last["acc"] == want["acc"] and last["range"] == [16, 2000]
-        assert b2.read(G, smp.CAL)["t"] == 1760000000
-        b2.write(G, smp.CAL, cal)
-        b2.write(G, smp.BLINK, {"s": 3})
-        expect(smp.ACCESS, b2.write, G, smp.CARD, {"do": 1})     # no lock just before
-        b2.afresh(PASSWORD, smp.CARD, {"do": 1})
-        expect(smp.ACCESS, b2.write, G, smp.CARD, {"do": 1})     # that lock spent
-        expect(smp.BAD_STATE, b2.afresh, PASSWORD, smp.CARD, {"do": 3})   # not on its cable
-        assert b2.read(G, smp.SESSIONS)["list"] == []
-        expect(smp.NOTSUP, b2.write, G, smp.RECORD, {"run": True})   # Povodok's, not a Belka's
+        assert c.read(G, smp.CAL, unit=2)["t"] == 1760000000
+        c.write(G, smp.CAL, cal, unit=2)
+        c.write(G, smp.BLINK, {"s": 3}, unit=2)
+        expect(smp.ACCESS, c.write, G, smp.CARD, {"do": 1}, unit=2)     # no lock just before
+        c.afresh(PASSWORD, smp.CARD, {"do": 1}, unit=2)
+        expect(smp.ACCESS, c.write, G, smp.CARD, {"do": 1}, unit=2)     # that lock spent
+        expect(smp.BAD_STATE, c.afresh, PASSWORD, smp.CARD, {"do": 3},
+               unit=2)                                       # not on its cable
+        assert c.read(G, smp.SESSIONS, unit=2)["list"] == []
+        expect(smp.NOTSUP, c.write, G, smp.RECORD, {"run": True},
+               unit=2)                                       # Povodok's, not a Belka's
         print("ok the calibration written and computed face by face, the card erased with the password "
               "given again")
 
-        # the session's units: 2 and 4 chosen, 4 a Kryska; 1 and 3 aside, recording nothing
-        units, kinds = rec.units_bytes({2: 2, 4: 1})
-        expect(smp.INVAL, c.write, G, smp.SESSION, dict(s=9, rate=1000, n=10, acc=16, gyro=2000,
-                                                        live=0, kinds=kinds))
+        # every unit of the set records, the units chosen afterwards (PRINCIPLE.md, The set asleep
+        # and awake); the heads say who from the set's table
         table = "kind;horse\nbelka;chip;code;place;kind\n2;0;LF;left fore;Z\n4;0;RF;right fore;K\n"
         c.write(G, smp.TABLE, {"off": 0, "len": len(table), "csv": table})   # the units' kinds
-        c.write(G, smp.SESSION, dict(s=9, rate=1000, n=10, acc=16, gyro=2000, live=0,
-                                     units=units, kinds=kinds))
+        c.write(G, smp.SESSION, dict(s=9, rate=1000, n=10, acc=16, gyro=2000, live=0))
         c.write(G, smp.WORK)
         c.write(G, smp.RECORD, {"run": True})
         states = {b["n"]: b["state"] for b in c.read(G, smp.SET)["belkas"]}
-        assert states == {1: 4, 2: 0, 3: 4, 4: 0}, states
+        assert states == {1: 0, 2: 0, 3: 0, 4: 0}, states
         c.write(G, smp.RECORD, {"run": False})
-        entry = b2.read(G, smp.SESSIONS)["list"][0]
+        entry = c.read(G, smp.SESSIONS, unit=2)["list"][0]
         assert entry["s"] == 9
-        assert rec.read(b2.download(entry["file"]))["head"]["units"] == {2: 2, 4: 1}
-        b1 = smp.Client("127.0.0.1", base + 1, password=PASSWORD)
-        assert all(e["s"] != 9 for e in b1.read(G, smp.SESSIONS)["list"])
-        b1.close()
+        assert rec.read(c.download(entry["file"], unit=2))["head"]["units"] == {2: 2, 4: 1}
         c.write(G, smp.SESSION, dict(s=10, rate=1000, n=10, acc=16, gyro=2000, live=1, stop=10,
-                                     t=1760000000000000, tz=120))      # every unit again
+                                     t=1760000000000000, tz=120))
         sim.sim.service = True
-        print("ok the session's units: the chosen record, the others aside, the heads say who")
+        print("ok every unit records the session, the heads say who from the set's table")
 
-        # the search and the taking: a new Belka, its port opened; a drop closes it
+        # the search and the taking: a new Belka reached by her number; dropped, out of reach
         c.write(G, smp.SEARCH, {"run": True})
         found = c.read(G, smp.SEARCH)["found"]
         assert len(found) == 2 and found[0]["rssi"] == -60
@@ -242,16 +254,10 @@ def main():
         c.write(G, smp.TAKE, {"chip": found[0]["chip"], "n": 5})
         c.write(G, smp.SEARCH, {"run": False})
         assert [b["n"] for b in c.read(G, smp.SET)["belkas"]] == [1, 2, 3, 4, 5]
-        b5 = smp.Client("127.0.0.1", base + 5, password=PASSWORD)
-        assert b5.read(G, smp.INFO)["chip"] == found[0]["chip"]
-        b5.close()
+        assert c.read(G, smp.INFO, unit=5)["chip"] == found[0]["chip"]
         c.write(G, smp.DROP, {"n": 5})
         assert [b["n"] for b in c.read(G, smp.SET)["belkas"]] == [1, 2, 3, 4]
-        try:
-            smp.Client("127.0.0.1", base + 5, timeout=1.0)
-            raise AssertionError("the dropped Belka's port still open")
-        except (ConnectionRefusedError, socket.timeout, OSError):
-            pass
+        expect(smp.STRELKA_UNREACHABLE, c.read, G, smp.INFO, group=G, unit=5)
         print("ok the search, the taking, the drop")
 
         # the live view over UDP: a message a period to the port Povodok's own has, the Belkas in
@@ -274,20 +280,28 @@ def main():
             m = [m for m in got if m is not None and m["live"] == 1][-1]
             assert all(len(b["steps"]) == 1 and len(b["steps"][0]) == 4 for b in m["belkas"])
             c.write(G, smp.RECORD, {"run": False})
-            # the phone silent past 3 s: the live view stops; 64/14 read, it goes on
+            # the phone silent past 3 s: let go, the live view stopped; joined again with the
+            # password and reading 64/14, the live view goes on
             time.sleep(3.3)
             while r.next() is not None:
                 pass
             assert r.next() is None, "the live view went on to a silent phone"
+            try:
+                c.read(G, smp.SET)
+                raise AssertionError("a silent phone's connection kept")
+            except (ConnectionError, OSError):
+                c.close()
+            c = smp.Client("127.0.0.1", base, password=PASSWORD)
             c.read(G, smp.SET)
             assert r.next() is not None, "the live view did not come back after 64/14"
         sim.sim.service = True                          # switched off and on
-        print("ok the live view's messages over UDP, stopped by the phone's silence")
+        print("ok the live view's messages over UDP; the phone let go when silent, joined again")
 
         # a Belka switched off is out of reach; the password changed
-        b2.write(G, smp.OFF)
-        expect(smp.STRELKA_UNREACHABLE, b2.read, G, smp.INFO, group=G)
+        c.write(G, smp.OFF, unit=2)
+        expect(smp.STRELKA_UNREACHABLE, c.read, G, smp.INFO, group=G, unit=2)
         c.change_password(PASSWORD, "novy-klic-2026")
+        c.close()
         expect(smp.ACCESS, smp.Client, "127.0.0.1", base, PASSWORD)
         d = smp.Client("127.0.0.1", base, password="novy-klic-2026")
         assert d.read(G, smp.INFO)["who"] == 0
@@ -298,8 +312,6 @@ def main():
         d.write(G, smp.RECORD, {"run": True})
         d.write(G, smp.RECORD, {"run": False})
         d.close()
-        b2.close()
-        c.close()
         print("ok a Belka out of reach, the password changed, then at work: the settings refused")
         print("POVODOK SIM OK")
     finally:

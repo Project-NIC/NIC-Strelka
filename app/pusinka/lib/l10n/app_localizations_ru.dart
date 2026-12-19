@@ -73,7 +73,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get measChoose => 'Устройства: выбор касанием';
+  String get measUnits => 'Устройства: все в сессии, выбор потом на кривых';
 
   @override
   String get measNote => 'Заметка: место, животное, что случилось';
@@ -82,8 +82,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get measNone => 'Пока не слышно ни одного устройства набора.';
 
   @override
-  String measChosen(int chosen, int all) {
-    return 'Выбрано $chosen из $all';
+  String measCalibrated(int n, int all) {
+    return 'Откалибровано $n из $all';
   }
 
   @override
@@ -124,7 +124,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String measInStep(int n, int all) {
-    return 'Синхро: $n из $all выбранных синхронны';
+    return 'Синхро: $n из $all синхронны';
   }
 
   @override
@@ -187,6 +187,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get setLost => 'Связь с Povodok потеряна';
+
+  @override
+  String get setAwake => 'экран телефона при подключении';
+
+  @override
+  String get awakeOn => 'не гаснет';
+
+  @override
+  String get awakeOff => 'может погаснуть';
+
+  @override
+  String get setAwakeNote =>
+      'С погасшим экраном телефон замолкает: Povodok отпускает его через 3 с, затем подключитесь снова.';
 
   @override
   String get setPower => 'мощность передатчика';

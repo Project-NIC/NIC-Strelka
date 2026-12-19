@@ -25,9 +25,10 @@ LOG_MODULE_REGISTER(clock, LOG_LEVEL_INF);
  * P1 and P3, and DPPIC20. MPSL, while it runs, holds TIMER10, TIMER20 and channel 0 of DPPIC10,
  * DPPIC20, PPIB11 and PPIB21; ESB, while it runs, TIMER10 and the channels it takes through
  * nrfx_gppi (FIRMWARE.md, The pins): the channels here are taken through nrfx_gppi as well, so
- * that none meets another's. GPIOTE20 is Zephyr's GPIO driver's too: its channels are taken through nrfx, and the data-ready's interrupt
- * comes through nrfx's handler on the line the application core's interrupt group uses —
- * GPIOTE20_1 for the secure core — not through a line of this file's own. */
+ * that none meets another's. GPIOTE20 is Zephyr's GPIO driver's too: its channels are taken
+ * through nrfx, and the data-ready's interrupt comes through nrfx's handler on the line the
+ * application core's interrupt group uses — GPIOTE20_1 for the secure core — not through a line
+ * of this file's own. TIMER22's COMPARE[2] and [5] are the radio's (shared/link_radio.c). */
 #define T_CLKIN      NRF_TIMER21
 #define T_STAMP      NRF_TIMER22
 #define GPIOTE       NRF_GPIOTE20
@@ -58,10 +59,8 @@ static uint8_t ch_dr;
 static uint8_t dppi_toggle;  /* TIMER21 COMPARE[0,1] -> GPIOTE OUT toggle */
 static uint8_t dppi_dr;      /* GPIOTE IN -> TIMER22 CAPTURE[0] */
 #define CC_STAMP_DR     0
-#define CC_STAMP_SYNC   1  /* 2 the radio's TXEN compare, 3 the wrap, 4 clock_now's capture */
-#define RX_END_DELAY_TICKS 0   /* a receiver's END after the packet's last bit: the kit measures
-				* it, its mean taken out here (FIRMWARE.md, The sensor and its
-				* clock) */
+#define CC_STAMP_SYNC   1  /* 2 the radio's enable, 3 the wrap, 4 clock_now's capture, 5 the
+			    * radio's window's end */
 
 static volatile uint32_t stamp_high;    /* TIMER22's 32-bit count, extended */
 static struct loop loop;
@@ -79,7 +78,7 @@ static void (*data_ready_cb)(uint64_t stamp);
 
 /* a stamp captured in the past, within half the timer's round of 268 s, placed against now:
  * one taken just before the wrap and read just after belongs to the round before */
-static uint64_t extend(uint32_t low)
+uint64_t clock_extend(uint32_t low)
 {
 	uint64_t now = clock_now();
 	uint64_t t = (now & ~(uint64_t)0xFFFFFFFFu) | low;
@@ -203,6 +202,41 @@ static int dppi_take(uint8_t *ch)
 uint32_t clock_sync_capture_task(void)
 {
 	return nrf_timer_task_address_get(T_STAMP, NRF_TIMER_TASK_CAPTURE1);
+}
+
+/* COMPARE[2] fires the radio's TXEN or RXEN, COMPARE[5] its DISABLE, the link routing them across
+ * the domains as it routes the END (shared/link_radio.c) */
+uint32_t clock_radio_event(bool end)
+{
+	return nrf_timer_event_address_get(T_STAMP, end ? NRF_TIMER_EVENT_COMPARE5 :
+							NRF_TIMER_EVENT_COMPARE2);
+}
+
+void clock_radio_at(bool end, uint64_t at)
+{
+	nrf_timer_cc_set(T_STAMP, end ? NRF_TIMER_CC_CHANNEL5 : NRF_TIMER_CC_CHANNEL2, (uint32_t)at);
+}
+
+/* asleep (FIRMWARE.md, The power): TIMER22 stopped, the constant latency and the crystal let go,
+ * the set's time forgotten; clock_hold() takes them again, the crystal started before the timer */
+void clock_release(void)
+{
+	struct onoff_manager *mgr = z_nrf_clock_control_get_onoff(CLOCK_CONTROL_NRF_SUBSYS_HF);
+
+	nrf_timer_task_trigger(T_STAMP, NRF_TIMER_TASK_STOP);
+	origin_known = false;
+	(void)nrfx_power_constlat_mode_free();
+	if (mgr) {
+		(void)onoff_release(mgr);
+	}
+}
+
+int clock_hold(void)
+{
+	int err = hfxo_hold();
+
+	nrf_timer_task_trigger(T_STAMP, NRF_TIMER_TASK_START);
+	return err;
 }
 
 int clock_init(void)
@@ -372,7 +406,7 @@ void clock_clkin_stop(void)
 
 uint64_t clock_now(void)
 {
-	/* CAPTURE[4]: COMPARE[2] is the radio's, the instant a send's TXEN fires. A wrap whose
+	/* CAPTURE[4]: COMPARE[2] and [5] are the radio's, its enable and its window's end. A wrap whose
 	 * interrupt has not yet run — a higher one holding it off — is counted here */
 	unsigned int key = irq_lock();
 	uint32_t hi, low;
@@ -389,12 +423,12 @@ uint64_t clock_now(void)
 
 uint64_t clock_last_data_ready(void)
 {
-	return extend(nrf_timer_cc_get(T_STAMP, NRF_TIMER_CC_CHANNEL0));
+	return clock_extend(nrf_timer_cc_get(T_STAMP, NRF_TIMER_CC_CHANNEL0));
 }
 
 uint64_t clock_last_sync_end(void)
 {
-	return extend(nrf_timer_cc_get(T_STAMP, NRF_TIMER_CC_CHANNEL1));
+	return clock_extend(nrf_timer_cc_get(T_STAMP, NRF_TIMER_CC_CHANNEL1));
 }
 
 void clock_set_sample_period(uint32_t ticks)
@@ -413,6 +447,12 @@ bool clock_origin_known(void)
 	return origin_known;
 }
 
+void clock_origin_set(uint64_t start, uint32_t period)
+{
+	origin = start - (uint64_t)period * CLOCK_PERIOD_TICKS;
+	origin_known = true;
+}
+
 void clock_sync(bool heard, uint64_t end_local, uint32_t period, uint8_t povodok)
 {
 	int64_t off = 0;
@@ -421,7 +461,7 @@ void clock_sync(bool heard, uint64_t end_local, uint32_t period, uint8_t povodok
 	if (heard) {
 		/* the SYNC names its Povodok, so the period's start is known: its slot's start and
 		 * its time on the air before the END, the receiver's delay taken out */
-		uint64_t start = end_local - RX_END_DELAY_TICKS -
+		uint64_t start = end_local - CLOCK_RX_END_DELAY_TICKS -
 				 (uint64_t)(TT_SYNC_AT_US(povodok) + TT_SYNC_AIR_US) * 16u;
 
 		origin = start - (uint64_t)period * CLOCK_PERIOD_TICKS;

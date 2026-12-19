@@ -129,7 +129,15 @@ CPU_DUTY = (0.5, 1.0)      # assumed: the share of time it runs, low and high
 CPU_IDLE_MA = 0.0043       # asleep: the nRF54LM20A's System ON idle, woken by the GRTC, 512 KB
                            # retained — the datasheet v1.0's IONIDLE2, 4.3 µA, given with the LFXO;
                            # the LFRC's own draw is in no sheet, measured on the kit
-AWAKE_S = (0.001, 0.002)   # assumed: the processor awake each second asleep, for the state's period
+AWAKE_S = (0.001, 0.002)   # assumed: the processor awake each second asleep, the crystal's start
+                           # and the listening for a train
+TRAIN_S = 4.0              # a START or a CHECK, the first Povodok's train on 2480 MHz
+TRAIN_BODY_BYTES = 8       # a train's body: the signature of 4 B and the time to the set's period, 4 B
+TRAIN_LISTEN_S = 0.0005    # a Belka asleep listening for a train, once a second
+CHECK_EVERY_S = 300        # a CHECK while the set sleeps
+CHECK_ANSWERS = 8          # the periods after a CHECK, a LIVE in each, items 1 to 8
+TRAIN_DRIFT_S = 200e-6     # the first SYNC after a train listened for as after 4 s without one,
+                           # 1 µs a period (link_rules.h)
 LED_ASLEEP_DUTY = (0.0, 0.005)  # dark, or in a set a blink of 50 ms every 10 s (FIRMWARE.md)
 CARD_IDLE_MA = (0.2, 1.0)  # assumed: the card idle in SPI mode between its writes
 CARD_WRITE_MA = (50, 100)  # the card writing: an 8 GB card's least operating current, 50 mA, and SPI

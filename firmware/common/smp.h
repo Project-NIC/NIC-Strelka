@@ -31,14 +31,15 @@ void smp_head_write(uint8_t bytes[SMP_HDR_BYTES], const struct smp_head *h);
 void smp_head_answer(const struct smp_head *req, uint16_t len, struct smp_head *rsp);
 
 /* a TCP stream into frames: fed what arrived, it calls `on_frame` with each whole frame, header
- * first; false when a header says a frame longer than SMP_FRAME_MAX, header and body together,
- * the connection to be closed. The
- * callback answers whether to go on: false, and the bytes after the frame are kept for
+ * first; false when a header says a frame longer than it may be, header and body together —
+ * SMP_FRAME_MAX, or SMP_UNIT_FRAME_MAX for 64/27 — the connection to be closed. The callback
+ * answers whether to go on: false, and the bytes after the frame are kept for
  * smp_stream_resume, so that a transport handles one request at a time on a connection and
  * reads no further until its answer has gone */
-#define SMP_STREAM_REST SMP_FRAME_MAX /* what a read may bring beyond one frame: another whole */
+#define SMP_STREAM_REST SMP_UNIT_FRAME_MAX /* what a read may bring beyond one frame: another */
 struct smp_stream {
-	uint8_t buf[SMP_FRAME_MAX];    /* a frame whole, header and body (COMMANDS.md: 2 048 B) */
+	uint8_t buf[SMP_UNIT_FRAME_MAX]; /* a frame whole, header and body (COMMANDS.md: 2 048 B,
+					  * 64/27's 2 072 B) */
 	size_t have;
 	uint8_t rest[SMP_STREAM_REST];
 	size_t rest_len;
@@ -81,5 +82,15 @@ size_t smp_error_frame(uint8_t *out, size_t cap, const struct smp_head *req, int
 /* an answer with a group's own code, {"err": {"group": group, "rc": rc}} */
 size_t smp_group_error_frame(uint8_t *out, size_t cap, const struct smp_head *req, uint16_t group,
 			     uint16_t rc);
+
+/* 64/27, a unit's frame through Povodok (COMMANDS.md, A unit through Povodok): the request's body
+ * {"n": the unit's number 1–63, "f": her frame whole} read, `frame` pointing into the body; true
+ * when it is that, `f` one frame of SMP_FRAME_MAX at most whose length is its header's */
+bool smp_unit_read(const uint8_t *body, size_t len, uint8_t *n, const uint8_t **frame,
+		   size_t *flen);
+/* the answer to 64/27, {"f": the unit's answer whole}; the frame's bytes written, 0 when `cap`
+ * is short */
+size_t smp_unit_answer(uint8_t *out, size_t cap, const struct smp_head *req, const uint8_t *frame,
+		       size_t len);
 
 #endif

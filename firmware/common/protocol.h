@@ -89,6 +89,9 @@ _Static_assert(sizeof(struct strelka_packet) == 258, "the radio's packet in RAM,
 #define S0_RAW_50        0x4u
 #define S0_RAW_100       0x5u
 #define S0_RAW_100_HG    0x6u
+#define S0_CHECK         0xAu        /* the first's train, the set asleep: "say your state" */
+#define S0_START         0xBu        /* the first's train: "wake up", the set's channel in the
+				      * state (PRINCIPLE.md, The set asleep and awake) */
 #define S0_PASS          0xCu
 #define S0_HERE          0xDu
 #define S0_MISS          0xEu
@@ -100,6 +103,8 @@ _Static_assert(sizeof(struct strelka_packet) == 258, "the radio's packet in RAM,
 /* the bodies */
 #define SYNC_BODY_BYTES  4u          /* the signature: AES-CCM's tag with the set's key */
 #define MISS_BODY_BYTES  8u          /* a bit for each Belka missed, bit k the Belka k */
+#define TRAIN_BODY_BYTES 8u          /* a START's or a CHECK's: the signature, then the µs from
+				      * the packet's END to its period's start, u32 */
 #define HERE_BODY_BYTES  8u          /* the new Belka's chip ID, little-endian */
 #define PASS_EACH_BYTES  4u          /* before each missed Belka's steps: number, S0, state */
 #define STEP_BYTES       12u         /* six i16: the accelerometer's x, y, z, the gyro's */
@@ -108,6 +113,7 @@ _Static_assert(sizeof(struct strelka_packet) == 258, "the radio's packet in RAM,
 #define LIVE_BODY_MAX    (LIVE_STEPS_MAX * STEP_BYTES)
 _Static_assert(STRELKA_AIR_BYTES(LIVE_BODY_MAX) == 42, "a LIVE of raw steps at 100 Hz is 42 B");
 _Static_assert(STRELKA_AIR_BYTES(SYNC_BODY_BYTES) == 22, "a SYNC is 22 B");
+_Static_assert(STRELKA_AIR_BYTES(TRAIN_BODY_BYTES) == 26, "a START or a CHECK is 26 B");
 
 struct PACKED strelka_step {
 	int16_t a[3];
@@ -221,8 +227,6 @@ _Static_assert(STRELKA_AIR_BYTES(HERE_BODY_BYTES) == 26, "a HERE is 26 B");
 #define REC_NO_POVODOK      0xFu
 #define REC_NO_CAL_TIME     UINT32_MAX
 #define REC_TIME_RADIO      2u       /* the head's time source: a radio's sync (MUF.md, A.1) */
-#define UNITS_BYTES         8u       /* the session's units, bit n unit n, little-endian */
-#define KINDS_BYTES         16u      /* their kinds, unit n's at bits 2n and 2n + 1 */
 
 enum unit_kind {            /* 64/0's `kind`, the head's kinds */
 	KIND_BELKA = 0,
@@ -304,7 +308,11 @@ _Static_assert(sizeof(struct strelka_smp_hdr) == 8, "the SMP header is 8 B");
 #define SMP_GROUP_IMG    1u
 #define SMP_GROUP_FS     8u
 #define SMP_GROUP_STRELKA 64u
-#define SMP_PORT         1337u       /* Povodok's; 1337 + n the Belka numbered n */
+#define SMP_PORT         1337u       /* Povodok's, the one port: its own frames and, in 64/27,
+				      * a unit's */
+#define SMP_UNIT_WRAP_BYTES 24u      /* 64/27 around a unit's frame: its own header, 8 B, and the
+				      * map {n, f}, 10 B at most as CBOR writes it shortest */
+#define SMP_UNIT_FRAME_MAX (SMP_FRAME_MAX + SMP_UNIT_WRAP_BYTES)  /* 64/27's frame, either way */
 
 enum smp_strelka_id {       /* Strelka's group, 64 */
 	CMD_INFO = 0,
@@ -334,6 +342,7 @@ enum smp_strelka_id {       /* Strelka's group, 64 */
 	CMD_MOVE = 24,              /* the set moved to a channel at the application's word */
 	CMD_SETTINGS = 25,          /* a unit's settings, its table read and written (unit_table.h) */
 	CMD_BOOT = 26,              /* a unit's boot log, its starts newest first (bootlog.h) */
+	CMD_UNIT = 27,              /* a unit's frame through Povodok: her number and her frame */
 };
 
 enum smp_err {              /* Zephyr's mgmt_defines.h */

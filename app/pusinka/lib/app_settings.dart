@@ -19,6 +19,8 @@ class AppSettings {
   int curvesS = 5;
   int numbersStrides = 10;
   int lostS = 3;                     // no answer to 64/14 for this long: the connection lost
+  bool keepAwake = true;             // the screen kept on while joined: Povodok lets a silent
+                                     // phone go after 3 s (PHONE.md, The link)
   bool fullPower = false;            // +5 dBm, or the full power within the rules
   LightWhileMeasuring light = LightWhileMeasuring.usual;
   int nextSession = 1;               // the number the next session is given
@@ -34,6 +36,7 @@ class AppSettings {
         'curvesS': curvesS,
         'numbersStrides': numbersStrides,
         'lostS': lostS,
+        'keepAwake': keepAwake,
         'fullPower': fullPower,
         'light': light.name,
         'nextSession': nextSession,
@@ -53,6 +56,7 @@ class AppSettings {
       ..curvesS = j['curvesS'] as int? ?? 5
       ..numbersStrides = j['numbersStrides'] as int? ?? 10
       ..lostS = j['lostS'] as int? ?? 3
+      ..keepAwake = j['keepAwake'] as bool? ?? true
       ..fullPower = j['fullPower'] as bool? ?? false
       ..light = byName(LightWhileMeasuring.values, j['light'], LightWhileMeasuring.usual)
       ..nextSession = j['nextSession'] as int? ?? 1

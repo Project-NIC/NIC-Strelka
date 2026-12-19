@@ -1,18 +1,19 @@
-/* NIC-Strelka — the Belka: it reads its sensor, stamps the samples, stores them and sends them,
- * and nothing else (FIRMWARE.md). This is the skeleton: the PMIC and the power, the light, the magnets,
+/* NIC-Strelka — the Belka: it reads its sensor, stamps the samples, stores them and sends them, and
+ * nothing else (FIRMWARE.md). This is the skeleton: the PMIC and the power, the light, the magnets,
  * the clock and the sensor, the card, USB, and the record's path from a sample to a block on the
  * card — every sample with its own stamp, captured at its data-ready, from the FLPR's ring
- * (sensor_flpr.c) or, in the fallback, the interrupt, summed into steps by its number on the
- * set's grid (common/steps.c), the steps composed into blocks (common/session.c), the blocks
- * to the card through its buffer (card.c); the live view's turn as a quaternion from every step
+ * (sensor_flpr.c) or, in the fallback, the interrupt, summed into steps by its number on the set's
+ * grid (common/steps.c), the steps composed into blocks (common/session.c), the blocks to the card
+ * through its buffer (card.c); the live view's turn as a quaternion from every step
  * (common/orient.c). The sensor's thread owns the record: a stop asked from elsewhere — a magnet,
  * the card's fault, the application — is a request it serves between two samples. Strelka's group
  * 64 (common/strelka_mgmt.c) is registered with MCUmgr and does the Belka's part of it on the
  * settings, the card and the record; what starts and stops the record is the SYNC's state, and the
- * SYNC, the LIVEs and the packets on ESB come by the link, shared/link.h, which is not written:
- * the kit decides it first; SMP's frames over ESB go to MCUmgr by shared/smp_link_belka.c, a
- * new Belka's taking over the radio among them (common/taking.c). Built against nRF Connect SDK
- * v3.4.0, not run on hardware. */
+ * SYNC, the LIVEs and the packets on ESB come by the link, shared/link.h, on a thread of its own:
+ * it asks here for the facts and the LIVE's body and says each period's end (link_belka_*), and
+ * every use of `link` elsewhere holds its lock; SMP's frames over ESB go to MCUmgr by
+ * shared/smp_link_belka.c, a new Belka's taking over the radio among them (common/taking.c). Built
+ * against nRF Connect SDK v3.4.0, not run on hardware. */
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -27,6 +28,7 @@
 #include <zephyr/logging/log.h>
 #include <zephyr/mgmt/mcumgr/grp/fs_mgmt/fs_mgmt.h>
 #include "belka_link.h"
+#include "link.h"
 #include "boot.h"
 #include "cal.h"
 #include "card.h"
@@ -85,6 +87,21 @@ static struct strelka_step live_raw[LIVE_STEPS_MAX];     /* the period's raw ste
 static int16_t live_raw_hg[LIVE_STEPS_MAX][3];           /* their high-g threes */
 static uint8_t live_body[LIVE_BODY_MAX];
 static unsigned live_fill;                 /* steps in it, 0–2 */
+/* the last whole period's body, the link's at her slot: copied as the period's last step goes in */
+static struct k_spinlock live_lock;
+static uint8_t live_done[LIVE_BODY_MAX];
+static uint8_t live_done_code = S0_LIVE_OFF;
+static bool live_done_high_g;
+/* the link's, for the record's steps: whose SYNC was taken last period, the SYNCs heard, their
+ * signal; and for the state's items: the last step's offset, the steps out of range since the
+ * record's start, the card's room as the main loop last read it */
+static struct {
+	uint8_t povodok, syncs;
+	int8_t signal_dbm;
+} rec_link = { REC_NO_POVODOK, 0, REC_NO_SIGNAL };
+static int16_t last_offset_ns;
+static uint8_t out_acc, out_gyro;
+static uint8_t card_free_seen;
 
 static enum light standing_light(void);
 
@@ -108,6 +125,17 @@ K_MSGQ_DEFINE(stamps, sizeof(uint64_t), 64, 4);
 /* what others ask of the record: served by the sensor's thread between two samples */
 static volatile bool stop_asked, off_asked, go_off;
 static volatile uint8_t stop_why;
+static volatile bool start_asked;          /* the link's: the record from start_first */
+static volatile uint32_t start_first;
+/* the states of power (FIRMWARE.md, The power): the link's verdict at its period's end, followed
+ * by main's loop — asleep, the sensor's supply off and the card's */
+static volatile bool link_asleep;
+K_SEM_DEFINE(power_turn, 0, 1);            /* the verdict changed: main's loop at once */
+static volatile bool sensor_off;           /* the sensor's supply off: nothing read or written */
+static volatile bool sensor_parked;        /* the sensor's thread waiting, the sensor let alone */
+K_SEM_DEFINE(sensor_back, 0, 1);           /* the sensor awake again: its thread let go */
+K_MUTEX_DEFINE(sensor_mx);                 /* the sleep, the wake and the settings written */
+static bool card_off;                      /* main's: the card's supply off, the unit asleep */
 
 /* ---- the record ------------------------------------------------------------------------------ */
 
@@ -206,25 +234,42 @@ static void live_step(const struct strelka_step *raw, const int16_t *hg, bool ac
 		memcpy(live_body + live_fill * live_step_bytes(code), &packed, sizeof(packed));
 	}
 	live_fill++;
+	if (live_fill >= steps_a_period) {
+		k_spinlock_key_t key = k_spin_lock(&live_lock);
+
+		memcpy(live_done, live_body, live_body_bytes(code));
+		live_done_code = code;
+		live_done_high_g = live_high_g;
+		k_spin_unlock(&live_lock, key);
+	}
 }
 
-/* a step done: into the session with what the clock says of its first sample; the SYNC's signal
- * and its Povodok come from the link, none here yet; a step marked lost has no stamp */
+/* a step done: into the session with what the clock says of its first sample, and the link of
+ * the SYNCs of the last period; a step marked lost has no stamp */
 static void step_out(uint32_t k, const struct strelka_step *step, const int16_t *hg, bool acc_out,
 		     bool gyro_out, uint64_t first_stamp, void *ctx)
 {
 	struct session_step_info info = {
 		.offset_ns = first_stamp ? (int32_t)(clock_grid_offset_ticks(first_stamp) *
 						     CLOCK_TICK_NS) : 0,
-		.signal_dbm = REC_NO_SIGNAL,
-		.povodok = REC_NO_POVODOK,
-		.syncs = 0,
+		.signal_dbm = rec_link.signal_dbm,
+		.povodok = rec_link.povodok,
+		.syncs = rec_link.syncs,
 		.acc_out = acc_out,
 		.gyro_out = gyro_out,
 	};
 
 	ARG_UNUSED(ctx);
 	ARG_UNUSED(k);
+	if (first_stamp) {
+		last_offset_ns = (int16_t)CLAMP(info.offset_ns, INT16_MIN, INT16_MAX);
+	}
+	if (acc_out && out_acc < UINT8_MAX) {
+		out_acc++;
+	}
+	if (gyro_out && out_gyro < UINT8_MAX) {
+		out_gyro++;
+	}
 	session_step(&session, step, sensor_cfg.hg ? hg : NULL, &info, imu_temp_centi(), gauge_mv());
 }
 
@@ -276,9 +321,9 @@ static void live_sample(int64_t at, const struct strelka_step *s, const int16_t 
 
 /* the record begins at the first sample of `first_period`, the period after the first SYNC heard
  * saying it runs; the head says what the session command, 64/1, the calibration and the taking
- * gave. The link calls it, from the sensor's thread's side, so it waits unused here; -EAGAIN
- * while the last file is still closing, to be asked again the next period */
-static __unused int record_start(uint32_t first_period)
+ * gave. The link asks for it (link_belka_period) and the sensor's thread serves it between two
+ * samples; -EAGAIN while the last file is still closing, asked again from the next period */
+static int record_start(uint32_t first_period)
 {
 	struct rec_calibration rec_cal;
 	uint8_t kind = imu_sensor();
@@ -357,6 +402,7 @@ static __unused int record_start(uint32_t first_period)
 			       (int64_t)first_period * (sensor_cfg.rate_hz / STRELKA_PERIODS_A_S), own,
 			       own * 5u / 2u, grid_point, NULL);
 	}
+	out_acc = out_gyro = 0;
 	recording = true;
 	state = BELKA_RECORDING;
 	light_set(LIGHT_GREEN_FAST);
@@ -384,8 +430,77 @@ static void record_end(uint8_t why)
 /* from anywhere else: a request the sensor's thread serves */
 static void record_stop(uint8_t why)
 {
+	start_asked = false;
 	stop_why = why;
 	stop_asked = true;
+}
+
+/* ---- the link's calls, on its thread (shared/link.h) ---------------------------------------- */
+
+/* every value kept, none read from a bus here: the link's thread has its slot to make */
+void link_belka_facts(struct belka_facts *f)
+{
+	k_spinlock_key_t key;
+
+	memset(f, 0, sizeof(*f));
+	f->cell_pct = gauge_pct();
+	f->temp_c = (int8_t)(gauge_temp_centi() / 100);
+	f->cell_mv = gauge_mv();
+	f->card_free_pct = card_free_seen;
+	f->dropped = (uint8_t)MIN(card_dropped(), (uint32_t)UINT8_MAX);
+	f->offset_ns = last_offset_ns;
+	f->unit_state = state >= BELKA_CALIBRATING ? state : 0u;
+	f->fault = fault;
+	f->acc_out = out_acc;
+	f->gyro_out = out_gyro;
+	key = k_spin_lock(&live_lock);
+	f->live_high_g = live_done_high_g;
+	k_spin_unlock(&live_lock, key);
+}
+
+/* the last whole period's body, if it was made for a code of the same steps; else none, the
+ * link's zeros sent */
+size_t link_belka_live(uint8_t code, uint8_t body[LIVE_BODY_MAX])
+{
+	size_t n = 0;
+	k_spinlock_key_t key = k_spin_lock(&live_lock);
+
+	if (live_steps(live_done_code) == live_steps(code) &&
+	    live_step_bytes(live_done_code) == live_step_bytes(code)) {
+		n = live_body_bytes(code);
+		memcpy(body, live_done, n);
+	}
+	k_spin_unlock(&live_lock, key);
+	return n;
+}
+
+/* the period's end: the record started or stopped by the sensor's thread, the unit switched off
+ * by main's; a pause leaves the record running on its own clock, its steps kept */
+void link_belka_period(const struct belka_period_out *o)
+{
+	rec_link.povodok = o->taken_povodok;
+	rec_link.syncs = o->syncs_heard;
+	rec_link.signal_dbm = o->signal_dbm;
+	if (state < BELKA_CALIBRATING) {
+		state = o->state;
+	}
+	if (start_asked) {
+		start_first = start_first + 1u;  /* the last file still closing: from the next */
+	}
+	if (o->record_start) {
+		start_first = o->first_period;
+		start_asked = true;
+	}
+	if (o->record_stop) {
+		record_stop(o->stop_why);
+	}
+	if (o->off) {
+		off_asked = true;
+	}
+	if (o->unit_asleep != link_asleep) {
+		link_asleep = o->unit_asleep;
+		k_sem_give(&power_turn);
+	}
 }
 
 #if !defined(CONFIG_STRELKA_SENSOR_FLPR)
@@ -405,15 +520,16 @@ static void on_data_ready(uint64_t stamp)
  * LSM6DSV16X's reference or an ICM's CLKIN, the sensor set first (AN5763, 3.3) — or its own at
  * 2 kHz and below, pin 9 left alone and the samples filtered onto the grid; changed only when the
  * way changes, so that a steered loop keeps its lock */
+static bool pin9_steered;
+
 static void sensor_clock(bool first)
 {
-	static bool steered;
 	bool want = imu_on_grid();
 
-	if (!first && want == steered) {
+	if (!first && want == pin9_steered) {
 		return;
 	}
-	steered = want;
+	pin9_steered = want;
 	if (want) {
 		clock_pin9_reference(imu_sensor() == IMU_LSM6DSV16X);
 		clock_clkin_start(true);
@@ -422,6 +538,91 @@ static void sensor_clock(bool first)
 			clock_clkin_stop();
 		}
 		clock_off_grid();
+	}
+}
+
+/* the session's settings into the sensor: asleep, kept in sensor_cfg and written as it wakes */
+static void sensor_write(bool clock)
+{
+	k_mutex_lock(&sensor_mx, K_FOREVER);
+	clock_set_sample_period(CLOCK_HZ / sensor_cfg.rate_hz);
+	if (!sensor_off) {
+		imu_configure(&sensor_cfg);
+		if (clock) {
+			sensor_clock(false);
+		}
+	}
+	k_mutex_unlock(&sensor_mx);
+}
+
+/* asleep: the sensor's thread parked, the sensor stopped and its lines let go — SPIM21 and CS
+ * without drive, pin 9 no longer driven — and only then its supply, the PMIC's load switch 2,
+ * switched off (FIRMWARE.md, The PMIC) */
+static void sensor_sleep(void)
+{
+	k_mutex_lock(&sensor_mx, K_FOREVER);
+	k_sem_reset(&sensor_back);
+	sensor_off = true;
+	for (int ms = 0; ms < 200 && !sensor_parked; ms++) {
+		k_msleep(1);
+	}
+	if (imu_sleep()) {
+		LOG_WRN("the sensor's lines not let go");
+	}
+	if (pin9_steered) {
+		clock_clkin_stop();      /* pin 9 an input again */
+	}
+	if (pmic_present() && pmic_switch_off(2) != 0) {
+		LOG_ERR("the sensor's supply not switched off");
+	}
+	k_mutex_unlock(&sensor_mx);
+}
+
+/* awake: the supply on and the sensor's start waited, as at the unit's start, then the chip found
+ * again and its registers written anew, the session's settings, pin 9 driven after them as the
+ * sensor asks (AN5763, 3.3); the sensor's thread let go last */
+static void sensor_wake(void)
+{
+	k_mutex_lock(&sensor_mx, K_FOREVER);
+	if (pmic_present() && pmic_switch_on(2) != 0) {
+		LOG_ERR("the sensor's supply not switched on");
+	}
+	k_msleep(30);
+	if (imu_wake()) {
+		fault = FAULT_SENSOR_SILENT;
+	} else {
+		imu_configure(&sensor_cfg);
+		clock_set_sample_period(CLOCK_HZ / sensor_cfg.rate_hz);
+		sensor_clock(true);
+		imu_start();
+	}
+	sensor_off = false;
+	sensor_parked = false;
+	k_sem_give(&sensor_back);
+	k_mutex_unlock(&sensor_mx);
+}
+
+/* the link's verdict followed: asleep, the sensor's supply off and the card's, unless the cable
+ * gives the card to the host; awake, the card first, so that a record asked as the unit wakes
+ * finds it, then the sensor; tried again every second, a card busy closing its file */
+static void power_follow(void)
+{
+	bool asleep = link_asleep;
+
+	if (asleep && !sensor_off) {
+		sensor_sleep();
+	}
+	if (asleep && !card_off && !usb_vbus() && !card_busy()) {
+		card_off = card_sleep() == 0;
+	}
+	if (card_off && (!asleep || usb_vbus())) {
+		card_off = false;
+		if (card_wake() == 0 && !usb_vbus()) {
+			(void)card_mount();      /* the Belka's; on the cable, the host's */
+		}
+	}
+	if (!asleep && sensor_off) {
+		sensor_wake();
 	}
 }
 
@@ -490,7 +691,9 @@ static void take_set_file(void)
 		memcpy(set.key, sf.key, sizeof(set.key));
 		ok = store_join(&set, sf.number) == 0;
 		if (ok) {
+			link_lock();
 			belka_link_join(&link, store.number, store.set.address, store.set.channel);
+			link_unlock();
 		}
 		memset(&set, 0, sizeof(set));
 	}
@@ -537,6 +740,9 @@ static void between(void)
 		stop_asked = false;
 		record_end(stop_why);
 	}
+	if (start_asked && !recording && !sensor_off && record_start(start_first) != -EAGAIN) {
+		start_asked = false;
+	}
 	if (off_asked && !card_busy()) {
 		off_asked = false;
 		go_off = true;           /* main's thread takes it, on its own larger stack */
@@ -552,6 +758,22 @@ static void sensor_thread(void *a, void *b, void *c)
 		uint64_t stamp;
 		bool acc_out, gyro_out;
 
+		if (sensor_off) {
+			/* asleep: nothing read, what others ask still served every second */
+			sensor_parked = true;
+			(void)k_sem_take(&sensor_back, K_SECONDS(1));
+			if (!sensor_off) {
+				/* awake: what was left from before the sleep dropped */
+#if defined(CONFIG_STRELKA_SENSOR_FLPR)
+				while (imu_ring_pop(&sample, hg, &stamp, &acc_out, &gyro_out)) {
+				}
+#else
+				k_msgq_purge(&stamps);
+#endif
+			}
+			between();
+			continue;
+		}
 #if defined(CONFIG_STRELKA_SENSOR_FLPR)
 		/* the FLPR reads every sample into the ring: emptied every millisecond, up to 32 a
 		 * time at 32 kHz; what it lost or passed counted as lagged (FIRMWARE.md, The sensor
@@ -688,15 +910,12 @@ static int op_session(const struct strelka_session *s, void *ctx)
 	sensor_cfg.hg = imu_sensor() == IMU_LSM6DSV320X ? s->hg : 0;   /* both: the hoof's chip */
 	samples_a_step = s->n;
 	sensor_cfg.n = s->n;
+	link_lock();
 	link.cfg.stop_s = s->stop_s;
 	link.cfg.off_s = s->off_s;
-	/* not among the session's units: no record, no LIVE, as at rest (COMMANDS.md, 64/1) */
-	link.cfg.aside = s->units_given &&
-			 !(s->units[store.number / 8] & (1u << (store.number % 8)));
 	belka_link_warm(&link);          /* awake ten minutes: the warm-up before the faces */
-	imu_configure(&sensor_cfg);
-	clock_set_sample_period(CLOCK_HZ / sensor_cfg.rate_hz);
-	sensor_clock(false);
+	link_unlock();
+	sensor_write(true);
 	live_init();
 	live_fill = 0;
 	live_acc.n = 0;
@@ -973,7 +1192,9 @@ static int op_join(const struct strelka_join *j, void *ctx)
 		return SMP_ERR_UNKNOWN;
 	}
 	if (!smp_link_belka_join_held()) {
+		link_lock();
 		belka_link_join(&link, store.number, store.set.address, store.set.channel);
+		link_unlock();
 	}
 	return 0;
 }
@@ -1018,8 +1239,7 @@ static void cal_drop(void)
 		sensor_cfg.acc_g = cal_back.acc_g;
 		sensor_cfg.gyro_dps = cal_back.gyro_dps;
 		sensor_cfg.hg = cal_back.hg;
-		imu_configure(&sensor_cfg);
-		clock_set_sample_period(CLOCK_HZ / sensor_cfg.rate_hz);
+		sensor_write(false);
 		live_init();
 	}
 }
@@ -1062,8 +1282,7 @@ static int op_calibrate(const struct strelka_calibrate *q, void *ctx)
 			sensor_cfg.acc_g = q->acc_g;
 			sensor_cfg.gyro_dps = q->gyro_dps;
 			sensor_cfg.hg = q->hg;   /* both: the high-g's samples beside, the same faces */
-			imu_configure(&sensor_cfg);
-			clock_set_sample_period(CLOCK_HZ / sensor_cfg.rate_hz);
+			sensor_write(false);
 			live_init();
 		}
 		cal_q0 = *q;
@@ -1161,7 +1380,9 @@ static int op_settings_write(const uint8_t table[UNIT_TABLE_BYTES], void *ctx)
 
 	ARG_UNUSED(ctx);
 	rc = store_table(table);
+	link_lock();
 	link.cfg.warm_s = unit_table_get(store.table, UT_WARM);
+	link_unlock();
 	return rc ? SMP_ERR_UNKNOWN : 0;
 }
 
@@ -1306,6 +1527,11 @@ int main(void)
 		rc = smp_link_belka_init(chip_id);   /* SMP's frames over ESB, the link calling in */
 	}
 	boot_step(BOOT_B_USB_SMP, rc);
+	/* the link's thread, the radio's: after the clock and SMP over ESB, which it calls in */
+	rc = link_belka_start(&link, chip_id, unit_table_get(store.table, UT_FULL) != 0);
+	if (rc) {
+		LOG_ERR("the link: %d", rc);
+	}
 	light_set(standing_light());
 
 	/* the watchdog last, after the card's identification and the rest of the start */
@@ -1320,9 +1546,17 @@ int main(void)
 		boot_write_img_confirmed();
 	}
 
+	int64_t tick = k_uptime_get();
+
 	for (int i = 0;; i++) {
 		wdt_feed(wdt, wdt_ch);
-		k_sleep(K_SECONDS(1));
+		/* a second, the link's verdict followed at once as it changes (FIRMWARE.md, The
+		 * power) */
+		tick += 1000;
+		while (k_sem_take(&power_turn, K_TIMEOUT_ABS_MS(tick)) == 0) {
+			power_follow();
+			wdt_feed(wdt, wdt_ch);
+		}
 		if (go_off) {
 			power_off();     /* ship mode, dark as the magnet leaves; on the cable, idle */
 		}
@@ -1335,10 +1569,16 @@ int main(void)
 		/* the set's channel kept as the link moves it, so that a Belka switched on later
 		 * finds the set where it went (store.h) */
 		store_channel(link.channel);
+		if (!card_off) {
+			card_free_seen = card_free_pct();   /* the state's item 3, read here off the
+							     * link; asleep, the last read kept */
+		}
 		/* SMP over ESB: the set as kept now, the fragments' counts saved when owed; a
 		 * Belka taken over the radio moves to the set once 64/9's answer is out */
 		if (smp_link_belka_tick()) {
+			link_lock();
 			belka_link_join(&link, store.number, store.set.address, store.set.channel);
+			link_unlock();
 		}
 		if (gauge_present() && gauge_pct() < 20 && fault == FAULT_NONE) {
 			fault = FAULT_CELL_LOW;
@@ -1360,11 +1600,13 @@ int main(void)
 		if (state == BELKA_ERASING && !card_busy()) {
 			state = BELKA_WAITING;
 		}
+		/* asleep, the card's supply off and on as the cable comes and goes */
+		power_follow();
 		/* on the cable and not recording, the host has the disk and the file system is
-		 * let go; off the cable, or recording, it is the Belka's */
+		 * let go; off the cable, or recording, it is the Belka's — asleep, off */
 		if (!recording && usb_vbus() && card_mounted() && !card_busy()) {
 			card_unmount();
-		} else if (!usb_vbus() && !card_mounted() && card_present()) {
+		} else if (!card_off && !usb_vbus() && !card_mounted() && card_present()) {
 			if (card_mount() == 0) {
 				take_set_file();         /* given on the cable just left */
 			}
@@ -1373,11 +1615,6 @@ int main(void)
 			LOG_INF("state %u, fault %u, %u blocks dropped, lagged %u", state, fault,
 				card_dropped(), lagged);
 		}
-		/* the link, when written, drives record_start and record_stop from the SYNC's
-		 * state through belka_link_period_end, and the LIVE's items from `state` and
-		 * `fault`; asleep, the sensor stopped, the card's supply off and the radio and the
-		 * crystal held only for the state's period; off, the board let go (FIRMWARE.md,
-		 * The power) */
 	}
 	return 0;
 }

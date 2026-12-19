@@ -29,6 +29,18 @@ What was considered and set aside, and why — so that nobody takes it up again 
   rules (`PRINCIPLE.md`, *The inside link*) are the simpler choice, and 63 units are more than an
   animal carries.
 
+- **A TCP port for each Belka**, 1337 + n, so that any tool of SMP's would speak to a Belka as to
+  Povodok. Each port held a listening socket with its TCP state from the start, some 1 kB each, and
+  64 of them filled Povodok's RAM; the Belka's number goes inside the frame instead, in 64/27, on
+  one port (`COMMANDS.md`, *A unit through Povodok*), as the set's own frame carries a unit's
+  number in its head.
+
+- **Eight connections at once on Povodok**, the application opening one for each unit, and TCP's
+  keep-alive finding a phone gone after a minute and a half. Povodok speaks to one unit at a time
+  over the radio, so that more connections made nothing faster; one phone holds one connection,
+  every unit asked through it in turn, its units' frames waiting in a queue, and a phone silent
+  for 3 s is let go (`PHONE.md`, *The link*).
+
 - **The live view mended.** It goes over UDP, a message a period, and a message lost is left
   lost, the application showing the last it had: no resend, no counting of what is missing, no
   filling in. The record on the unit is the whole, downloaded over TCP and checked by its
@@ -182,6 +194,14 @@ What was considered and set aside, and why — so that nobody takes it up again 
   own to weigh ([Qt, Licensing](https://www.qt.io/licensing)); Python runs on a computer, not on the
   vet's phone. Flutter builds all five from one code ([Flutter,
   Multi-platform](https://flutter.dev/multi-platform)), so the base is in Flutter.
+- **The session's units chosen at its start**, 64/1 naming them and the others recording nothing,
+  saying their state once a second. A set half asleep while two units measure is a second mode to
+  keep right and gains nothing: the whole animal is measured, every unit in the session, and the
+  units chosen afterwards in the curves ([`APP.md`](APP.md), *What it must do*, 5).
+- **A Belka asleep keeping the set's time**, its crystal held and its radio awake in the state's
+  period once a second, 53–90 µA, most of it the crystal. Kept as idle, inside a set awake; asleep,
+  the time is let go, 20–28 µA, and the set is woken by a START on one channel, which a Belka
+  keeping no time can follow ([`PRINCIPLE.md`](PRINCIPLE.md), *The set asleep and awake*).
 
 ## The parts
 

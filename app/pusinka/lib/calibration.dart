@@ -24,16 +24,9 @@ const List<String> calTurnAxes = ['', 'X', 'Y', 'Z', 'Z', 'X'];
 typedef FaceAsker = Future<FaceAnswer> Function(int n, int face, int acc, int gyro, int hg);
 
 class CalibrationScreen extends StatefulWidget {
-  const CalibrationScreen(
-      {super.key,
-      required this.host,
-      required this.password,
-      this.client,
-      this.loadUnits,
-      this.askFace});
+  const CalibrationScreen({super.key, this.client, this.loadUnits, this.askFace});
 
-  final String host, password;
-  final SmpClient? client;      // Povodok's, for the set's units
+  final SmpClient? client;      // Povodok's, the set's units asked through it in turn
 
   /// For the tests: the units and the faces' answers without a set.
   final Future<List<UnitOnSet>> Function()? loadUnits;
@@ -45,7 +38,6 @@ class CalibrationScreen extends StatefulWidget {
 
 class _CalibrationScreenState extends State<CalibrationScreen> {
   List<UnitOnSet>? _units;
-  final Map<int, SmpClient> _clients = {};
   int _face = 0, _acc = 16, _gyro = 2000;
   final Set<int> _taken = {};
   final Map<int, FaceGot> _got = {};
@@ -58,26 +50,13 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
     unawaited(_load());
   }
 
-  @override
-  void dispose() {
-    _closeAll();
-    super.dispose();
-  }
-
-  void _closeAll() {
-    for (final c in _clients.values) {
-      c.close();
-    }
-    _clients.clear();
-  }
-
   Future<List<UnitOnSet>> _readUnits() async {
     final set = await widget.client!.read(groupStrelka, Strelka.set);
     final belkas = [
       for (final b in set['belkas'] as List<Object?>? ?? const [])
         (b as Map<Object?, Object?>)['n'] as int
     ]..sort();
-    return unitsOnSet(widget.host, widget.password, belkas);
+    return unitsOnSet(widget.client!, belkas);
   }
 
   Future<void> _load() async {
@@ -89,11 +68,9 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
     }
   }
 
-  Future<FaceAnswer> _ask(int n, int face, int acc, int gyro, int hg) async {
-    final c = _clients[n] ??=
-        await SmpClient.connect(widget.host, port: smpPort + n, password: widget.password);
-    return calibrateFace(c, face, acc: acc, gyro: gyro, hg: hg);
-  }
+  /// Every unit's face asked at once, the requests one after another on Povodok's connection.
+  Future<FaceAnswer> _ask(int n, int face, int acc, int gyro, int hg) =>
+      calibrateFace(widget.client!.toUnit(n), face, acc: acc, gyro: gyro, hg: hg);
 
   /// The hoof's sensor's high-g channel calibrated beside, at its finest range (64/22's hg).
   int _hgOf(int n) =>
@@ -137,7 +114,6 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
       }
     });
     if (_done) {
-      _closeAll();
       await _load();                     // each unit's calibration's time, now
     }
   }

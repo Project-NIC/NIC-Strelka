@@ -32,8 +32,10 @@ from (*The base*, below). Android, iPhone and a computer alike.
    after Povodok's factory settings. The factory password, shorter, is changed at once. It asks
    again only before the erasing, the formatting, the disk opened for writing and a unit's
    forgetting. A unit off while the password is changed keeps the old one: it is given its factory
-   settings and joined again, its records kept. Joined, it reads 64/14 once a second, and with no
-   answer for 3 s shows the connection lost.
+   settings and joined again, its records kept. Joined, it keeps one connection to Povodok and
+   asks every unit through it, one after another; it reads 64/14 once a second whenever it has
+   nothing else to ask, and with no answer for 3 s shows the connection lost
+   ([`PHONE.md`](PHONE.md), *The link*).
 2. **The set.** A map: the first Povodok, the other Povodoks it hears, and the Belkas. For each
    Belka who gave it — the first heard it itself, or Povodok 1–3 passed it — its state once a
    minute — the cell, the temperature, the card, the SYNC's signal, the clock, the steps out of
@@ -67,9 +69,9 @@ from (*The base*, below). Android, iPhone and a computer alike.
    a SYNC that stop the record, 10 by default. Before the start every Belka is given the session's
    number, never one given before — above the highest the set's units hold and the last the
    application gave —, the date and time and the time zone. The session's units: a tile each, the
-   kind's letter and the number — B a Belka, K Kryska, Z Zvjozdočka — chosen by a touch, one not
-   calibrated never (7); a unit not chosen neither records nor sends the live view, staying as at
-   rest. **The synchronisation**: each chosen unit shown as having taken the session and heard by
+   kind's letter and the number — B a Belka, K Kryska, Z Zvjozdočka —, every unit of the set in
+   it, the whole animal measured and the units chosen afterwards, in the curves; one not calibrated
+   marked so (7). **The synchronisation**: each unit shown as having taken the session and heard by
    Povodok, 64/14's `rc` and `ago`; the start only then. The start and the stop. The card is never
    overwritten nor erased without the user's word, asked again: its erasing, its formatting, its
    disk opened for writing and a unit's forgetting each ask the password again and write the lock
@@ -92,8 +94,8 @@ from (*The base*, below). Android, iPhone and a computer alike.
    lost, the backup and the research's. The quaternions' heading is free, with no magnetometer
    ([`WHY.md`](WHY.md), *The architecture*), so it is set to zero at a run's start, the animal
    standing.
-7. **The calibration**, the first thing after joining and the measurement's condition: a unit
-   without one cannot be chosen (*The menus*, 3). In the service mode or at work, the set not
+7. **The calibration**, the first thing after joining: a unit without one is marked in the
+   session (*The menus*, 3). In the service mode or at work, the set not
    recording and the live view off, so that it is made anew between two measurements; on the table
    after the warm-up, six faces: every unit turned onto the same face, confirmed by a touch, and
    each asked by 64/22, in the measurement's ranges, the hoof's LSM6DSV320X its high-g channel
@@ -164,10 +166,10 @@ and in a stable alike; the system's own monospaced letters, no font bundled.
 1. **The overview** — the Povodoks, the units on and off, their cells, cards and signals.
 2. **The calibration** — the six faces, each unit's calibration and its age (*What it must do*,
    7).
-3. **The measurement** — the units' tiles, the place's code, the kind's letter and the number,
-   chosen by a touch; the session's settings, the animal and the places, the user's notes; the live
-   view, a record running or not, landscape on four screens; the synchronisation, the start and the
-   stop (4, 5, 6).
+3. **The measurement** — the units' tiles, the place's code, the kind's letter and the number, every
+   unit in the session; the session's settings, the animal and the places, the user's notes; the
+   live view, a record running or not, landscape on four screens; the synchronisation, the start and
+   the stop (4, 5, 6).
 4. **The data manager** — on the left what is on the phone, on the right what is on the units;
    the download; the export to C3D and CSV; the erasing and the formatting, under the password
    (8, 11).
@@ -203,6 +205,7 @@ settings](app/mockups/en/settings-f-measurement.png).
 | the curves' window | | 5 s |
 | the numbers over the last | | 10 strides |
 | the connection shown lost after | | 3 s |
+| the phone's screen while joined | kept on, may go off — off, the phone falls silent and Povodok lets it go after 3 s | kept on |
 | the radio's power | within what the rules allow ([`REGULATIONS.md`](REGULATIONS.md)) | +5 dBm |
 | the light while measuring | as usual, faults alone, off | as usual |
 
@@ -235,7 +238,7 @@ ASCII and the version, 1; then records, little-endian:
 | 4– | the bytes | unchanged: the message, or the SMP frame's head of 8 B and its CBOR body |
 
 First the SMP frames the C3D needs: 64/1, the session as it was sent, its ranges, N and the
-live view's code; 64/18, the set's table as it was sent; and every chosen unit's answers to 64/0
+live view's code; 64/18, the set's table as it was sent; and every unit's answers to 64/0
 and 64/3, read before the start, while SMP still goes over ESB. Then a message a period. Gathered
 by the network, the phone takes the messages of every Povodok and joins them by the Belka and the
 period: the head from the lead Povodok's message, or from the first to come where it sent none;
@@ -283,8 +286,8 @@ browser is not among them, having no TCP and UDP sockets of its own. Two package
 - **`pusinka`**, the application itself: Povodok joined through the lock, then the six menus along
   the bottom in the commanders' look — the overview, the Povodoks and every unit's state, fault,
   cell, temperature and card, and a unit's page with its blink, its card erased and its forgetting
-  under the password asked again; the measurement's choice, the units as tiles held to their
-  calibration's validity, the session sent with them, each shown in step, the start only then, the
+  under the password asked again; the measurement, every unit of the set a tile in the session,
+  one not calibrated marked, the session sent, each shown in step, the start only then, the
   live view after it, its overview, curves and numbers, left against right, the record stopped
   there, what it receives saved on the phone at a touch into a C3D; the data manager, what is on the
   phone and the sessions on the units, each with a unit to switch on, too large for the radio or

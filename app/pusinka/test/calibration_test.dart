@@ -48,7 +48,7 @@ void main() {
     }
 
     await tester.pumpWidget(localized(
-        CalibrationScreen(host: '', password: '', loadUnits: load, askFace: ask)));
+        CalibrationScreen(loadUnits: load, askFace: ask)));
     await tester.pump();
     expect(find.text('Every unit onto the face Z ↑, then touch Confirm.'), findsOneWidget);
     expect(find.text('3 days'), findsOneWidget);

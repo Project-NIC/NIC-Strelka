@@ -31,6 +31,8 @@ target_sources(app PRIVATE
   ${SHARED}/strelka_mgmt_zephyr.c
   ${SHARED}/smp_tcp.c
   ${SHARED}/smp_link_povodok.c
+  ${SHARED}/link_radio.c
+  ${SHARED}/link_povodok.c
   ${SHARED}/live_udp.c
   ${SHARED}/phone_net.c
   ${SHARED}/ble_prov.c

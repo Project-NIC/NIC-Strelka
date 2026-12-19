@@ -59,28 +59,26 @@ void main() {
     expect(AppSettings.fromJson(const {}).toJson(), AppSettings().toJson());
   });
 
-  test("a tile's state: out of reach, no calibration, expired, chosen or free", () {
+  test("a tile's state: out of reach, in the session without a calibration or with one expired, or "
+      'calibrated', () {
     final s = AppSettings();
     const fresh = now - day;
-    expect(tileState(const UnitOnSet(1, reachable: false), {}, s, now), TileState.unreachable);
-    expect(tileState(const UnitOnSet(2), {}, s, now), TileState.noCalibration);
-    expect(tileState(const UnitOnSet(3, calTime: now - 90 * day), {}, s, now), TileState.expired);
-    expect(tileState(const UnitOnSet(4, calTime: fresh), {4}, s, now), TileState.chosen);
-    expect(tileState(const UnitOnSet(5, calTime: fresh), {4}, s, now), TileState.free);
+    expect(tileState(const UnitOnSet(1, reachable: false), s, now), TileState.unreachable);
+    expect(tileState(const UnitOnSet(2), s, now), TileState.noCalibration);
+    expect(tileState(const UnitOnSet(3, calTime: now - 90 * day), s, now), TileState.expired);
+    expect(tileState(const UnitOnSet(4, calTime: fresh), s, now), TileState.inSession);
   });
 
-  testWidgets("a tile: the place's code, the kind and number, why it cannot be chosen",
+  testWidgets("a tile: the place's code, the kind and number, what is wrong with it",
       (tester) async {
     settings.value = AppSettings()..places = {7: 'LF'};
     await tester.pumpWidget(localized(Row(children: [
       UnitTile(
           unit: const UnitOnSet(7, kind: kindKryska, calTime: now),
-          state: TileState.chosen,
-          onTap: () {}),
+          state: TileState.inSession),
       UnitTile(
           unit: const UnitOnSet(12, kind: kindZvjozdocka),
-          state: TileState.noCalibration,
-          onTap: () {}),
+          state: TileState.noCalibration),
     ])));
     expect(find.text('LF'), findsOneWidget);
     expect(find.text('K7'), findsOneWidget);

@@ -35,11 +35,15 @@ void povodok_link_live(struct povodok_link *l, uint8_t code)
 	l->live_code = code;
 }
 
-void povodok_link_units(struct povodok_link *l, const uint8_t *units)
+static bool at_rest(const struct povodok_link *l);
+static bool keeps_awake(const struct povodok_link *l);
+
+void povodok_link_wake(struct povodok_link *l)
 {
-	for (unsigned i = 0; i < UNITS_BYTES; i++) {
-		l->aside[i] = units ? (uint8_t)~units[i] : 0;
+	if (!l->record) {
+		l->start_asked = true;
 	}
+	l->awake_until = l->tick + LINK_AWAKE_PERIODS;
 }
 
 void povodok_link_awake(struct povodok_link *l, bool on)
@@ -325,8 +329,6 @@ void povodok_link_heard(struct povodok_link *l, const struct frame *f, int8_t rs
 
 /* the set's state as this Povodok's SYNC carries it: in an even period the spare and the margin,
  * in an odd one the measurement, during a move the move */
-static bool at_rest(const struct povodok_link *l);
-
 static uint16_t state_now(const struct povodok_link *l)
 {
 	uint16_t awake = (l->awake || l->announcing ? SET_ESB : 0u) |
@@ -478,15 +480,27 @@ void povodok_link_period_begin(struct povodok_link *l, struct povodok_sync_out *
 		return;
 	}
 	if (l->first) {
+		/* a CHECK's answers: items 1 to 8 in turn, the SYNC on 2480 MHz (PRINCIPLE.md, The
+		 * set asleep and awake) */
+		int32_t after = (int32_t)(l->period - l->train_end);
+		bool check = l->train == LINK_TRAIN_CHECK && after > 0 &&
+			     after <= (int32_t)LINK_CHECK_ANSWERS;
+
 		/* the items' schedule, counted in the periods the Belkas send in: item 8, the
-		 * channels', every other one, items 1–7 in turn between (PRINCIPLE.md) */
-		if (belkas_send_this_period(l)) {
+		 * channels', every other one, items 1–7 in turn between (PRINCIPLE.md); none while
+		 * the set sleeps */
+		if (check) {
+			l->item = (uint8_t)(ITEM_FIRST + after - 1);
+		} else if (belkas_send_this_period(l)) {
 			l->item = l->items_turn % 2 == 0
 				? ITEM_CHANNEL
 				: (uint8_t)(ITEM_FIRST + (l->items_turn / 2) % (ITEM_OUT - ITEM_FIRST + 1));
 			l->items_turn++;
 		}
-		if (!sync_this_period(l)) {
+		if (!l->set_awake && !keeps_awake(l) && !check) {
+			l->item = 0;             /* the set asleep: none asked */
+		}
+		if (!check && !sync_this_period(l)) {
 			return;                  /* at rest: the state's period alone */
 		}
 		out->send = true;
@@ -520,10 +534,7 @@ bool povodok_link_miss(struct povodok_link *l, uint8_t missed[MISS_BODY_BYTES])
 	}
 	memset(l->missed, 0, sizeof(l->missed));
 	for (unsigned n = 1; n <= STRELKA_BELKAS_MAX; n++) {
-		bool aside = l->aside[n / 8] & (1u << (n % 8));
-
-		if (l->belka[n].taken && !l->belka[n].heard &&
-		    (!aside || l->period % LINK_STATE_EVERY == 0)) {
+		if (l->belka[n].taken && !l->belka[n].heard) {
 			miss_set(l->missed, n);
 		}
 	}
@@ -631,10 +642,82 @@ static void decide_channels(struct povodok_link *l)
 	}
 }
 
+/* the set awake while a phone is joined, the record or the live view runs, ESB or the search, and
+ * LINK_AWAKE_PERIODS after the last; woken, a START owed unless it records; fallen asleep, the
+ * CHECKs begin */
+static bool keeps_awake(const struct povodok_link *l)
+{
+	return l->downloads || l->record || l->live_code != S0_LIVE_OFF || l->awake || l->esb_seen ||
+	       l->announcing || l->esb || l->searching || l->taking;
+}
+
+static void set_awake_update(struct povodok_link *l)
+{
+	bool was = l->set_awake;
+
+	if (keeps_awake(l)) {
+		l->awake_until = l->tick + LINK_AWAKE_PERIODS;
+	}
+	l->set_awake = (int32_t)(l->awake_until - l->tick) > 0;
+	if (l->set_awake && !was && !l->record) {
+		l->start_asked = true;
+	} else if (!l->set_awake && was) {
+		l->check_tick = l->tick + LINK_CHECK_EVERY;
+	}
+}
+
+/* the first's trains on 2480 MHz, each ending at a state's period, while nothing is recorded: a
+ * START owed — the live view's packets waiting in its periods —, else a CHECK due while the set
+ * sleeps; a CHECK's answers in the eight periods after its end */
+static void plan_train(struct povodok_link *l, struct povodok_period_out *out)
+{
+	uint32_t next = l->period + 1;
+
+	if ((l->train == LINK_TRAIN_START && (int32_t)(next - l->train_end) >= 0) ||
+	    (l->train == LINK_TRAIN_CHECK &&
+	     (int32_t)(next - l->train_end) > (int32_t)LINK_CHECK_ANSWERS)) {
+		l->train = LINK_TRAIN_NONE;
+	}
+	if (l->record) {
+		l->start_asked = false;          /* recording, every unit awake */
+	}
+	if (!l->first || l->record) {
+		l->train = LINK_TRAIN_NONE;      /* a START owed kept until this one is the first */
+		return;
+	}
+	if (l->train == LINK_TRAIN_CHECK && l->set_awake) {
+		l->train = LINK_TRAIN_NONE;      /* woken: a START in its place */
+	}
+	if (l->train == LINK_TRAIN_NONE && !l->searching && !l->taking && !l->esb &&
+	    !l->announcing && !l->move_period) {
+		bool check = !l->set_awake && (int32_t)(l->tick - l->check_tick) >= 0;
+
+		if (l->start_asked || check) {
+			l->train = l->start_asked ? LINK_TRAIN_START : LINK_TRAIN_CHECK;
+			l->start_asked = false;
+			l->check_tick = l->tick + LINK_CHECK_EVERY;
+			l->train_end = (next + LINK_TRAIN_PERIODS + LINK_STATE_EVERY - 1) /
+				       LINK_STATE_EVERY * LINK_STATE_EVERY;
+		}
+	}
+	if (l->train != LINK_TRAIN_NONE &&
+	    (int32_t)(next - (l->train_end - LINK_TRAIN_PERIODS)) >= 0 &&
+	    (int32_t)(next - l->train_end) < 0 && next % LINK_STATE_EVERY != 0) {
+		out->train = l->train;
+		out->train_period = l->train == LINK_TRAIN_START ? l->train_end : l->train_end + 1;
+		out->train_channel = l->cfg.channel;
+	}
+	if (l->train == LINK_TRAIN_CHECK && (int32_t)(next - l->train_end) > 0) {
+		out->check = true;
+		out->listen_channel = STRELKA_SEARCH_CHANNEL;
+	}
+}
+
 void povodok_link_period_end(struct povodok_link *l, int8_t measured_noise,
 			     struct povodok_period_out *out)
 {
 	memset(out, 0, sizeof(*out));
+	set_awake_update(l);
 	/* the measurement of this period, for the next odd SYNC and the map */
 	l->measured_channel = l->measure_next;
 	l->measured_noise = measured_noise;
@@ -655,10 +738,11 @@ void povodok_link_period_end(struct povodok_link *l, int8_t measured_noise,
 	l->rssi_n = 0;
 
 	/* the set given over to ESB: a frame waiting here or bit 14 heard, said in the SYNCs for
-	 * two of the state's periods, so that every Belka asleep hears it, no move pending; then no
+	 * two of the state's periods, so that every Belka idle hears it, no move pending, no train
+	 * running nor owed — the Belkas woken first; then no
 	 * SYNC until 10 s pass with no frame and no packet, and back as at the start, a second's
 	 * listening before taking over */
-	if (l->awake || l->esb_seen) {
+	if ((l->awake || l->esb_seen) && !l->train && !(l->first && l->start_asked)) {
 		if (l->esb_seen) {
 			l->esb_until = l->tick + LINK_SPOKEN_PERIODS;
 		}
@@ -762,6 +846,7 @@ void povodok_link_period_end(struct povodok_link *l, int8_t measured_noise,
 		out->listen_channel = l->esb_channel;   /* on ESB, on its own channel */
 	}
 	out->measure_channel = l->measure_next;
+	plan_train(l, out);
 
 	/* this period's hearing closed */
 	for (unsigned n = 1; n <= STRELKA_BELKAS_MAX; n++) {
@@ -773,6 +858,12 @@ void povodok_link_period_end(struct povodok_link *l, int8_t measured_noise,
 	l->time_taken = false;
 	l->tick++;
 	l->period++;
+}
+
+bool povodok_link_esb_ahead(const struct povodok_link *l)
+{
+	return l->esb && !esb_sync_period(l, l->period + 1) &&
+	       (int32_t)(l->tick - l->esb_until) < 0;
 }
 
 uint8_t povodok_link_povodoks(const struct povodok_link *l)

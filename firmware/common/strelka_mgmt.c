@@ -306,14 +306,12 @@ static bool gyro_ok(uint16_t dps)
 static int h_session(zcbor_state_t *d, zcbor_state_t *e, const struct strelka_ops *ops, void *ctx)
 {
 	struct strelka_session s;
-	struct bstr_fixed units = { s.units, UNITS_BYTES }, kinds = { s.kinds, KINDS_BYTES };
 	struct field f[] = {
 		{ "s", dec_u16, &s.s, false }, { "rate", dec_u16, &s.rate_hz, false }, { "n", dec_u8, &s.n, false },
 		{ "acc", dec_u16, &s.acc_g, false }, { "gyro", dec_u16, &s.gyro_dps, false },
 		{ "live", dec_u8, &s.live, false }, { "stop", dec_u16, &s.stop_s, false },
 		{ "t", dec_u64, &s.t_us, false }, { "tz", dec_i16, &s.tz_min, false }, { "p", dec_u32, &s.p, false },
 		{ "net", dec_bool, &s.net, false }, { "off", dec_u16, &s.off_s, false },
-		{ "units", dec_bstr_fixed, &units, false }, { "kinds", dec_bstr_fixed, &kinds, false },
 		{ "hg", dec_u16, &s.hg, false },
 	};
 
@@ -324,11 +322,6 @@ static int h_session(zcbor_state_t *d, zcbor_state_t *e, const struct strelka_op
 		return SMP_ERR_INVAL;
 	}
 	s.p_given = f[9].found;
-	/* the units chosen; both absent, every unit — Povodok without a phone, the tools */
-	s.units_given = f[12].found;
-	if (f[13].found && !f[12].found) {
-		return SMP_ERR_INVAL;
-	}
 	/* N, the samples summed into a step: 1–10, and 1 from the raw rates on, 4 kHz, where each
 	 * sample is kept as it is (FIRMWARE.md, The principle) */
 	if (s.rate_hz == 0 || s.n == 0 || s.n > STRELKA_N_MAX ||
@@ -1212,8 +1205,6 @@ static bool body_session(zcbor_state_t *e, const void *arg)
 	       put_u(e, "off", s->off_s) && zcbor_tstr_put_lit(e, "t") &&
 	       zcbor_uint64_put(e, s->t_us) && put_i(e, "tz", s->tz_min) &&
 	       (!s->p_given || put_u(e, "p", s->p)) && put_bool(e, "net", s->net) &&
-	       (!s->units_given || (put_bstr(e, "units", s->units, UNITS_BYTES) &&
-				    put_bstr(e, "kinds", s->kinds, KINDS_BYTES))) &&
 	       (s->hg == 0 || put_u(e, "hg", s->hg));
 }
 

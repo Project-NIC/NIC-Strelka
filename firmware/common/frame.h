@@ -1,4 +1,4 @@
-/* NIC-Strelka — the inside link's six packets built and read (PRINCIPLE.md, The inside link).
+/* NIC-Strelka — the inside link's eight packets built and read (PRINCIPLE.md, The inside link).
  * A packet is built in the radio's own RAM layout, struct strelka_packet; the builders return the
  * bytes the radio takes from RAM, who to the body's end. The radio's address, channel and timing
  * are the link's, not here. */
@@ -18,6 +18,8 @@ enum frame_kind {
 	FRAME_PASS,
 	FRAME_CALL,
 	FRAME_HERE,
+	FRAME_START,
+	FRAME_CHECK,
 };
 
 struct frame {              /* a packet read */
@@ -64,6 +66,13 @@ size_t frame_pass_begin(struct strelka_packet *p, uint8_t povodok, uint32_t peri
 bool frame_pass_add(struct strelka_packet *p, uint8_t belka, uint8_t s0, uint16_t state,
 		    const void *steps);    /* false: no room left */
 size_t frame_here(struct strelka_packet *p, uint64_t chip, uint32_t period);
+/* a START or a CHECK, the first's train (PRINCIPLE.md, The set asleep and awake): `period` the one
+ * it names, `channel` the set's in a START, 0 in a CHECK; signed as a SYNC, its time to the period
+ * after the signature, outside it, written into each packet by frame_train_time() */
+size_t frame_train(struct strelka_packet *p, uint8_t povodok, bool start, uint32_t period,
+		   uint8_t channel, const uint8_t sig[SYNC_BODY_BYTES]);
+void frame_train_time(struct strelka_packet *p, uint32_t us);
+uint32_t frame_train_us(const struct frame *f);   /* a START's or a CHECK's time, µs */
 
 /* the SYNC's signature: AES-CCM's tag with the set's key over the packet's head in RAM, the nonce
  * the fragment's with the period for the count, S0 for the index and no receiver; written into the

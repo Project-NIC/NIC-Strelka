@@ -1,6 +1,7 @@
 /* The inside link's packets built and read back (PRINCIPLE.md, The inside link): each kind, its
  * size on the air as the page has it, a PASS filled to its last byte, the SYNC's signature made
- * and checked, the set's and a Belka's state, the search's draw, a turn in 4 B. */
+ * and checked, the set's and a Belka's state, a START's and a CHECK's, the search's draw, a turn in
+ * 4 B. */
 #include <math.h>
 #include <string.h>
 #include "frame.h"
@@ -41,6 +42,28 @@ int main(void)
 	CHECK(!frame_sync_check(&p, key, 0xA1B2C3D5u));
 	CHECK(!frame_read(&p, n + 1, &f) && !frame_read(&p, n - 1, &f));
 	OK("a SYNC, its signature, the set's state");
+
+	/* a START and a CHECK: 26 B on the air, signed as a SYNC, the time to the period after the
+	 * signature and outside it; a START's channel in its state, a CHECK's 0; neither taken for
+	 * the other */
+	n = frame_train(&p, 0, true, 250, 21, sig);
+	frame_sync_sign(&p, key, 0xA1B2C3D4u);
+	frame_train_time(&p, 3999840u);
+	CHECK(n == 9 + TRAIN_BODY_BYTES && STRELKA_AIR_BYTES(n - 9) == 26);
+	CHECK(frame_read(&p, n, &f) && f.kind == FRAME_START && f.sender == WHO_POVODOK &&
+	      f.number == 0 && f.period == 250 && SET_CHANNEL(f.state) == 21 &&
+	      f.body_len == TRAIN_BODY_BYTES && frame_train_us(&f) == 3999840u);
+	CHECK(frame_sync_check(&p, key, 0xA1B2C3D4u));
+	frame_train_time(&p, 160u);                  /* the next packet's time: the tag stands */
+	CHECK(frame_sync_check(&p, key, 0xA1B2C3D4u) && frame_read(&p, n, &f) &&
+	      frame_train_us(&f) == 160u);
+	p.s0 = S0(S0_CHECK, 0);
+	CHECK(!frame_sync_check(&p, key, 0xA1B2C3D4u));      /* a START is no CHECK */
+	n = frame_train(&p, 0, false, 251, 21, sig);
+	frame_sync_sign(&p, key, 0xA1B2C3D4u);
+	CHECK(frame_read(&p, n, &f) && f.kind == FRAME_CHECK && f.state == 0 && f.period == 251 &&
+	      frame_sync_check(&p, key, 0xA1B2C3D4u));
+	OK("a START and a CHECK, signed as a SYNC, the time outside the signature");
 
 	/* the flight in the first's SYNC: the who's bits 5–2, the number in 1–0, under the
 	 * signature; outside a SYNC the bits make the packet malformed */

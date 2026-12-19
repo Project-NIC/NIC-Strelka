@@ -55,9 +55,6 @@ struct strelka_session {    /* 64/1 */
 	bool p_given;           /* from Povodok to the Belkas: the period of t */
 	bool net;               /* gathered by the network, not by the set's radio (64/1, `net`) */
 	uint32_t p;
-	bool units_given;       /* else every unit chosen, the head's units unknown */
-	uint8_t units[UNITS_BYTES];  /* the units chosen, bit n unit n */
-	uint8_t kinds[KINDS_BYTES];  /* their kinds, 2 bits a unit */
 	uint16_t hg;            /* both channels kept: the high-g channel's ±g, 32–320, the
 				 * accelerometer's then ±16 g at most; 0 none (RECORD.md, The head) */
 };

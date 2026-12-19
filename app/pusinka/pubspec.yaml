@@ -19,6 +19,7 @@ dependencies:
   intl: any
   material_ui: ^1.11.0
   path_provider: ^2.1.6
+  wakelock_plus: ^1.4.0         # the screen kept on while joined: Android's FLAG_KEEP_SCREEN_ON
   strelka:
     path: ../strelka
 

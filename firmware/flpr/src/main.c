@@ -50,6 +50,17 @@ static void command(uint8_t cmd)
 		imu_stop();
 		r->head.state = RING_SET;
 		break;
+	case RING_CMD_SLEEP:
+		/* the unit asleep: the main core switches the supply off once this is done
+		 * (FIRMWARE.md, The power) */
+		r->head.state = imu_sleep() ? RING_FAULT : RING_ASLEEP;
+		break;
+	case RING_CMD_WAKE:
+		/* the supply back and the sensor's start waited: found again, set and started
+		 * by the commands after, as at the start */
+		r->head.sensor = imu_wake() ? 0 : imu_whoami();
+		r->head.state = RING_OFF;
+		break;
 	default:
 		break;
 	}
@@ -113,7 +124,8 @@ int main(void)
 			r->head.done_seq = seq;
 		}
 		if (r->head.state != RING_RUN) {
-			k_sleep(K_MSEC(1));
+			/* asleep, the commands looked for ten times less often */
+			k_sleep(K_MSEC(r->head.state == RING_ASLEEP ? 10 : 1));
 			continue;
 		}
 		uint32_t stamp = nrf_timer_cc_get(T_STAMP, NRF_TIMER_CC_CHANNEL0);

@@ -1,7 +1,7 @@
-/* NIC-Strelka — SMP over ESB on Povodok (COMMANDS.md, A Belka through Povodok, The frame over ESB,
- * 64/21): a frame from a Belka's port queued for her (smp_tcp.h's bridge), Povodok's own requests
+/* NIC-Strelka — SMP over ESB on Povodok (COMMANDS.md, A unit through Povodok, The frame over ESB,
+ * 64/21): a unit's frame from 64/27 queued for her (smp_tcp.h's bridge), Povodok's own requests
  * in turn (common/smp_round.c) — the set's table, the session, 64/0 of a number heard and not
- * taken, the download — and the answers back, to the port's connection or out on TCP port 1401,
+ * taken, the download — and the answers back, to 64/27's connection or out on TCP port 1401,
  * the fragments' counts kept (store.h). Port 1401 takes a connection from the phone alone, the
  * address that passed the lock on 1337 (smp_tcp_phone_address). The link calls in on its thread,
  * each period and in ESB's turn (shared/link.h, steps 3 and 4); until it is written nothing does,

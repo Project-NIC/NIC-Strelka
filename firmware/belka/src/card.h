@@ -15,6 +15,12 @@ int card_mount(void);                      /* the file system taken: the record'
 					    * a negative errno, its fault set */
 int card_unmount(void);                    /* let go, for the host on the cable to have the disk */
 bool card_mounted(void);
+/* the states of power (FIRMWARE.md, The power): asleep, the card's supply off — the file system
+ * let go, which powers the disk off, then SPIM20 taken down and CS without drive, not held high
+ * into a card unpowered; -EBUSY while a file is open or closing. Awake, SPIM20 set up again and
+ * the card powered and identified, mounted then by the caller or left to the host on the cable */
+int card_sleep(void);
+int card_wake(void);
 uint8_t card_fault(void);                  /* FAULT_NO_CARD, FAULT_FS_UNREADABLE, FAULT_CARD_FULL,
 					    * FAULT_WRITE_FAILED or FAULT_NONE */
 bool card_present(void);

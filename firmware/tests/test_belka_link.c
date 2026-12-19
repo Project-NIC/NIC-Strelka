@@ -4,7 +4,7 @@
  * taken up again; the LIVE in every period with the live view on and once a second with it off,
  * trouble first; the item's values; the move counted down and every Belka moving in the same
  * period; the set looked for on the spare, then on every channel; a new Belka's window after a
- * CALL. */
+ * CALL; asleep, woken by a START, a CHECK's answers, off. */
 #include <string.h>
 #include "belka_link.h"
 #include "test.h"
@@ -486,6 +486,7 @@ int main(void)
 			CHECK(!live.send || q % LINK_STATE_EVERY == 0);
 			CHECK(radio || !live.send);
 			CHECK(out.state == BELKA_WAITING && !out.off);
+			CHECK(out.unit_asleep);      /* the sensor and card off, the state's too */
 		}
 		CHECK(awake == 10);              /* periods 2000, 2050 … 2450 */
 		while (l.asleep) {
@@ -495,7 +496,7 @@ int main(void)
 		sync(0, q, false, S0_QUAT_50, ITEM_CHANNEL, SET_MOVE_NONE, 12, -61);
 		period_end();
 		q++;
-		CHECK(!out.asleep && !l.asleep);
+		CHECK(!out.asleep && !l.asleep && !out.unit_asleep);
 		for (i = 0; i < 10; i++, q++) {
 			sync(0, q, false, S0_QUAT_50, ITEM_SYNCS, SET_MOVE_NONE, 12, -61);
 			period_end();
@@ -530,17 +531,19 @@ int main(void)
 			period_end();
 		}
 		CHECK(l.asleep);
-		OK("a session set: awake ten minutes for the warm-up, then asleep");
+		OK("a session set: awake ten minutes for the warm-up, then idle");
 
-		/* every Povodok gone, waiting: off after two seconds */
-		for (i = 0;; i++) {
+		/* every Povodok gone, waiting: asleep after ten seconds, off after the setting's
+		 * seconds asleep with no train */
+		for (i = 0; !l.deep; i++) {
 			period_end();
-			if (out.off) {
-				break;
-			}
-			CHECK(i < 200);
+			CHECK(i < LINK_ASLEEP_PERIODS + LINK_STATE_EVERY && !out.off);
 		}
-		CHECK(i == 99 && !out.record_stop);
+		CHECK(i > LINK_ASLEEP_PERIODS - LINK_STATE_EVERY && l.deep && !out.record_stop);
+		for (i = 1; !belka_link_asleep_second(&l); i++) {
+			CHECK(i < c2.off_s);
+		}
+		CHECK(i == c2.off_s);
 
 		/* recording, then every Povodok gone: paused after a second, off after six */
 		belka_link_init(&l, &c2);
@@ -562,7 +565,7 @@ int main(void)
 		}
 		CHECK(paused_at == 49 && i == 299 && out.record_stop && out.stop_why == END_SILENT);
 	}
-	OK("every Povodok gone: waiting, off after the setting; recording, paused, then off, the end written");
+	OK("every Povodok gone: waiting, asleep, then off; recording, paused, then off, the end written");
 
 	/* a frame waiting in a Povodok: the SYNC's bit 14, heard by a Belka asleep in the state's
 	 * period, puts her on ESB — no SYNC listened, no LIVE — kept there by the set's traffic;
@@ -667,27 +670,79 @@ int main(void)
 	}
 	OK("a Belka shares herself among the Povodoks joined, says it in item 8, takes ESB on its channel, off it after 10 s with no packet");
 
-	/* not among the session's units (64/1): the record's and the live view's SYNCs heard,
-	 * neither taken — no record, the LIVE once a second, as at rest */
+	/* the set asleep and awake (PRINCIPLE.md): a SYNC asking no item puts a Belka asleep, deaf to
+	 * SYNCs, on 2480 MHz; a START wakes her, its period hers, on the set's channel it names; an
+	 * old one sent again wakes no one; a CHECK gives her the time for eight periods on 2480 MHz,
+	 * a LIVE in each after its SYNC, then asleep again; switched on with no SYNC, asleep after
+	 * two seconds */
 	{
-		struct belka_link_cfg aside = cfg;
-		unsigned sent = 0;
+		struct belka_link_cfg c5 = cfg;
+		struct belka_train_out t;
+		struct frame train = { .kind = FRAME_START, .sender = WHO_POVODOK, .number = 0,
+				       .s0 = S0(S0_START, 0), .state = 21 };
+		uint32_t q = 60000;
+		unsigned i, sent = 0;
 
-		aside.aside = true;
-		belka_link_init(&l, &aside);
-		p = 50000;
-		for (unsigned i = 0; i < 2 * LINK_STATE_EVERY; i++, p++) {
-			sync(0, p, true, S0_QUAT_50, ITEM_CHANNEL, SET_MOVE_NONE, 12, -61);
+		c5.sleep = true;
+		belka_link_init(&l, &c5);
+		sync(0, q++, false, S0_LIVE_OFF, ITEM_CHANNEL, SET_MOVE_NONE, 12, -61);
+		period_end();
+		CHECK(!out.deep && l.asleep);    /* idle: the items asked, the set awake */
+		while (l.asleep) {
 			period_end();
-			CHECK(!out.record_start && out.state == BELKA_WAITING && !l.recording);
-			if (live.send) {
-				sent++;
-				CHECK(S0_HIGH(live.s0) == S0_LIVE_OFF);
-			}
+			q++;
 		}
-		CHECK(sent == 2);
+		CHECK(q == 60050);
+		sync(0, q++, false, S0_LIVE_OFF, 0, SET_MOVE_NONE, 12, -61);   /* the set asleep */
+		period_end();
+		CHECK(out.deep && l.deep && out.listen_channel == STRELKA_SEARCH_CHANNEL &&
+		      !l.period_known);
+		sync(0, q++, false, S0_LIVE_OFF, ITEM_CHANNEL, SET_MOVE_NONE, 12, -61);
+		period_end();
+		CHECK(out.deep && !live.send && out.syncs_heard == 0);   /* deaf to the SYNCs */
+
+		train.period = 60050;
+		CHECK(!belka_link_train(&l, &train, &t) && l.deep);      /* not after the last known */
+		train.period = 60100;
+		CHECK(belka_link_train(&l, &train, &t) && !t.check && t.period == 60100 &&
+		      t.channel == 21 && !l.deep && l.channel == 21 && belka_link_period(&l) == 60100);
+		CHECK(!belka_link_train(&l, &train, &t));                /* awake: no train taken */
+		sync(0, 60100, false, S0_LIVE_OFF, ITEM_CHANNEL, SET_MOVE_NONE, 12, -61);
+		period_end();
+		CHECK(live.send && !out.deep && l.channel == 21);
+		for (q = 60101; l.asleep; q++) {
+			period_end();
+		}
+		sync(0, q++, false, S0_LIVE_OFF, 0, SET_MOVE_NONE, 12, -61);
+		period_end();
+		CHECK(l.deep && !belka_link_train(&l, &train, &t));      /* the same START again */
+
+		train.kind = FRAME_CHECK;
+		train.s0 = S0(S0_CHECK, 0);
+		train.state = 0;
+		train.period = 60201;
+		CHECK(belka_link_train(&l, &train, &t) && t.check && t.period == 60201 &&
+		      t.channel == STRELKA_SEARCH_CHANNEL && !l.deep && l.channel == 21);
+		for (i = 0; i < LINK_CHECK_ANSWERS; i++) {
+			if (i != 2) {                /* the third SYNC missed: no answer */
+				sync(0, 60201 + i, false, S0_LIVE_OFF, (uint8_t)(ITEM_FIRST + i),
+				     SET_MOVE_NONE, 12, -61);
+			}
+			period_end();
+			CHECK(live.send == (i != 2) && out.deep == (i + 1 == LINK_CHECK_ANSWERS));
+			CHECK(out.deep || out.listen_channel == STRELKA_SEARCH_CHANNEL);
+			sent += live.send;
+		}
+		CHECK(sent == LINK_CHECK_ANSWERS - 1 && l.deep);
+
+		belka_link_init(&l, &c5);        /* switched on, no SYNC */
+		for (i = 0; !l.deep; i++) {
+			period_end();
+			CHECK(i < LINK_FOUND_PERIODS);
+		}
+		CHECK(i == LINK_FOUND_PERIODS && l.deep);
 	}
-	OK("a Belka aside records nothing and says its state once a second");
+	OK("asleep at the set's word, woken by a START once, a CHECK's eight answers, asleep after two seconds alone");
 
 	printf("BELKA LINK OK\n");
 	return 0;

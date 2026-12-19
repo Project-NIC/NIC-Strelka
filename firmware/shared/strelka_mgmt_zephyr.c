@@ -13,6 +13,11 @@ __weak struct smp_lock *strelka_mgmt_lock(struct net_buf *nb)
 	return NULL;
 }
 
+__weak void strelka_mgmt_hold(bool on)
+{
+	ARG_UNUSED(on);
+}
+
 /* MCUmgr has opened the answer's map and will close it; the body's pairs and the code are
  * common/strelka_mgmt.c's */
 static int handle(struct smp_streamer *c, uint8_t op, uint8_t id)
@@ -25,7 +30,9 @@ static int handle(struct smp_streamer *c, uint8_t op, uint8_t id)
 	}
 	/* a wrong MAC's answer is held by the transport on its own connection, the work queue
 	 * going on with every other request (smp_tcp.c, COMMANDS.md) */
+	strelka_mgmt_hold(true);
 	rc = strelka_mgmt_handle(op, id, c->reader->zs, c->writer->zs, ops, lock, ops_ctx);
+	strelka_mgmt_hold(false);
 	return rc;
 }
 

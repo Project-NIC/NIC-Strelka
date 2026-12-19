@@ -457,6 +457,26 @@ static int icm_read_step(struct strelka_step *step, bool *acc_out, bool *gyro_ou
 	return 0;
 }
 
+int imu_sleep(void)
+{
+	int rc;
+
+	(void)imu_stop();
+	/* the driver's teardown: the SPIM let go and its pins put in the sleep state, inputs
+	 * without drive (the SDK's spi_nrfx_spim_common.c, pm_suspend); CS, an output high, left
+	 * the same, let go here */
+	rc = device_deinit(bus.bus);
+	if (rc == 0 && spi_cs_is_gpio_dt(&bus)) {
+		rc = gpio_pin_configure_dt(&bus.config.cs.gpio, GPIO_DISCONNECTED);
+	}
+	return rc;
+}
+
+int imu_wake(void)
+{
+	return imu_init();      /* SPIM21 and CS set up again, the chip found and reset */
+}
+
 int imu_read_step(struct strelka_step *step, int16_t *hg, bool *acc_out, bool *gyro_out)
 {
 	if (imu_is_lsm(sensor)) {

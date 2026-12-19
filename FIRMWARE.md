@@ -109,13 +109,15 @@ reads it: on its box, in the application and in its name on the network. A Belka
    ([`COMMANDS.md`](COMMANDS.md), *The taking*).
 3. **The phone** joins the first Povodok, the lowest number present, by USB or Wi-Fi — or, the set
    gathered by the network, every Povodok on one 5 GHz network; its password is checked by a
-   challenge and its answer.
+   challenge and its answer. The first wakes the set with a START ([`PRINCIPLE.md`](PRINCIPLE.md),
+   *The set asleep and awake*).
 4. **The session** is set by SMP: the rate, N, the ranges, the live view, the seconds without a SYNC
-   that stop the record; the session's number, the date and time and the time zone; the units chosen
-   and their kinds, a unit not chosen neither recording nor sending its LIVE, as at rest. The
-   sensors start, and with them **the warm-up**: half a minute to a minute untouched; a Belka given
-   a session stays awake ten minutes by default (`warm`, *The settings*), its sensor running, with
-   no record, live view or calibration, and sleeps again after them.
+   that stop the record; the session's number, the date and time and the time zone; a START sent
+   before it at rest, so that every unit of the set is awake for it, the whole animal measured and
+   the units chosen afterwards, in the application. The sensors start, and with them **the
+   warm-up**: half a minute to a minute untouched; a Belka given a session stays awake ten minutes
+   by default (`warm`, *The settings*), its sensor running, with no record, live view or
+   calibration, and sleeps again after them.
 5. **The calibration**, six faces, led by the application (*Calibration*, below), in the service
    mode or at work, the live view off.
 6. **The set's table** goes from the application through Povodok to every Belka by SMP; each Belka
@@ -151,8 +153,51 @@ firmware adds:
   the END expected on its own grid given to `povodok_link_stamp()`; another Povodok takes
   `povodok_link_flight()` off the first's SYNC's END before `clock_sync()` reads the period's start
   from it (`PRINCIPLE.md`, *The clock loop*).
-- **A Belka sends its LIVE in its slot in every period while awake**, once a second asleep (*The
-  power*), a SYNC heard or not; after ten seconds without one it stops sending and listens.
+- **A Belka sends its LIVE in its slot in every period while awake**, once a second idle, none
+  asleep (*The power*), a SYNC heard or not; after ten seconds without one it stops sending,
+  recording it listens on, else it goes asleep.
+- **The link's thread** (`shared/link_belka.c`, `shared/link_povodok.c`) runs the unit's period at
+  the highest cooperative priority over the radio's plan (`shared/link_radio.c`): each action — a
+  window received, a packet sent, a channel measured — is enabled at its instant by TIMER22's
+  COMPARE[2], routed to the radio's TXEN or RXEN, a window ended by COMPARE[5] routed to DISABLE,
+  the radio's END captured by CAPTURE[1] for the stamps, every route through `nrfx_gppi`; the
+  radio's interrupt arms the next action's compare as the current one is ready and sets its
+  registers as it ends. A packet is made `LINK_PREP_US`, 200 µs, before it goes. The logic is
+  called under a lock that main's loop and group 64's commands take too; a step that waits for it
+  more than 2 ms is left undone and counted, the period's end waits.
+- **The frame on the air**, the link's choice: the BLE 2 Mbit/s mode with the fast ramp-up and a
+  preamble of 16 bits; a CRC of 3 B, BLE's polynomial 0x65B from 0x555555, the address left out of
+  it; whitening by BLE's polynomial from the channel.
+- **The windows.** A Belka listens from 10 µs before the first SYNC to her slot, the window
+  widened by 1 µs for each period since she took a SYNC's time, the whole period once ten seconds
+  have passed without one, her LIVE then not sent; she measures the channel asked right after her
+  slot. A Povodok listens around its own SYNC, from 5 µs after its packet's last bit, to its PASS
+  or the first's MISS, then the PASSes to 19 150 µs, and measures at 19 800 µs, the noise given to
+  the logic at the next period's end; one that has taken no SYNC's time, and is not the first,
+  listens the whole period and sends nothing.
+- **What the timetable leaves short**, for the kit or the timetable to settle: the MISS is made 200
+  µs before it goes, so the LIVEs of slots 62 and 63 are not in it and are passed though heard;
+  Povodok 1's PASS goes 250 µs into its window, made from the MISS heard 50 µs before it; a PASS
+  heard within 200 µs before another's window is not counted in it, its items passed twice; the
+  logic's period ends at 19 200 µs, so Povodok 3's window ends there, 1 372 µs of its 2 070 left to
+  send in; Belka 1's and 2's LIVE are made before the last SYNCs are heard, from the last period's
+  state; a new Belka's HERE in a window less than 200 µs after the CALL is let go.
+- **ESB's address**: a Belka's is the set's with her number in its prefix, the high byte, so that
+  she alone acknowledges what Povodok sends her, every Belka on the channel listening; a new
+  Belka's in the taking her chip's low 4 B. Povodok sends a packet of one byte when it has no
+  fragment, so that her answer comes back in the acknowledgement — ESB sends no empty payload
+  (`esb_write_payload()`, `nrf/subsys/esb/esb.c`) — at most once a millisecond while two exchanges
+  in a row brought nothing, and lets its last packet finish 5 ms before a period of the frame. A
+  Belka keeps one fragment in the acknowledgement, written again as the last is taken, so that her
+  answer goes in every other acknowledgement; ESB's FIFOs hold 2 packets to send and 4 received.
+- **The noise**: 8 samples of RSSI 5 µs apart once the receiver has settled 15 µs — the nRF54L has
+  no RSSIEND, its sample read at once after RSSISTART, as Nordic's 802.15.4 driver does
+  (`nrf_802154_trx.c`, `RSSI_SETTLE_TIME_US`) — their mean in dBm.
+- **The kit measures**: the transmitter's off time, 5 µs allowed before a window opens after one's
+  own packet; the receiver's END after the last bit (`CLOCK_RX_END_DELAY_TICKS`); the start to the
+  first bit after TXEN; `LINK_PREP_US`; whether Wi-Fi's threads or others hold the link's thread
+  back; whether the nRF54L takes PACKETPTR at START, as the nRF52's radio does; the settling of the
+  RSSI.
 - **During a download** the SYNCs pause and ESB has the radio whole, the radio turning from
   Strelka's frame to ESB when the set is given over and back when the SYNCs return; what goes by
   SMP, in which frames and how a Belka is reached through Povodok is in
@@ -329,9 +374,9 @@ loop polls the stamp ([`firmware/README.md`](firmware/README.md)).
 
 | bytes | field | written by |
 |---|---|---|
-| 0 | the state: 0 not set, 1 set and pin 9 may run, 2 measuring, 3 a fault | the FLPR |
+| 0 | the state: 0 not set, 1 set and pin 9 may run, 2 measuring, 3 a fault, 4 asleep, the lines let go | the FLPR |
 | 1 | the sensor: its WHO_AM_I, 0x70, 0x73, 0x44 or 0x47, 0 none; 0xFF not yet looked for | the FLPR |
-| 2 | the command: 0 none, 1 set, 2 start, 3 stop | the main core |
+| 2 | the command: 0 none, 1 set, 2 start, 3 stop, 4 asleep: stopped and the lines let go, 5 awake: found again | the main core |
 | 3 | the command's number u8, one up with each | the main core |
 | 4 | the number of the last command done | the FLPR |
 | 5 | the temperature i8, in ½ °C from 25 °C, −39 to +88.5 °C | the FLPR |
@@ -435,16 +480,19 @@ its LED0 and LED1 (*The PMIC*).
 | the sensor's data-ready, INT1 | P3.01 | E6 | GPIOTE20, which serves P1 and P3 (the instances' table), to a timer of the same domain, captured in hardware |
 | CLKIN, to the sensor's pin 9 | P3.00 | K5 | made by a timer of the same domain through GPIOTE20; wired on every board, driven by none while every sensor runs on its own clock |
 | the Belka's card, Kryska's SD NAND: CLK, DI, DO, CS | P3.03, P3.08, P3.09, P3.10 | A7, D4, K7, K2 | SPIM20 in the peripheral domain, CLK on P3's other clock pin; the card's identification at 400 kHz, then 8 Mbit/s (11.19.1) |
-| the card's supply, U6's EN | P3.06 | D8 | the SD stack's `pwr-gpios`, on when the card is first used; U6 holds it low by 500 kΩ until then |
+| the card's supply, U6's EN | P3.06 | D8 | the firmware's own, `card-en-gpios`, not the SD stack's: on at the card's start, off asleep after the card's lines; U6 holds it low by 500 kΩ until then |
 
 P1.04–P1.14 are free on the BM20F and the BM20M, left as from the reset.
 
 **The card's lines while its supply is off** are low or let go, as the board asks
 ([`BOARD.md`](BOARD.md), *J3*): SPIM20, the slot and the disk are set up by `card_init`, not at
 the boot (`zephyr,deferred-init`), so that the SPI driver does not hold CS high into a card not
-yet powered. Whether Zephyr's SD stack lets the lines go at its own power-off and keeps the card
-off 10 ms before it starts it again is read in its source at the build; the asleep state, not in
-the code yet, drives CS, CLK and DI low before EN falls.
+yet powered. Zephyr's SD stack lets no line go at its own power-off, its `pwr-gpios` alone falling
+(the SDK's `sdhc_spi.c`), so EN is the firmware's: at the start EN high first and 3 ms waited —
+U6's start, 1.15 ms at the most, and the card's 1 ms after it — and only then SPIM20 and CS, the
+stack's 74 clocks with CS high and CMD0 after; asleep, the file system let go, then SPIM20 taken
+down, CLK and DI in their sleep state, without drive, and CS let go, and only then EN low, the card
+kept off 10 ms at the least before it starts again.
 
 **Povodok alone**, the WM02C20C, its nRF7002 on pins inside the module, as Fanstel's example
 wires it (the BM20C series' specification, the pin table and its Wi-Fi overlay):
@@ -578,31 +626,47 @@ The USB block runs only while VBUS is present (8.27.1); off the cable it is dark
 
 ## The power
 
-A Belka is in one of three states of power, the link deciding period by period
-(`firmware/common/belka_link.c`, its rules in `link_rules.h`):
+A Belka is in one of four states of power, the link deciding period by period
+(`firmware/common/belka_link.c`, its rules in `link_rules.h`; the steps in
+[`PRINCIPLE.md`](PRINCIPLE.md), *The set asleep and awake*):
 
 - **Awake** — recording, the live view on, or for ten minutes by default after a session is set, the
   warm-up: as the pages say elsewhere, the sensor read at every data-ready, a SYNC heard every
   period, the LIVE in its slot.
-- **Asleep** — the live view off, nothing recorded, a SYNC heard in the last period listened, no
-  move said: the radio wakes in the state's period alone, once a second, a SYNC heard and the state
-  sent, the minute's items among them; between, the sensor's supply off, the card's supply off, the
-  crystal let go and the processor idle. Some 19–27 µA, months on the cell
+- **Idle** — the set awake at rest, a SYNC heard in the last period listened, no move said: the
+  radio wakes in the state's period alone, once a second, a SYNC heard and the state sent, the
+  minute's items among them; between, the sensor's supply off, the card's supply off, the crystal
+  held for the set's time and the processor idle. Some 53–90 µA, the crystal most of it
   ([`PRINCIPLE.md`](PRINCIPLE.md), *The current*). A frame bridged to a Belka gives the set over to
-  ESB: the SYNC's bit 14, said for two of the state's periods, heard by a Belka asleep in her
+  ESB: the SYNC's bit 14, said for two of the state's periods, heard by a Belka idle in her
   state's period, puts her on ESB, kept there while packets come to her, Povodok going round its
   Belkas, back on the SYNCs after 10 s with none ([`COMMANDS.md`](COMMANDS.md), *The frame over
   ESB*). The live view switched on wakes it within a second, the sensor's warm-up after it; a
-  state's SYNC missed, it sleeps on and listens in the next, the spare after two missed and the
-  set's other channels after four ([`PRINCIPLE.md`](PRINCIPLE.md), *The channels*), the set at rest
-  sending its SYNCs once a second. A set laid out on the table, its Povodoks on, waits so, and the
-  light shows by its blink which Belkas found their set. Nordic's figure holds with the DC/DC
-  regulator enabled: left off, the nRF54LM20A's idle has been measured at some 89 µA, not 4 (DevZone
-  126766).
-- **Off by itself** — every Povodok gone: with no SYNC heard for 64/1's `off`, 10 minutes by
-  default, a Belka not recording goes off, into ship mode; one recording, paused after its ten
+  state's SYNC missed, it stays idle and listens in the next, the spare after two missed and the
+  set's other channels after four ([`PRINCIPLE.md`](PRINCIPLE.md), *The channels*).
+- **Asleep** — the set asleep, its SYNCs asking no item, or ten seconds without a SYNC and nothing
+  recorded, two minutes back from ESB: no time kept, the crystal, TIMER22 and the constant latency
+  let go, the sensor's supply and the card's off, the processor idle, woken by the GRTC once a
+  second to start the crystal and TIMER22 and listen half a millisecond on 2480 MHz for a START or
+  a CHECK. Some 20–28 µA, months on the cell. A START heard, the crystal is kept, the set's time
+  taken from the train — its period and the µs from the packet's END, stamped by TIMER22 — and the
+  Belka is idle on the set's channel from that period; a CHECK heard, the time is taken the same,
+  the eight answers go on 2480 MHz, and the Belka is asleep again. A set laid out on the table, its
+  Povodoks on, waits so, and the light shows by its blink which Belkas heard their set's last
+  train. Nordic's figure holds with the DC/DC regulator enabled: left off, the nRF54LM20A's idle
+  has been measured at some 89 µA, not 4 (DevZone 126766).
+- **Off by itself** — every Povodok gone: asleep with no START or CHECK heard for 64/1's `off`, 10
+  minutes by default, a Belka goes off, into ship mode; one recording, paused after its ten
   seconds, after three times as long, 30 minutes, its end written, "the set silent"
   ([`RECORD.md`](RECORD.md)). A set switched off at its Povodoks switches itself off after them.
+
+The link's verdict at each period's end says whether the unit is idle or asleep; the main core's
+loop follows it at once (`belka/src/main.c`): idle or asleep, the sensor's supply off, then the
+card's — on the cable the card stays the host's; awake, the card first, so that a record asked as
+she wakes finds it, then the sensor, its settings written anew (*The PMIC*; *The pins*). Asleep,
+the link's thread lets the crystal go after them (`shared/link_belka.c`, `shared/clock.c`): TIMER22
+stopped, the constant latency and the crystal's request released; each second the GRTC wakes it,
+the crystal and TIMER22 started for the listening and let go again when no train came.
 
 ## The PMIC — the charge, the off and the gauge
 
@@ -624,9 +688,10 @@ reset), and ST's sheet gives no such time — and only then speaks to the sensor
 then, not at the boot (`zephyr,deferred-init`), so that its CS and its clock, both high at rest,
 do not feed the sensor through its pins before its supply; the FLPR, which Nordic's launcher
 starts before the main core's `main`, waits for the ring's byte 26. The switch goes off when the
-unit falls asleep and on again when it wakes: off, the sensor's lines driven low or left without
-a pull-up first; on, the sensor's start waited and its registers written anew. **Not in the code
-yet:** the off and the on around the sleep, which come with the asleep state itself.
+unit falls asleep and on again when it wakes: off, the sensor's lines let go first — the FLPR,
+at the main core's command 4, stops the sensor and takes SPIM21 down, its pins in their sleep
+state, without drive, and CS let go; pin 9 an input again — on, 30 ms waited as at the start, the
+FLPR finds the sensor again at command 5 and the main core writes its settings, then pin 9.
 
 - **The charge**, the charger's node, the cell kept between some 20 and 80 % where its chemistry
   lets it, LiFePO4 at 3.50 V at the most: **the Belka** 3.50 V and 300 mA, the LFP103042's standard
@@ -807,14 +872,14 @@ above and Povodok's network, and keep the records; the unit starts again as from
 ### The settings
 
 A unit's settings lie in one table of 128 B under `table`, each value at its own place and named,
-read and written by 64/25 through Povodok, a Belka's on her port ([`COMMANDS.md`](COMMANDS.md),
-64/25); the application's editor is made of the names, units and limits the unit gives
-(`firmware/common/unit_table.c`). Bytes 0–1 the end of the layout's last value, u16; 2–3 the
-layout, u16, 1; the values from byte 4, little-endian; 124–127 the CRC-32 of bytes 0–123, as a
-record's block. ZMS keeps the old table until the new one is written whole, so that a power cut
-while it is written leaves the old. A table whose CRC does not hold, or of a later layout, is taken
-as none, every value at its default; an earlier layout's gives the values it has and the later
-ones their defaults. A later layout adds after the last value and never moves one.
+read and written by 64/25 through Povodok, a Belka's in 64/27 ([`COMMANDS.md`](COMMANDS.md), 64/25);
+the application's editor is made of the names, units and limits the unit gives
+(`firmware/common/unit_table.c`). Bytes 0–1 the end of the layout's last value, u16; 2–3 the layout,
+u16, 1; the values from byte 4, little-endian; 124–127 the CRC-32 of bytes 0–123, as a record's
+block. ZMS keeps the old table until the new one is written whole, so that a power cut while it is
+written leaves the old. A table whose CRC does not hold, or of a later layout, is taken as none,
+every value at its default; an earlier layout's gives the values it has and the later ones their
+defaults. A later layout adds after the last value and never moves one.
 
 | byte | name | what | unit | limits | default | on |
 |---|---|---|---|---|---|---|

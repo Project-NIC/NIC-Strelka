@@ -39,6 +39,12 @@ uint16_t imu_gyro_full_scale(uint16_t gyro_dps);
 int imu_configure(const struct imu_config *cfg); /* ranges, rate, filters, CLKIN mode, INT1 */
 int imu_start(void);                      /* the gyro and the accelerometer on, low-noise */
 int imu_stop(void);
+/* the states of power (FIRMWARE.md, The power; The PMIC): asleep, the sensor stopped and its lines
+ * let go — SPIM21 taken down, its pins in their sleep state and CS without drive — before its
+ * supply goes off; awake, its supply back and its start waited, the chip found again, its
+ * registers then written anew by imu_configure and imu_start */
+int imu_sleep(void);
+int imu_wake(void);
 int imu_read_step(struct strelka_step *step, int16_t *hg, bool *acc_out, bool *gyro_out);
 int16_t imu_last_temp(void);              /* TEMP_DATA raw from the last read */
 int16_t imu_temp_centi(void);             /* the same in 0.01 °C, by the chip's own scale */

@@ -86,7 +86,7 @@ static void on_admit(void *ctx, uint8_t belka, uint64_t chip)
 	LOG_INF("Belka %u admitted: her 64/0 under the set's key", belka);
 }
 
-/* ---- the bridge from a Belka's port (smp_tcp.h) ------------------------------------------ */
+/* ---- the bridge from 64/27 (smp_tcp.h) ------------------------------------------------------ */
 
 static int bridge(uint8_t belka, uint32_t token, const uint8_t *frame, size_t len)
 {

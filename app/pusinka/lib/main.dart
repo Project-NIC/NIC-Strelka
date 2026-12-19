@@ -16,6 +16,7 @@ import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWid
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:strelka/strelka.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'app_settings.dart';
 import 'calibration.dart';
@@ -256,9 +257,16 @@ class MenuShell extends StatefulWidget {
 class _MenuShellState extends State<MenuShell> {
   int _menu = 0;
 
+  /// The screen kept on while joined, as the setting has it: a phone asleep falls silent, and
+  /// Povodok lets it go after 3 s (PHONE.md, The link).
+  void _awake() => unawaited(WakelockPlus.toggle(enable: settings.value.keepAwake)
+      .then((_) {}, onError: (Object _) {}));
+
   @override
   void initState() {
     super.initState();
+    _awake();
+    settings.addListener(_awake);
     // the factory password, shorter than twelve: a new one asked at once (APP.md, What it must
     // do, 1)
     if (widget.password.length < 12) {
@@ -273,17 +281,17 @@ class _MenuShellState extends State<MenuShell> {
 
   @override
   void dispose() {
+    settings.removeListener(_awake);
+    unawaited(WakelockPlus.disable().then((_) {}, onError: (Object _) {}));
     widget.client.close();
     super.dispose();
   }
 
   Widget _screen(AppLocalizations t) => switch (_menu) {
-        0 => OverviewScreen(
-            host: widget.host, password: widget.password, client: widget.client, info: widget.info),
-        1 => CalibrationScreen(host: widget.host, password: widget.password, client: widget.client),
-        2 => MeasurementScreen(
-            host: widget.host, password: widget.password, client: widget.client, info: widget.info),
-        3 => DataScreen(host: widget.host, password: widget.password, client: widget.client),
+        0 => OverviewScreen(password: widget.password, client: widget.client, info: widget.info),
+        1 => CalibrationScreen(client: widget.client),
+        2 => MeasurementScreen(host: widget.host, client: widget.client, info: widget.info),
+        3 => DataScreen(host: widget.host, client: widget.client),
         4 => DiagnosticsScreen(client: widget.client),
         _ => SettingsScreen(client: widget.client, host: widget.host, password: widget.password),
       };
@@ -434,7 +442,7 @@ class SettingsScreen extends StatelessWidget {
             trailing: const Text('▶', style: TextStyle(color: Look.yellow)),
             enabled: !measuring,
             onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                builder: (_) => FirmwareScreen(client: client, host: host, password: password))),
+                builder: (_) => FirmwareScreen(client: client))),
           ),
           ListTile(
             title: Text(t.offTitle, style: const TextStyle(color: Look.white)),
@@ -466,6 +474,8 @@ class SettingsScreen extends StatelessWidget {
             (s, v) => s.numbersStrides = v, measuring),
         _row<int>(t.setLost, s.lostS, {for (final c in [2, 3, 5, 10]) c: '$c s'},
             (s, v) => s.lostS = v, measuring),
+        _row<bool>(t.setAwake, s.keepAwake, {true: t.awakeOn, false: t.awakeOff},
+            (s, v) => s.keepAwake = v, measuring, note: t.setAwakeNote),
         _row<bool>(t.setPower, s.fullPower, {false: '+5 dBm', true: t.powerFull},
             (s, v) => s.fullPower = v, measuring, note: t.setToCome),
         _row<LightWhileMeasuring>(t.setLight, s.light, {
@@ -493,9 +503,10 @@ class SettingsScreen extends StatelessWidget {
 /// the frames come; broken off, it goes on from where it stopped (SessionDownload).
 class DownloadScreen extends StatefulWidget {
   const DownloadScreen(
-      {super.key, required this.host, required this.password, required this.session});
+      {super.key, required this.client, required this.host, required this.session});
 
-  final String host, password;
+  final SmpClient client;       // Povodok's, 64/21 asked through it
+  final String host;            // its address, the records read from its download port
   final SessionOnSet session;
 
   @override
@@ -592,7 +603,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
     });
     _clock.start();
     try {
-      final over = await d.run(widget.host, widget.password, onProgress: (_) {
+      final over = await d.run(widget.client, widget.host, onProgress: (_) {
         if (mounted) setState(() {});
       });
       if (over) await _name();

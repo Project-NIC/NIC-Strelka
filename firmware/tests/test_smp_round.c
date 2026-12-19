@@ -2,7 +2,7 @@
  * own handling (common/strelka_mgmt.c): the set's table in pieces and the session to every Belka
  * that takes this Povodok, her code kept, one switched off left without them after three tries,
  * one taking another Povodok passed over; a number heard and not taken asked for 64/0 and taken
- * with her chip; a frame from a Belka's port and its answer back by its token; a download of two
+ * with her chip; a Belka's frame from 64/27 and her answer back by its token; a download of two
  * files, every answer passed to port 1401, a missing one said done, the download's end said. */
 #include <stdio.h>
 #include <string.h>
@@ -251,8 +251,7 @@ int main(void)
 		CHECK(bl[k].table_got == TABLE_LEN && memcmp(bl[k].table, table, TABLE_LEN) == 0);
 		CHECK(bl[k].sessions == 1 && bl[k].session.s == 42 && bl[k].session.p_given &&
 		      bl[k].session.p == s.p && bl[k].session.t_us == s.t_us &&
-		      bl[k].session.tz_min == 60 && bl[k].session.rate_hz == 1000 &&
-		      !bl[k].session.units_given);
+		      bl[k].session.tz_min == 60 && bl[k].session.rate_hz == 1000);
 	}
 	CHECK(smp_round_rc(&rd, 1, &rc) && rc == 0 && smp_round_rc(&rd, 3, &rc) && rc == 3);
 	CHECK(!smp_round_rc(&rd, 4, &rc) && bl[4].sessions == 0);           /* off: left */
@@ -289,7 +288,7 @@ int main(void)
 		period_on_air(++period);
 	}
 	CHECK(bridged == 1);
-	OK("a frame from a Belka's port bridged and its answer back by its token");
+	OK("a Belka's frame from 64/27 bridged and her answer back by its token");
 	CHECK(over == 1 && ended[3] == 1 && ended[1] == 0 && ended[2] == 0);
 	CHECK(fetch_end_of(&fe, 1) == FETCH_WHOLE && fetch_end_of(&fe, 2) == FETCH_WHOLE);
 	n = (size_t)(bl[1].file_len + bl[2].file_len);

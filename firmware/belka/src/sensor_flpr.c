@@ -136,6 +136,24 @@ int imu_stop(void)
 	return send(RING_CMD_STOP);
 }
 
+/* asleep: the FLPR stops the sensor and lets its lines go before the supply goes off; awake,
+ * the supply back and its start waited, it finds the sensor again (FIRMWARE.md, The power) */
+int imu_sleep(void)
+{
+	return send(RING_CMD_SLEEP);
+}
+
+int imu_wake(void)
+{
+	int rc = send(RING_CMD_WAKE);
+
+	RING_FENCE();
+	if (rc == 0 && r->head.sensor == 0) {
+		rc = -ENODEV;
+	}
+	return rc;
+}
+
 int imu_read_step(struct strelka_step *step, int16_t *hg, bool *acc_out, bool *gyro_out)
 {
 	ARG_UNUSED(step);

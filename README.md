@@ -66,7 +66,7 @@ Why the dogs, and what the names mean, is under [Names](NAMES.md).
 
 <table align="center"><tr>
 <td align="center"><img src="app/mockups/en/measurement-a-choice.png" width="290"/><br/>
-the measurement: the units chosen</td>
+the measurement: the session's units</td>
 <td align="center"><img src="app/mockups/en/measurement-c-curves.png" width="290"/><br/>
 the live view's curves</td>
 <td align="center"><img src="app/mockups/en/data-b-download.png" width="290"/><br/>

@@ -37,7 +37,8 @@ unsupported, 9 corrupt, 10 **busy**, 11 **access denied**, 12 and 13 a version t
 group's own code in `err: {group, rc}` — Strelka's, group 64: 1 **the bridged target out of reach**;
 the files' group's its own (`fs_mgmt.h`), 3 the file not found among them. A frame is 2 048 B at
 most, header and body, Zephyr's default for a network transport — a body of 2 040 B — and a unit
-tells its own in the system group's *mcumgr parameters*. SMP's versions 0 and 1 are both taken,
+tells its own in the system group's *mcumgr parameters*; 64/27 alone is up to 2 072 B, a unit's
+frame whole inside it (*A unit through Povodok*, below). SMP's versions 0 and 1 are both taken,
 each answered in its own, so that Zephyr's own tools speak to a unit as well.
 
 ## The standard groups taken as they are
@@ -62,15 +63,16 @@ adds the period of that instant to them.
 
 ## Strelka's group, 64
 
-A is the application, P Povodok, B a Belka; u an unsigned integer, i a signed one, b(n) a byte
-string of n, t a text, [ ] an array, { } a map. The values are the pages': the rates, ranges and
-the live view's codes of [`PRINCIPLE.md`](PRINCIPLE.md), the calibration's fields and the end's
-reasons of [`RECORD.md`](RECORD.md); only the keys are new.
+A is the application, P Povodok, B a Belka — reached through Povodok in 64/27 (*A unit through
+Povodok*, below); u an unsigned integer, i a signed one, b(n) a byte string of n, t a text, [ ] an
+array, { } a map. The values are the pages': the rates, ranges and the live view's codes of
+[`PRINCIPLE.md`](PRINCIPLE.md), the calibration's fields and the end's reasons of
+[`RECORD.md`](RECORD.md); only the keys are new.
 
 | id | the command | op | from → to | the request | the answer |
 |---|---|---|---|---|---|
 | 0 | **info** | read | A → P; A → B | — | `chip` b(8) the chip's ID; `n` u the number, a Belka's 1–63, a Povodok's 0–3; `who` u, 0 a Povodok, 2 a Belka; `kind` u, a Belka's 0 a Belka, 1 Kryska, 2 Zvjozdočka, Kryska by its build, Zvjozdočka by its ICM; `fw` [u, u, u]; `build` b(4); `sensor` u WHO_AM_I, 0x70 the LSM6DSV16X, 0x73 the LSM6DSV320X, 0x44 the ICM-42686-P or 0x47 the ICM-42688-P, a Povodok's 0; `card` {`in` bool, `mb` u, `free` u MB, `fs` u, 0 none, 1 FAT32, 2 exFAT}; `cell` {`pct` u, `mv` u}; `temp` i, 0.01 °C; `state` u and `fault` u ([`PRINCIPLE.md`](PRINCIPLE.md), *A Belka's state*); `cal` u, the calibration's time, s since 1970, 0 none; a Povodok's `label` u, the set's own number, 1–9999, absent when it has none |
-| 1 | **session** | write | A → P; P → every B | `s` u the session, 16 bits; `rate` u Hz, the sensor's rate on the set's grid — 200 to 2 000 on the hoof's LSM6DSV320X, a faster one refused with 3 —; `n` u the samples a step, 1–10 and 1 from 4 kHz on, the rate into memory `rate` / `n`, the head saying both; `acc` u ±g, 2, 4, 8, 16 or 32, or on the hoof's LSM6DSV320X 64, 128, 256 or 320 — a Belka refuses a range its sensor has not ([`FIRMWARE.md`](FIRMWARE.md), *The sensor and its clock*), with 3, and then does not record at the SYNC's word, its fault 12 in its state and the answer in 64/14's `rc` once the frames go over ESB; `hg` u ±g, absent or 0 by default: on the hoof's LSM6DSV320X both of its accelerometer channels kept, the low-g at `acc`, 16 at most, and the high-g beside it at `hg`, 32, 64, 128, 256 or 320, in the high-g stream ([`RECORD.md`](RECORD.md), *The steps*) — a Belka of another sensor keeps its low-g alone; `gyro` u ±°/s, 125, 250, 500, 1 000, 2 000 or 4 000, whole degrees on purpose ([`WHY.md`](WHY.md), *The architecture*), refused as `acc` where the sensor has it not; `live` u the live view's S0 code, 0, 1, 2, 4 or 5, never 3 or 6, which a Belka sends of itself ([`PRINCIPLE.md`](PRINCIPLE.md), *The LIVE*); `stop` u the seconds without a SYNC that pause the record, 10 by default ([`FIRMWARE.md`](FIRMWARE.md), *A session*); `off` u the seconds without a SYNC that switch a Belka not recording off, 600 by default, and three times it a paused record's end (*The power*); `t` u µs since 1970, UTC, 0 unknown; `tz` i minutes from UTC; `net` bool, false by default: the set gathered by the network, every Povodok on one 5 GHz network with the application and each sent this session, the first sending no MISS ([`PRINCIPLE.md`](PRINCIPLE.md), *The three ways of gathering*); `units` b(8) the units chosen, bit n unit n, little-endian, and `kinds` b(16) their kinds, unit n's at bits 2n and 2n + 1, as 64/0's `kind` — both absent, every unit chosen, as the tools send it; a unit without its bit neither records at the SYNC's word nor sends its LIVE, as at rest; the units and their kinds are read from the set's table in every file, 18 sending it before ([`RECORD.md`](RECORD.md), *The set's table*); and **from Povodok to the Belkas** `p` u the period of the instant `t` | refused with 6, a bad state, while the set records; a Belka given it stays awake ten minutes by default, its settings' `warm`, its sensor warming before the calibration ([`FIRMWARE.md`](FIRMWARE.md), *A session*) |
+| 1 | **session** | write | A → P; P → every B | `s` u the session, 16 bits; `rate` u Hz, the sensor's rate on the set's grid — 200 to 2 000 on the hoof's LSM6DSV320X, a faster one refused with 3 —; `n` u the samples a step, 1–10 and 1 from 4 kHz on, the rate into memory `rate` / `n`, the head saying both; `acc` u ±g, 2, 4, 8, 16 or 32, or on the hoof's LSM6DSV320X 64, 128, 256 or 320 — a Belka refuses a range its sensor has not ([`FIRMWARE.md`](FIRMWARE.md), *The sensor and its clock*), with 3, and then does not record at the SYNC's word, its fault 12 in its state and the answer in 64/14's `rc` once the frames go over ESB; `hg` u ±g, absent or 0 by default: on the hoof's LSM6DSV320X both of its accelerometer channels kept, the low-g at `acc`, 16 at most, and the high-g beside it at `hg`, 32, 64, 128, 256 or 320, in the high-g stream ([`RECORD.md`](RECORD.md), *The steps*) — a Belka of another sensor keeps its low-g alone; `gyro` u ±°/s, 125, 250, 500, 1 000, 2 000 or 4 000, whole degrees on purpose ([`WHY.md`](WHY.md), *The architecture*), refused as `acc` where the sensor has it not; `live` u the live view's S0 code, 0, 1, 2, 4 or 5, never 3 or 6, which a Belka sends of itself ([`PRINCIPLE.md`](PRINCIPLE.md), *The LIVE*); `stop` u the seconds without a SYNC that pause the record, 10 by default ([`FIRMWARE.md`](FIRMWARE.md), *A session*); `off` u the seconds asleep without a START or a CHECK that switch a Belka off, 600 by default, and three times it a paused record's end (*The power*); `t` u µs since 1970, UTC, 0 unknown; `tz` i minutes from UTC; `net` bool, false by default: the set gathered by the network, every Povodok on one 5 GHz network with the application and each sent this session, the first sending no MISS ([`PRINCIPLE.md`](PRINCIPLE.md), *The three ways of gathering*); and **from Povodok to the Belkas** `p` u the period of the instant `t` | refused with 6, a bad state, while the set records; the first sends a START before passing it on at rest, so that every unit of the set is awake for it, every unit recording and the units chosen afterwards in the application ([`PRINCIPLE.md`](PRINCIPLE.md), *The set asleep and awake*); a Belka given it stays awake ten minutes by default, its settings' `warm`, its sensor warming before the calibration ([`FIRMWARE.md`](FIRMWARE.md), *A session*) |
 | 2 | **sessions** | read | A → B | `from` u the first entry's index | `list` [{`s` u, `file` t, `steps` u, `blocks` u, `p0` u the first step's period, `end` u the reason as the end has it ([`RECORD.md`](RECORD.md), *The end*), 0 unfinished, `bytes` u}], `more` bool — a record in parts once, by its first part's `file`, its `bytes` all the parts' and its end the last one's |
 | 3 | **cal** | write, read | A → B | `acc` [6 i] the raw readings, x up and down, y, z; `gscale` [3 u], 32 768 for 1.000; `gzero` [3 i]; `range` [2 u] the ranges it was made at, g and °/s; `temp` i, 0.01 °C; `t` u, s since 1970; on the hoof's LSM6DSV320X calibrated with both channels, `hg` [6 i] the high-g channel's raw readings, as `acc`, and `hgrange` u the range they were made at, both absent where it was not — the constants of every file ([`RECORD.md`](RECORD.md), *The constants*); written while the Belka records, it goes into the next file | the read returns the same |
 | 4 | **blink** | write | A → B, P | `s` u seconds of blinking, 0 stops it | the light orange, fast blinks ([`FIRMWARE.md`](FIRMWARE.md)) |
@@ -85,7 +87,7 @@ reasons of [`RECORD.md`](RECORD.md); only the keys are new.
 | 13 | **take** | write | A → P | `chip` b(8), `n` u 1–63, one unit's alone in the set whatever its kind | Povodok begins 8 and 9 to that Belka over the radio and answers 0: she shows in 64/14 once she has the set, within 6 s, or not at all when the taking failed; 10 while another taking runs; 6 with no set to give, or the set on ESB; 5, not found, if the search has not heard it; 3 if another chip holds the number. A Belka given the set by its cable needs no taking: a number heard on the set's address and not taken, Povodok asks it for 64/0 over ESB and admits it once the answer comes, its fragments' MIC proving the set's key; 13 names the chip of one taken over the radio |
 | 14 | **set** | read | A → P | — | `belkas` [{`n` u, `chip` b(8), `ago` u periods since its last LIVE, `by` u, 0 heard by the first, 1–3 passed by that Povodok, `state` u, `fault` u, `rc` u the last 64/1's answer Povodok had from it, absent none yet, `esb` u the Povodok it downloads with, from its item 8, absent unknown}]; `povodoks` u a bit for each heard; `ch` u the set's channel; `spare` u |
 | 15 | **drop** | write | A → P | `n` u | Povodok stops waiting for the Belka; the Belka forgets by 7 |
-| 16 | **auth** | read, write | A → P, first on every connection | the read: — ; the write: `pub` b(32) the application's public key, X25519; `mac` b(32) | the read: `nonce` b(16) and `pub` b(32) Povodok's own public key, the same on every connection, which the application pins; the write: 0, and the connection is open — until then every other command on it answers 11, access denied |
+| 16 | **auth** | read, write | A → P, first on the connection | the read: — ; the write: `pub` b(32) the application's public key, X25519; `mac` b(32) | the read: `nonce` b(16) and `pub` b(32) Povodok's own public key, the same on every connection, which the application pins; the write: 0, and the connection is open — until then every other command on it answers 11, access denied |
 | 17 | **password** | write | A → P | `pub` b(32) and `mac` b(32) as in 16, with a fresh nonce; `new` b(32) the new password's SHA-256 | |
 | 18 | **table** | write | A → P; P → every B | `off` u, `len` u the whole text's length, `csv` t a piece of it, 1 900 B at most | a Belka writes it after the head of every file ([`RECORD.md`](RECORD.md), *The set's table*) |
 | 19 | **give** | write | A → P | `pub` b(32) and `mac` b(32) as in 16, with a fresh nonce; `n` u the Povodok's number, 0–3; `addr` b(4) the set's address, little-endian, as in 64/9; `ch` u the channel, 0–38; `key` b(16) the set's key under AES-CCM with the first 16 B of the secret that write's lock agreed, `nonce` b(13), `mic` b(4); `label` u the set's own number, 1–9999, the user's, absent for none | Povodok keeps the set and its number and starts again; refused with 6, a bad state, while the set records or at work ([`FIRMWARE.md`](FIRMWARE.md), *What a unit keeps*) |
@@ -96,6 +98,7 @@ reasons of [`RECORD.md`](RECORD.md); only the keys are new.
 | 24 | **move** | write | A → P | `ch` u the channel, 0–38 | the first Povodok moves the set to it as it moves it on its own — said in two SYNCs, every unit moving in the same period ([`PRINCIPLE.md`](PRINCIPLE.md), *The channels*); 3 for the set's own channel, the search's, or a Povodok not the first; refused with 6 while the set records |
 | 25 | **settings** | read, write | A → B, P | the read: —; the write: the values by their names, each u, as `face` 8 | the read: `list` [{`name` t, `unit` t, `min` u, `max` u, `def` u the default, `v` u the value}], the unit's own settings ([`FIRMWARE.md`](FIRMWARE.md), *The settings*); the write: kept and in use at once, a name the unit has not or a value out of its limits refused with 3 and none kept |
 | 26 | **boot** | read | A → B, P | `from` u the records to skip, newest first | `recs` b the unit's boot log, NIC-SDK's record of 64 B, the newest first, 4 a page ([`FIRMWARE.md`](FIRMWARE.md), *The boot log*; `tools/strelka_bootlog.py`); `more` bool |
+| 27 | **unit** | write | A → P | `n` u the unit's number, 1–63; `f` b her frame of SMP whole, header and body, 2 048 B at most, any command but the lock's | `f` b her answer whole, as she sent it; Povodok's own refusals in this answer: 3 for `n` out of 1–63 or `f` not one request whole, 11 with the lock not open or 64/5 and 64/7 not right after it was written again, 6 for her setting commands at work, group 64's 1 for a unit Povodok does not hear, 4 when she has not answered within 3 s (*A unit through Povodok*, below) |
 
 **The lock**, 64/16: Povodok keeps the SHA-256 of the application's password, twelve characters
 at least, and its own long-term X25519 key, made at its first start and made anew by its factory
@@ -109,9 +112,9 @@ shows it as a fingerprint, the first 8 B of its SHA-256; another key it refuses 
 out, taken only at the user's word after Povodok's factory settings, so that whoever answers as
 Povodok without its key gets no MAC to try passwords on. A wrong MAC is answered
 after a second, the next after two, then four, up to 32 s, counted over every connection of the
-unit and set back by a right one; that connection alone waits, the others going on, and the third
-wrong on one connection closes it, so that guessing at a unit costs the guesser its time. The pair
-agreed is the connection's own: two locks in progress on two connections never cross. The
+unit and set back by a right one; the connection waits meanwhile, and the third wrong on one
+connection closes it, so that guessing at a unit costs the guesser its time. The pair agreed is
+the connection's own. The
 password's change, 64/17, carries its MAC the same way, with a fresh nonce, and passes only on a
 connection whose lock is open: a wrong MAC there is refused at once, without the wait, as only a
 connection past the lock reaches it. **The password for each act**: 64/5, the card's,
@@ -138,22 +141,31 @@ could agree a key with each side and give her a set of its own, as with any key 
 secret shared before; the taking is the application's, in the service mode, the user beside the
 new Belka.
 
-## A Belka through Povodok: a port each
+## A unit through Povodok
 
-SMP has no field for whom a frame is meant. Povodok listens on TCP port **1337**, SMP's usual, for
-itself, and on **1337 + n** for the Belka numbered n, 1338–1400: a frame from that port goes over
-ESB to that Belka and its answer comes back the same way, so that the application and any tool of
-SMP's talk to a Belka as to anything else, and a download's frames go out on **1401** (64/21); a
-Belka Povodok does not hear answers with group 64's error 1, the bridged target out of reach; a
-Belka that took the frame and never answered, within 3 s — a Belka asleep is woken in its state's
-period first ([`FIRMWARE.md`](FIRMWARE.md), *The power*) — is answered with 4, a timeout, and the
-connection reads on. The frames on a connection follow one another, each its header and `length`
-bytes, nothing between; every connection begins with the lock. Joined, the application reads 64/14
-once a second, so that Povodok knows the phone is there and the phone that Povodok answers. A
-connection that sends no frame for two minutes, or whose peer will not take an answer within a
-second, is closed, and a peer gone without a word is found by TCP's keep-alive, so that the eight
-connections' slots come free. The live view goes apart, over UDP ([`PHONE.md`](PHONE.md)), and stops
-when the phone has been silent 3 s.
+SMP has no field for whom a frame is meant, so Povodok has one port, TCP **1337**, SMP's usual,
+and a frame for a unit goes inside 64/27 with her number: Povodok takes her frame out, sends it
+over ESB to the unit of that number and answers 64/27 with her answer whole, so that what the
+application says to a unit is the same frame as on her cable, her number beside it. The lock is
+the connection's: a frame inside 64/27 is judged by it as it would be alone — 64/5 and 64/7 only
+right after the lock was written again — and the lock's own command is never inside. A unit
+Povodok does not hear answers group 64's error 1, the bridged target out of reach; a unit that took
+the frame and never answered, within 3 s — a Belka idle is woken in its state's period first
+([`FIRMWARE.md`](FIRMWARE.md), *The power*) — is answered with 4, a timeout, and the queue goes
+on. A download's frames go out on **1401** (64/21). Zephyr's own tools speak to Povodok on
+1337 as to any unit; to a unit behind it they speak through the application or `tools/smp.py`,
+which wrap the frame. The frames on a connection follow one another, each its header and `length`
+bytes, nothing between; the connection begins with the lock. **One phone at a time**: Povodok
+takes one connection on 1337 and refuses another while it stands. Joined, the application reads
+64/14 once a second whenever it has nothing else to send, so that Povodok knows the phone is there;
+a phone that sends no frame for 3 s while Povodok owes it no answer — switched off, asleep, out of
+reach, gone without a word — is let go, its connection closed, and it joins again with the
+password. A connection that has not passed the lock within 5 s, or whose peer will not take an
+answer within a second, is closed. A unit's frames in 64/27 wait in a queue of 16 kB as they come
+and go to the units one at a time, Povodok reading on meanwhile; its own are answered one at a
+time, in turn, so that a unit's answer may come after a later frame's, each known by its sequence
+number. The live view goes apart, over UDP ([`PHONE.md`](PHONE.md)), and stops when the phone has
+been silent 3 s.
 
 ## The frame over ESB, between Povodok and a Belka
 
@@ -181,7 +193,7 @@ record gives 198 kB/s.
 
 **When the frames go.** Only while the set neither records nor shows its live view. A frame waiting
 for a Belka gives the set over to ESB: the SYNCs carry bit 14 of the set's state for two of the
-state's periods, so that every Belka hears it, asleep or not, and every Povodok repeats it; then
+state's periods, so that every Belka hears it, idle or not, and every Povodok repeats it; then
 they pause, and ESB has the radio whole, every Povodok joined to the phone on a channel of its own,
 given in its SYNC while bit 14 is set — the first the set's, another the quietest it measured of its
 quarter of the set's channels, its number and every fourth, never the set's — and every Belka on the
@@ -191,13 +203,16 @@ them, a frame of the file's download from each in turn, and those that answer on
 own — one that has not answered its first request three times, ESB's repeats spent each time, is
 with another Povodok and left to it, one that has answered is asked again until her file is out.
 Povodok speaks to one Belka at a time, its request out fragment by fragment, then her answer back, a
-fragment going again until the radio acknowledges it; a frame from a port, it keeps 4 waiting and
-lets one go unanswered after 3 s (*A Belka through Povodok*, above). ESB goes as Nordic made it, its
-acknowledgements and repeats. Once a minute the first leaves ESB for two of the state's periods and
+fragment going again until the radio acknowledges it; a frame from 64/27, it keeps 4 waiting and
+lets one go unanswered after 3 s (*A unit through Povodok*, above). ESB goes as Nordic made it, its
+acknowledgements and repeats; a Belka listens at the set's address with her number in its prefix,
+the high byte, so that she alone acknowledges what is sent her, and Povodok sends a packet of one
+byte when it has no fragment, so that her answer comes back in the acknowledgement, the Belka
+dropping it as no fragment. Once a minute the first leaves ESB for two of the state's periods and
 sends its SYNC, bit 14 in it, on the set's channel, for the units back on the SYNCs. Every unit
 stays on ESB while packets come to it, and 10 s with none bring it back to the SYNCs, a Belka
-listening in every period until one is heard and then as ever, asleep and switched off after 10
-minutes without one; a Povodok back from a channel of its own stays silent on the set's until the
+listening in every period until one is heard and then as ever, asleep after two minutes without
+one; a Povodok back from a channel of its own stays silent on the set's until the
 first's SYNC, 10 minutes at most ([`FIRMWARE.md`](FIRMWARE.md), *The power*).
 
 The check of the MIC runs in the chip's cryptographic hardware; what it costs a fragment is measured

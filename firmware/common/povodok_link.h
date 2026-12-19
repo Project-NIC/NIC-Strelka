@@ -62,6 +62,13 @@ struct povodok_period_out {
 	bool esb;               /* the next period ESB's whole: no SYNC, no slot listened */
 	bool taking;            /* the next period on ESB on the search's channel, at the taken
 				 * chip's address, for the taking (taking.h) */
+	uint8_t train;          /* the next period a train's, LINK_TRAIN_START or LINK_TRAIN_CHECK:
+				 * sent through it on 2480 MHz at the set's address, never in a
+				 * state's period, each packet naming train_period */
+	uint32_t train_period;
+	uint8_t train_channel;  /* a START's: the set's channel */
+	bool check;             /* the next period one of a CHECK's answers: the first's SYNC and
+				 * the slots on 2480 MHz at the set's address, no MISS */
 };
 
 struct povodok_link {
@@ -89,8 +96,16 @@ struct povodok_link {
 				 * SYNC, LINK_ESB_HOME_PERIODS at most */
 	bool downloads;         /* joined to the phone: Belkas taken on ESB (the SYNC's bit 13) */
 	uint8_t live_code;
-	uint8_t aside[UNITS_BYTES];  /* the Belkas not among the session's units: heard in the
-				      * state's periods alone, as at rest */
+	/* the set asleep and awake (PRINCIPLE.md, The set asleep and awake): the first keeps it awake
+	 * while a phone is joined, the record or the live view runs, ESB or the search, and
+	 * LINK_AWAKE_PERIODS after the last; asleep, its SYNCs at rest ask no item and a CHECK goes
+	 * every LINK_CHECK_EVERY; woken, a START */
+	uint32_t awake_until;   /* the tick the set falls asleep at */
+	bool set_awake;
+	bool start_asked;       /* a START owed: the set woken, or a session to pass on */
+	uint32_t check_tick;    /* the tick of the next CHECK */
+	uint8_t train;          /* LINK_TRAIN_*: a train running, or its CHECK's answers */
+	uint32_t train_end;     /* the state's period the train ends at, a START's period */
 	uint8_t item;           /* the item asked this period */
 	uint32_t items_turn;    /* item 8 every other turn, items 1–7 in turn between */
 	uint8_t spare;
@@ -149,15 +164,18 @@ void povodok_link_init(struct povodok_link *l, const struct povodok_link_cfg *cf
 /* the application's word */
 void povodok_link_record(struct povodok_link *l, bool run);
 void povodok_link_live(struct povodok_link *l, uint8_t code);
-/* the session's units, 64/1's; NULL every unit */
-void povodok_link_units(struct povodok_link *l, const uint8_t *units);
+/* a session to pass on at rest, 64/1: a START first, so that every unit of the set is awake for
+ * it, ESB said only after the train */
+void povodok_link_wake(struct povodok_link *l);
 /* a frame waiting for a Belka, said every period while one does: the set given over to ESB */
 void povodok_link_awake(struct povodok_link *l, bool on);
 /* a packet on ESB taken for this Povodok: ESB 10 s on */
 void povodok_link_traffic(struct povodok_link *l);
-/* joined to the phone or not: whether this Povodok takes Belkas on ESB, on a channel of its own */
+/* joined to the phone or not: whether this Povodok takes Belkas on ESB, on a channel of its own;
+ * the first keeps the set awake while it is, and wakes it with a START as it joins */
 void povodok_link_downloads(struct povodok_link *l, bool on);
-/* the Povodok a Belka takes on ESB, from her item 8 (PRINCIPLE.md, The inside link); 0xFF unknown */
+/* the Povodok a Belka takes on ESB, from her item 8 (PRINCIPLE.md, The inside link); 0xFF
+ * unknown */
 uint8_t povodok_link_esb_povodok(const struct povodok_link *l, uint8_t belka);
 void povodok_link_search(struct povodok_link *l, bool on);
 /* a taking over the radio, 64/8 and 64/9 (taking.h): in the periods but the state's, a CALL with
@@ -203,6 +221,10 @@ void povodok_link_stamp(struct povodok_link *l, uint8_t povodok, int32_t late_ti
  * clock_sync(), so that this one's own SYNC goes out as from the first's place; 0 on the first,
  * and until a first has sent one */
 uint8_t povodok_link_flight(const struct povodok_link *l);
+/* the next period on ESB still, as the logic stands now: not one of the minute's SYNCs, its time
+ * not out — the link lets its last packet finish in time for the frames when it is not
+ * (shared/link.h, LINK_ESB_TAIL_US) */
+bool povodok_link_esb_ahead(const struct povodok_link *l);
 /* the Povodoks heard within a second, a bit each, this one's own among them (PHONE.md) */
 uint8_t povodok_link_povodoks(const struct povodok_link *l);
 /* the gathering: the Belkas with a LIVE this period, for the phone (PHONE.md) */

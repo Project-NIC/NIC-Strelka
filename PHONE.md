@@ -58,13 +58,18 @@ as on the radio and the card.
 | `…-0005-…` | the outcome | read u8: 0 nothing yet, 1 joining, 2 joined, 3 refused |
 
 - **SMP over TCP** for the commands, the settings, the downloads and the firmware: Povodok on port
-  1337, the Belka numbered n on 1337 + n, the commands and the frames in
+  1337, a unit behind it in 64/27 with her number, the commands and the frames in
   [`COMMANDS.md`](COMMANDS.md).
+- **One phone at a time.** Povodok takes one connection on 1337 and refuses another while it
+  stands; the application asks every unit through it, one after another. It reads 64/14 once a
+  second whenever it has nothing else to send; a phone silent for 3 s while Povodok owes it no
+  answer — switched off, its screen off, out of reach — is let go, and the application joins
+  again with the password. The application keeps the phone's screen on while joined, a setting
+  ([`APP.md`](APP.md), *The menus*).
 - **The live view over UDP**, a message a period, below; a period lost is left lost. Povodok
   sends it to the address the application's connection on port 1337 came from, to UDP port 1337
-  there, while that connection stands and a frame has come on it in the last 3 s — the
-  application reads 64/14 once a second — the latest such connection when there are more; silent
-  longer, the live view stops, and goes on with the next frame.
+  there, while that connection stands and a frame has come on it in the last 3 s; silent longer,
+  the live view stops.
 - **The lock** as [`COMMANDS.md`](COMMANDS.md) has it: the password checked by a challenge and its
   answer.
 

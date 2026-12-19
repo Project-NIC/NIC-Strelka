@@ -22,9 +22,28 @@
 				     * live view or calibration — the warm-up before the six faces */
 #define LINK_STOP_SYNCS      5u     /* SYNCs heard saying the record does not run: it stops */
 #define LINK_STOP_S_DEFAULT  10u    /* seconds without a SYNC that pause the record, a setting */
-#define LINK_OFF_S_DEFAULT   600u   /* seconds without a SYNC after which a Belka not recording
-				     * switches itself off, every Povodok gone; recording but
-				     * paused, three times as long, its end written — a setting */
+#define LINK_OFF_S_DEFAULT   600u   /* seconds asleep without a START or a CHECK after which a
+				     * Belka switches itself off, every Povodok gone; recording but
+				     * paused, three times as long without a SYNC, its end written
+				     * — a setting */
+/* the set asleep and awake (PRINCIPLE.md, The set asleep and awake) */
+#define LINK_ASLEEP_PERIODS  (10u * LINK_PERIODS_A_S)  /* no SYNC for ten seconds, nothing recorded:
+							* a Belka asleep */
+#define LINK_ESB_BACK_PERIODS (120u * LINK_PERIODS_A_S) /* … back from ESB, two minutes: the
+							* first's SYNC comes once a minute there */
+#define LINK_FOUND_PERIODS   (2u * LINK_PERIODS_A_S)   /* switched on: a second on its own channel,
+							* a second on the others, then asleep */
+#define LINK_AWAKE_PERIODS   (600u * LINK_PERIODS_A_S) /* the first keeps the set awake ten minutes
+							* after a phone, the record, ESB, the search */
+#define LINK_TRAIN_PERIODS   (4u * LINK_PERIODS_A_S)   /* a START or a CHECK, on 2480 MHz */
+#define LINK_TRAIN_PITCH_US  160u   /* a train's packet every 160 µs: 104 µs on the air, the ramp */
+#define LINK_TRAIN_LISTEN_US 500u   /* a Belka asleep listening for a train, once a second */
+#define LINK_CHECK_EVERY     (300u * LINK_PERIODS_A_S) /* a CHECK every five minutes, the set
+							* asleep */
+#define LINK_CHECK_ANSWERS   8u     /* the periods after a CHECK, items 1 to 8, a LIVE in each */
+#define LINK_TRAIN_NONE      0u
+#define LINK_TRAIN_START     1u
+#define LINK_TRAIN_CHECK     2u
 #define LINK_ALONE_PERIODS   2u     /* periods without a SYNC: "on its own clock" in the state, and
 				     * the spare channel tried every other period — two, since a
 				     * move is said in two periods' SYNCs */

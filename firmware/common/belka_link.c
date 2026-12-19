@@ -65,10 +65,10 @@ static void sync_heard(struct belka_link *l, const struct frame *f, int8_t rssi)
 		l->taken_root = f->root;
 		l->taken_povodok = f->number;
 		l->taken_signal = rssi;
-		l->live_code = l->cfg.aside ? S0_LIVE_OFF : S0_HIGH(f->s0);
+		l->live_code = S0_HIGH(f->s0);
 		l->item_asked = S0_LOW(f->s0);
 	}
-	if ((f->state & SET_RECORD) && !l->cfg.aside) {
+	if (f->state & SET_RECORD) {
 		l->run_seen = true;
 		l->stop_count = 0;
 	} else if (l->recording && l->stop_count < LINK_STOP_SYNCS) {
@@ -147,7 +147,7 @@ static bool period_plausible(const struct belka_link *l, uint32_t period)
 
 void belka_link_heard(struct belka_link *l, const struct frame *f, int8_t rssi)
 {
-	if (f->sender != WHO_POVODOK || l->asleep || l->esb) {
+	if (f->sender != WHO_POVODOK || l->asleep || l->esb || l->deep) {
 		return;                          /* the Povodoks alone, and only when listening */
 	}
 	if ((f->kind == FRAME_SYNC || f->kind == FRAME_CALL) && !period_plausible(l, f->period)) {
@@ -255,8 +255,13 @@ void belka_link_slot(struct belka_link *l, const struct belka_facts *facts,
 	if (l->cfg.number == 0 || !l->period_known || l->paused || l->esb) {
 		return;                          /* a new Belka sends HEREs alone; paused, nothing */
 	}
-	/* in every period with the live view on, once a second with it off */
-	if (l->live_code == S0_LIVE_OFF && l->period % LINK_STATE_EVERY != 0) {
+	/* in every period with the live view on, once a second with it off; a CHECK's answer
+	 * only after its SYNC, the train's time too coarse for the slot */
+	if (l->check_left) {
+		if (l->syncs_heard == 0) {
+			return;
+		}
+	} else if (l->live_code == S0_LIVE_OFF && l->period % LINK_STATE_EVERY != 0) {
 		return;
 	}
 	item = l->trouble ? ITEM_STATE : l->item_asked;
@@ -288,10 +293,84 @@ static uint8_t own_state(const struct belka_link *l, const struct belka_facts *f
 	return BELKA_RECORDING;
 }
 
+/* asleep from the next period, no time kept (PRINCIPLE.md, The set asleep and awake): a train is
+ * taken only with a period later than the last known */
+static void go_asleep(struct belka_link *l, struct belka_period_out *out)
+{
+	if (l->period_known && (!l->train_known || (int32_t)(l->period - l->train_last) > 0)) {
+		l->train_last = l->period;
+		l->train_known = true;
+	}
+	l->deep = true;
+	l->deep_s = 0;
+	l->asleep = false;
+	l->check_left = 0;
+	l->period_known = false;
+	l->root_known = false;
+	l->no_sync_periods = 0;
+	l->rest_missed = 0;
+	l->esb_back = false;
+	l->esb_pending = false;
+	l->move_pending = false;
+	l->live_code = S0_LIVE_OFF;
+	l->item_asked = 0;
+	l->warm_left = 0;
+	l->try_channel = l->channel;
+	out->deep = true;
+	out->asleep = true;
+	out->unit_asleep = true;
+	out->listen_channel = STRELKA_SEARCH_CHANNEL;
+}
+
+bool belka_link_train(struct belka_link *l, const struct frame *f, struct belka_train_out *t)
+{
+	if (!l->deep || l->cfg.number == 0 || f->sender != WHO_POVODOK ||
+	    (f->kind != FRAME_START && f->kind != FRAME_CHECK) ||
+	    (l->train_known && (int32_t)(f->period - l->train_last) <= 0)) {
+		return false;
+	}
+	l->train_known = true;
+	l->train_last = f->period;
+	l->deep = false;
+	l->deep_s = 0;
+	l->period = f->period;
+	l->period_known = true;
+	l->no_sync_periods = 0;
+	l->syncs_heard = 0;
+	l->run_seen = false;
+	t->check = f->kind == FRAME_CHECK;
+	t->period = f->period;
+	if (t->check) {
+		l->check_left = LINK_CHECK_ANSWERS;
+		t->channel = STRELKA_SEARCH_CHANNEL;
+	} else {
+		if (SET_CHANNEL(f->state) < STRELKA_SET_CHANNELS) {
+			l->channel = SET_CHANNEL(f->state);
+			l->cfg.channel = l->channel;
+		}
+		t->channel = l->channel;
+	}
+	l->try_channel = t->channel;
+	return true;
+}
+
+bool belka_link_asleep_second(struct belka_link *l)
+{
+	return ++l->deep_s >= l->cfg.off_s;
+}
+
 void belka_link_period_end(struct belka_link *l, const struct belka_facts *facts,
 			   struct belka_period_out *out)
 {
 	bool heard = l->syncs_heard > 0;
+
+	if (l->deep) {
+		memset(out, 0, sizeof(*out));
+		out->deep = out->asleep = out->unit_asleep = true;
+		out->listen_channel = STRELKA_SEARCH_CHANNEL;
+		out->state = l->state;
+		return;                          /* no period runs asleep */
+	}
 
 	if (l->root_known && l->root_since < UINT32_MAX) {
 		l->root_since++;                 /* in every period, asleep or on ESB too */
@@ -322,6 +401,7 @@ void belka_link_period_end(struct belka_link *l, const struct belka_facts *facts
 		l->ring_at = (uint8_t)((l->ring_at + 1) % LINK_PERIODS_A_S);
 		l->period++;
 		l->esb = (int32_t)(l->period - l->spoken_until) < 0;
+		l->esb_back = !l->esb;
 		l->try_channel = l->channel;
 		out->esb = l->esb;
 		out->listen_channel = l->esb ? l->esb_channel : l->channel;
@@ -330,7 +410,32 @@ void belka_link_period_end(struct belka_link *l, const struct belka_facts *facts
 		return;
 	}
 
-	/* a period asleep: nothing listened, so nothing learnt and nothing counted; awake again in
+	/* a CHECK's answers on 2480 MHz, its SYNC heard and the LIVE sent: nothing else learnt, and
+	 * asleep again after the eighth */
+	if (l->check_left) {
+		l->signal_ring[l->ring_at] = 0;
+		l->signal_ring_heard[l->ring_at] = BELKA_RING_ASLEEP;
+		l->ring_at = (uint8_t)((l->ring_at + 1) % LINK_PERIODS_A_S);
+		l->syncs_heard = 0;
+		l->taken_povodok = REC_NO_POVODOK;
+		l->taken_signal = REC_NO_SIGNAL;
+		l->run_seen = false;
+		l->esb_pending = false;
+		l->move_pending = false;
+		l->period++;
+		if (--l->check_left == 0) {
+			go_asleep(l, out);
+			out->state = l->state;
+			return;
+		}
+		out->unit_asleep = true;
+		out->listen_channel = STRELKA_SEARCH_CHANNEL;
+		out->state = l->state;
+		out->measure_channel = l->measure_channel;
+		return;
+	}
+
+	/* a period idle: nothing listened, so nothing learnt and nothing counted; awake again in
 	 * the state's period, once a second */
 	if (l->asleep) {
 		l->signal_ring[l->ring_at] = 0;
@@ -339,6 +444,7 @@ void belka_link_period_end(struct belka_link *l, const struct belka_facts *facts
 		l->period++;                     /* now the next period's number */
 		l->asleep = l->period % LINK_STATE_EVERY != 0;
 		out->asleep = l->asleep;
+		out->unit_asleep = true;         /* the state's period next: the radio alone */
 		out->listen_channel = l->try_channel;
 		out->state = l->state;
 		out->measure_channel = l->measure_channel;
@@ -365,6 +471,7 @@ void belka_link_period_end(struct belka_link *l, const struct belka_facts *facts
 	if (heard) {
 		l->no_sync_periods = 0;
 		l->rest_missed = 0;
+		l->esb_back = false;
 	} else if (!quiet) {
 		l->no_sync_periods += rest ? LINK_STATE_EVERY : 1;
 		if (rest && l->rest_missed < UINT8_MAX) {
@@ -395,9 +502,11 @@ void belka_link_period_end(struct belka_link *l, const struct belka_facts *facts
 		out->pause = true;
 	}
 
-	/* every Povodok gone: waiting, the unit switches itself off after the setting's seconds;
-	 * paused, after three times as long, its end written */
-	if (!l->recording && l->no_sync_periods >= (uint32_t)l->cfg.off_s * LINK_PERIODS_A_S) {
+	/* every Povodok gone: a unit that never sleeps switches itself off after the setting's
+	 * seconds — one that sleeps falls asleep and counts them there; paused, after three times
+	 * as long, its end written */
+	if (!l->cfg.sleep && !l->recording &&
+	    l->no_sync_periods >= (uint32_t)l->cfg.off_s * LINK_PERIODS_A_S) {
 		out->off = true;
 	} else if (l->recording && l->paused &&
 		   l->no_sync_periods >= 3u * l->cfg.off_s * LINK_PERIODS_A_S) {
@@ -515,15 +624,27 @@ void belka_link_period_end(struct belka_link *l, const struct belka_facts *facts
 	if (l->warm_left) {
 		l->warm_left--;
 	}
-	/* asleep from the next period: the SYNC just heard, or at rest the state's missed, the set's
+	/* idle from the next period: the SYNC just heard, or at rest the state's missed, the set's
 	 * SYNCs silent till the next — nothing recorded, the live view off, no move said */
-	l->asleep = l->cfg.sleep && l->period_known && (heard || (rest && !quiet)) &&
-		    !l->recording && !l->esb && !l->esb_pending &&
-		    l->live_code == S0_LIVE_OFF && !l->move_pending && facts->unit_state == 0 &&
-		    l->warm_left == 0 &&
+	out->unit_asleep = l->cfg.sleep && l->period_known && (heard || (rest && !quiet)) &&
+			   !l->recording && !l->esb && !l->esb_pending &&
+			   l->live_code == S0_LIVE_OFF && !l->move_pending &&
+			   facts->unit_state == 0 && l->warm_left == 0;
+	l->asleep = out->unit_asleep &&
 		    l->period % LINK_STATE_EVERY != 0 &&      /* l->period now the next one's */
 		    (int32_t)(l->period - l->spoken_until) >= 0;
 	out->asleep = l->asleep;
+
+	/* asleep from the next period: the set asleep, its SYNC asking no item; or no SYNC for ten
+	 * seconds — two minutes back from ESB, two seconds at the switching on — nothing recorded,
+	 * nothing under way (PRINCIPLE.md, The set asleep and awake) */
+	if (l->cfg.sleep && !l->recording && !l->esb && !l->esb_pending && !l->move_pending &&
+	    facts->unit_state == 0 && l->warm_left == 0 &&
+	    ((heard && l->item_asked == 0) ||
+	     l->no_sync_periods >= (!l->period_known ? LINK_FOUND_PERIODS :
+				    l->esb_back ? LINK_ESB_BACK_PERIODS : LINK_ASLEEP_PERIODS))) {
+		go_asleep(l, out);
+	}
 }
 
 uint32_t belka_link_period(const struct belka_link *l)

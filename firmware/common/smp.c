@@ -1,4 +1,5 @@
 #include <string.h>
+#include <zcbor_decode.h>
 #include <zcbor_encode.h>
 #include "crypto.h"
 #include "smp.h"
@@ -35,6 +36,13 @@ void smp_head_answer(const struct smp_head *req, uint16_t len, struct smp_head *
 	rsp->len = len;
 }
 
+/* the longest a frame may be, header and body: 64/27's carries a unit's frame whole */
+static size_t frame_cap(const struct smp_head *h)
+{
+	return h->group == SMP_GROUP_STRELKA && h->id == CMD_UNIT ? SMP_UNIT_FRAME_MAX :
+								     SMP_FRAME_MAX;
+}
+
 void smp_stream_init(struct smp_stream *s)
 {
 	s->have = 0;
@@ -63,7 +71,7 @@ bool smp_stream_feed(struct smp_stream *s, const uint8_t *data, size_t n, smp_fr
 			want = SMP_HDR_BYTES;
 		} else {
 			smp_head_read(s->buf, &h);
-			if (SMP_HDR_BYTES + h.len > SMP_FRAME_MAX) {
+			if (SMP_HDR_BYTES + h.len > frame_cap(&h)) {
 				s->have = 0;
 				return false;
 			}
@@ -78,7 +86,7 @@ bool smp_stream_feed(struct smp_stream *s, const uint8_t *data, size_t n, smp_fr
 			return true;
 		}
 		smp_head_read(s->buf, &h);
-		if (SMP_HDR_BYTES + h.len > SMP_FRAME_MAX) {
+		if (SMP_HDR_BYTES + h.len > frame_cap(&h)) {
 			s->have = 0;
 			return false;
 		}
@@ -197,4 +205,67 @@ size_t smp_group_error_frame(uint8_t *out, size_t cap, const struct smp_head *re
 			     uint16_t rc)
 {
 	return error_frame(out, cap, req, true, group, rc);
+}
+
+bool smp_unit_read(const uint8_t *body, size_t len, uint8_t *n, const uint8_t **frame,
+		   size_t *flen)
+{
+	ZCBOR_STATE_D(d, 2, body, len, 1, 0);
+	struct zcbor_string key, f = { 0 };
+	uint32_t number = 0;
+	bool has_n = false, has_f = false;
+	struct smp_head h;
+
+	if (!zcbor_map_start_decode(d)) {
+		return false;
+	}
+	while (!zcbor_array_at_end(d)) {
+		bool ok;
+
+		if (!zcbor_tstr_decode(d, &key)) {
+			return false;
+		}
+		if (key.len == 1 && key.value[0] == 'n') {
+			ok = has_n = zcbor_uint32_decode(d, &number);
+		} else if (key.len == 1 && key.value[0] == 'f') {
+			ok = has_f = zcbor_bstr_decode(d, &f);
+		} else {
+			ok = zcbor_any_skip(d, NULL);
+		}
+		if (!ok) {
+			return false;
+		}
+	}
+	if (!has_n || !has_f || number < 1 || number > STRELKA_BELKAS_MAX ||
+	    f.len < SMP_HDR_BYTES || f.len > SMP_FRAME_MAX) {
+		return false;
+	}
+	smp_head_read(f.value, &h);
+	if (SMP_HDR_BYTES + (size_t)h.len != f.len) {
+		return false;
+	}
+	*n = (uint8_t)number;
+	*frame = f.value;
+	*flen = f.len;
+	return true;
+}
+
+size_t smp_unit_answer(uint8_t *out, size_t cap, const struct smp_head *req, const uint8_t *frame,
+		       size_t len)
+{
+	ZCBOR_STATE_E(e, 1, out + SMP_HDR_BYTES, cap > SMP_HDR_BYTES ? cap - SMP_HDR_BYTES : 0, 1);
+	struct smp_head rsp;
+	bool ok;
+
+	if (cap < SMP_HDR_BYTES) {
+		return 0;
+	}
+	ok = zcbor_map_start_encode(e, 1) && zcbor_tstr_put_lit(e, "f") &&
+	     zcbor_bstr_encode_ptr(e, (const char *)frame, len) && zcbor_map_end_encode(e, 1);
+	if (!ok) {
+		return 0;
+	}
+	smp_head_answer(req, (uint16_t)(e->payload - (out + SMP_HDR_BYTES)), &rsp);
+	smp_head_write(out, &rsp);
+	return SMP_HDR_BYTES + rsp.len;
 }

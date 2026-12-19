@@ -200,12 +200,6 @@ int main(void)
 	CHECK(!a.belka[4].taken && a.belka[4].unknown);
 	CHECK(povodok_link_miss(&a, missed) && miss_has(missed, 2) && !miss_has(missed, 1) &&
 	      !miss_has(missed, 3) && !miss_has(missed, 4));
-	/* 2 not among the session's units: missed in the state's periods alone, as at rest */
-	povodok_link_units(&a, (const uint8_t[UNITS_BYTES]){ 0x0A });
-	CHECK(a.period % LINK_STATE_EVERY != 0 && povodok_link_miss(&a, missed) &&
-	      !miss_has(missed, 2));
-	povodok_link_units(&a, NULL);
-	CHECK(povodok_link_miss(&a, missed) && miss_has(missed, 2));
 	CHECK(povodok_link_pass(&a, items, STRELKA_BELKAS_MAX) == 0);   /* the first passes none */
 	{
 		uint8_t numbers[STRELKA_BELKAS_MAX];
@@ -498,6 +492,107 @@ int main(void)
 	}
 	OK("on ESB the first's SYNC twice a minute, the rest ESB's whole");
 
+	/* the set asleep and awake: asleep, the first's SYNC asking no item and a CHECK every five
+	 * minutes, its train around the state's periods naming the period after one, then items 1 to
+	 * 8 asked in eight periods, the first listening on 2480 MHz; woken, a START ending at a
+	 * state's period with the set's channel, then the items asked; recording, no train; a
+	 * session with the live view, a START first; asleep again after ten minutes, a CHECK cut
+	 * short by the set woken, a START in its place */
+	{
+		struct povodok_link t;
+		const unsigned per_train = LINK_TRAIN_PERIODS - LINK_TRAIN_PERIODS / LINK_STATE_EVERY;
+		unsigned trains = 0, checks = 0, answers = 0, starts = 0;
+		uint32_t named = 0;
+
+		cfg.number = 0;
+		cfg.channel = 7;
+		povodok_link_init(&t, &cfg);
+		run_silent(&t, LINK_TAKEOVER_REST_PERIODS, LINK_NOISE_UNKNOWN);
+		CHECK(t.first && !t.set_awake);
+		while (t.period < LINK_TAKEOVER_REST_PERIODS + LINK_CHECK_EVERY + 2 * LINK_TRAIN_PERIODS) {
+			povodok_link_period_begin(&t, &so);
+			if (so.send) {
+				bool answer = named && so.period >= named &&
+					      so.period < named + LINK_CHECK_ANSWERS;
+
+				CHECK(answer ? S0_LOW(so.s0) == ITEM_FIRST + (so.period - named)
+					     : S0_LOW(so.s0) == 0 && so.period % LINK_STATE_EVERY == 0);
+				answers += answer;
+			}
+			povodok_link_period_end(&t, LINK_NOISE_UNKNOWN, &po);
+			if (po.train) {
+				CHECK(po.train == LINK_TRAIN_CHECK && t.period % LINK_STATE_EVERY != 0 &&
+				      po.train_period % LINK_STATE_EVERY == 1 && po.train_period > t.period);
+				checks += po.train_period != named;
+				named = po.train_period;
+				trains++;
+			}
+			CHECK(!po.check || (po.listen_channel == STRELKA_SEARCH_CHANNEL && !po.train));
+		}
+		CHECK(checks == 2 && trains == 2 * per_train && answers == 2 * LINK_CHECK_ANSWERS);
+
+		povodok_link_downloads(&t, true);            /* a phone joined: the set woken */
+		named = 0;
+		for (unsigned i = 0; i < LINK_TRAIN_PERIODS + 2 * LINK_STATE_EVERY; i++) {
+			povodok_link_period_begin(&t, &so);
+			povodok_link_period_end(&t, LINK_NOISE_UNKNOWN, &po);
+			if (po.train) {
+				CHECK(po.train == LINK_TRAIN_START && po.train_channel == 7 &&
+				      po.train_period % LINK_STATE_EVERY == 0 &&
+				      t.period % LINK_STATE_EVERY != 0 &&
+				      (named == 0 || named == po.train_period));
+				named = po.train_period;
+				starts++;
+			}
+			CHECK(!po.check);
+		}
+		CHECK(starts == per_train && t.set_awake && !t.start_asked &&
+		      t.train == LINK_TRAIN_NONE);
+		while (t.period % LINK_STATE_EVERY != 0) {
+			povodok_link_period_begin(&t, &so);
+			povodok_link_period_end(&t, LINK_NOISE_UNKNOWN, &po);
+		}
+		povodok_link_period_begin(&t, &so);
+		CHECK(so.send && S0_LOW(so.s0) != 0);        /* awake: the items asked */
+		povodok_link_period_end(&t, LINK_NOISE_UNKNOWN, &po);
+
+		povodok_link_record(&t, true);               /* recording: every unit awake */
+		povodok_link_wake(&t);
+		for (unsigned i = 0; i < LINK_TRAIN_PERIODS + LINK_STATE_EVERY; i++) {
+			povodok_link_period_begin(&t, &so);
+			povodok_link_period_end(&t, LINK_NOISE_UNKNOWN, &po);
+			CHECK(!po.train && !t.start_asked);
+		}
+		povodok_link_record(&t, false);
+		povodok_link_live(&t, S0_QUAT_50);           /* a session with the live view */
+		povodok_link_wake(&t);
+		starts = 0;
+		for (unsigned i = 0; i < LINK_TRAIN_PERIODS + 2 * LINK_STATE_EVERY; i++) {
+			povodok_link_period_begin(&t, &so);
+			povodok_link_period_end(&t, LINK_NOISE_UNKNOWN, &po);
+			starts += po.train == LINK_TRAIN_START;
+		}
+		CHECK(starts == per_train && !t.start_asked);
+
+		povodok_link_live(&t, S0_LIVE_OFF);
+		povodok_link_downloads(&t, false);
+		for (unsigned i = 0; t.set_awake; i++) {
+			povodok_link_period_begin(&t, &so);
+			povodok_link_period_end(&t, LINK_NOISE_UNKNOWN, &po);
+			CHECK(!po.train && i <= LINK_AWAKE_PERIODS);
+		}
+		for (unsigned i = 0; po.train != LINK_TRAIN_CHECK; i++) {
+			povodok_link_period_begin(&t, &so);
+			povodok_link_period_end(&t, LINK_NOISE_UNKNOWN, &po);
+			CHECK(i <= LINK_CHECK_EVERY + LINK_STATE_EVERY);   /* the train begun at a state's */
+		}
+		povodok_link_downloads(&t, true);
+		povodok_link_period_begin(&t, &so);
+		povodok_link_period_end(&t, LINK_NOISE_UNKNOWN, &po);
+		CHECK(t.set_awake && t.train == LINK_TRAIN_START && po.train != LINK_TRAIN_CHECK);
+	}
+	OK("asleep a CHECK every five minutes and item 0; woken a START, then the items; none recording");
+
 	/* the search: CALLs with the attempt, on the search's channel, the attempt up each round;
 	 * the HEREs found once each; no takeover while searching */
 	{
@@ -651,6 +746,9 @@ int main(void)
 			two(p, s, o);                  /* at rest: the SYNCs once a second */
 		}
 		CHECK(p[0].first && !p[1].first && s[0].send && s[1].send);
+		while (p[0].train || p[0].start_asked) {
+			two(p, s, o);                  /* the set woken by its START first */
+		}
 		while (!o[0].esb) {
 			povodok_link_awake(&p[0], true);
 			two(p, s, o);

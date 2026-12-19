@@ -140,6 +140,32 @@ size_t frame_here(struct strelka_packet *p, uint64_t chip, uint32_t period)
 	return head(p, WHO(WHO_BELKA, 0), S0(S0_HERE, 0), period, 0, HERE_BODY_BYTES);
 }
 
+size_t frame_train(struct strelka_packet *p, uint8_t povodok, bool start, uint32_t period,
+		   uint8_t channel, const uint8_t sig[SYNC_BODY_BYTES])
+{
+	memcpy(p->body, sig, SYNC_BODY_BYTES);
+	memset(p->body + SYNC_BODY_BYTES, 0, TRAIN_BODY_BYTES - SYNC_BODY_BYTES);
+	return head(p, WHO_SYNC(povodok, 0), S0(start ? S0_START : S0_CHECK, 0), period,
+		    start ? (uint16_t)(channel & 0x3Fu) : 0, TRAIN_BODY_BYTES);
+}
+
+void frame_train_time(struct strelka_packet *p, uint32_t us)
+{
+	for (unsigned i = 0; i < 4; i++) {
+		p->body[SYNC_BODY_BYTES + i] = (uint8_t)(us >> (8 * i));
+	}
+}
+
+uint32_t frame_train_us(const struct frame *f)
+{
+	uint32_t us = 0;
+
+	for (int i = 3; i >= 0; i--) {
+		us = us << 8 | f->body[SYNC_BODY_BYTES + i];
+	}
+	return us;
+}
+
 static void sync_nonce(uint8_t nonce[NONCE_BYTES], const struct strelka_packet *p,
 		       uint32_t address)
 {
@@ -198,7 +224,8 @@ bool frame_read(const struct strelka_packet *p, size_t ram_len, struct frame *f)
 		f->number = WHO_POVODOK_NUMBER(p->who);
 		f->flight = WHO_FLIGHT(p->who);
 		f->root = f->number;
-		if (f->flight != 0 && (high == S0_CALL || high == S0_MISS || high == S0_PASS)) {
+		if (f->flight != 0 && (high == S0_CALL || high == S0_MISS || high == S0_PASS ||
+				       high == S0_START || high == S0_CHECK)) {
 			return false;            /* the flight is the SYNC's alone */
 		}
 		switch (high) {
@@ -213,6 +240,11 @@ bool frame_read(const struct strelka_packet *p, size_t ram_len, struct frame *f)
 		case S0_PASS:
 			f->kind = FRAME_PASS;
 			return true;             /* its items are read one by one */
+		case S0_START:
+		case S0_CHECK:
+			f->kind = high == S0_START ? FRAME_START : FRAME_CHECK;
+			want = TRAIN_BODY_BYTES;
+			break;
 		default:
 			if (!live_session_code_ok(high)) {   /* a SYNC carries the session's */
 				return false;

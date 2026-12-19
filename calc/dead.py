@@ -62,6 +62,11 @@ DEAD = (
     (r"LP302024|Li-poly or LiFePO4", "Kryska's cell Li-poly perhaps, now LiFePO4 as the Belka's"),
     (r"Semjorka[^.|\n]{0,40}\bboards?\b|\bboards?\b[^.|\n]{0,20}\[?Semjork",
      "Semjorka as the board, now Materinka; Semjorka the set's case"),
+    (r"\b(Belkas?|units?) aside\b|`kinds`|session's units chosen",
+     "the session's units chosen at its start, the others aside; now every unit in the session, "
+     "the units chosen afterwards in the curves"),
+    (r"crystal (is )?held asleep|asleep keeping the set's time",
+     "a Belka asleep keeping the set's time, now idle; asleep the time let go, woken by a START"),
 )
 
 ALLOWED = (

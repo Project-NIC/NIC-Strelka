@@ -73,7 +73,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get measChoose => 'Units: choose by a touch';
+  String get measUnits => 'Units: every one in the session, chosen afterwards in the curves';
 
   @override
   String get measNote => 'Note: the place, the animal, what happened';
@@ -82,8 +82,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get measNone => 'No unit of the set heard yet.';
 
   @override
-  String measChosen(int chosen, int all) {
-    return 'Chosen $chosen of $all';
+  String measCalibrated(int n, int all) {
+    return 'Calibrated $n of $all';
   }
 
   @override
@@ -124,7 +124,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String measInStep(int n, int all) {
-    return 'Synchro: $n of $all chosen in step';
+    return 'Synchro: $n of $all in step';
   }
 
   @override
@@ -187,6 +187,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setLost => 'The connection to Povodok is lost';
+
+  @override
+  String get setAwake => 'the phone\'s screen while joined';
+
+  @override
+  String get awakeOn => 'kept on';
+
+  @override
+  String get awakeOff => 'may go off';
+
+  @override
+  String get setAwakeNote =>
+      'With the screen off the phone falls silent: Povodok lets it go after 3 s, then join again.';
 
   @override
   String get setPower => 'the radio\'s power';

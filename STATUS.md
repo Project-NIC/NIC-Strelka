@@ -59,8 +59,7 @@ kinds of source, and each page says which:
 
 - **the schematic**, to be drawn from [`BOARD.md`](BOARD.md); the board is not drawn, and is drawn
   for 0.9 alone, once the kit and the makers have answered,
-- **Povodok's ports**, one a Belka, 64 at once: kept, or opened on demand, as the kit's memory
-  says; and the MIC's cost a fragment, measured on the kit, lowering the download's pace if it
+- **the MIC's cost a fragment** over ESB, measured on the kit, lowering the download's pace if it
   tells,
 - **Kryska's contact**, the Belka's pair for now: a smaller magnetic pair of four contacts — VBUS,
   D+, D−, GND — its magnets' poles opposite so it mates one way alone, its drawing asked of a
@@ -72,10 +71,10 @@ kinds of source, and each page says which:
 - **the firmware's code:** the protocol's and the record's code, the inside link's logic on both
   sides and SMP with Strelka's group 64 are written and checked on the host, the link against a
   simulated set of 32 Belkas and 4 Povodoks; the Belka, Kryska and Povodok build against the SDK
-  with MCUboot ([`firmware/README.md`](firmware/README.md)); SMP over ESB and the taking over the
-  radio are written, checked on the host and built, waiting for the link; the radio under the link
-  and the states of power are not written, and nothing has run on hardware; the sensor's switch
-  and the card's late set-up are built, the FLPR's wait for the sensor's supply written, not
+  with MCUboot ([`firmware/README.md`](firmware/README.md)); the link on the radio is written and
+  built, SMP over ESB and the taking over the radio with it, checked on the host; the states of
+  power are not written, and nothing has run on hardware; the sensor's switch and the card's late
+  set-up are built, the FLPR's wait for the sensor's supply written, not
   built; the LSM6DSV16X's reading is written beside the ICMs', its ODR-triggered mode by ST's
   AN5763, its axes the ICM's on the shared land by both sheets; every sensor on its own clock at its
   fastest, its samples filtered onto the set's grid by their stamps — bins, then a windowed sinc for
@@ -92,10 +91,10 @@ kinds of source, and each page says which:
   sensor read by the FLPR, its program merged into the Belka's image and signed as one, the main
   core's reading kept as the fallback; a Belka's disk read-only on the cable while it is in a set,
   opened by the application's word with the password given again, by a patch to Zephyr's disk class;
-  ESB's turns with the frame by Nordic's way, `esb_init()` and `esb_disable()` every period, the
-  Belka's MPSL never started, and Povodok's released by `bt_disable()`, the clock's DPPI channels
-  through `nrfx_gppi` — in the code and built, the turns themselves in `shared/link.h` as its shape,
-  not yet as code; the PMIC through the SDK's drivers — the charge, ship mode as the off, the
+  ESB's turns with the frame by Nordic's way, `esb_init()` as the set is given over to ESB and
+  `esb_disable()` as the SYNCs return, the Belka's MPSL never started, and Povodok's released by
+  `bt_disable()`, every send and receive started by TIMER22 through the DPPI — in the code and
+  built; the PMIC through the SDK's drivers — the charge, ship mode as the off, the
   cable's wake and idle, magnet A on its SHPHLD, the light on its LEDs, Nordic's fuel gauge with the
   SDK sample's cell model — built,
 - **on the development kits and the first boards:** ESB on the nRF54LM20A as the primary transmitter

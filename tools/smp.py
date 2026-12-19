@@ -1,19 +1,22 @@
 """SMP over TCP as Strelka speaks it (COMMANDS.md): the header of 8 B, big-endian, then a CBOR
-map; the frames on a connection one after another; the lock first on every connection. A client
+map; the frames on a connection one after another; the lock first on the connection. A client
 for the application's side and for the tests, and what the Povodok simulator shares with it.
 
     import smp
     with smp.Client("192.168.7.1", 1337, password="strelka1") as c:   # the lock passed
         print(c.read(smp.GROUP_STRELKA, smp.INFO))
         c.write(smp.GROUP_STRELKA, smp.RECORD, {"run": True})
-        belka = smp.Client("192.168.7.1", 1337 + 3, password="strelka1")  # the Belka numbered 3
+        print(c.read(smp.GROUP_STRELKA, smp.INFO, unit=3))           # unit 3, by 64/27
 
-The lock agrees a secret by X25519 on every connection (the cryptography library does it) and
-answers the nonce with an HMAC over the nonce and the secret. An answer is the CBOR map; a Zephyr code comes back as SmpError(rc), a group's own as
-SmpError(rc, group). Standard codes (mgmt_defines.h): 0 all well, 1 unknown, 2 no memory, 3 a bad
-value, 4 a timeout, 5 not found, 6 a bad state, 7 too large, 8 unsupported, 9 corrupt, 10 busy,
-11 access denied, 12 and 13 a version too old or too new. Strelka's group 64: 1 the bridged
-target out of reach.
+Povodok takes one phone at a time and lets it go after 3 s without a frame (PHONE.md, The link): a
+client that is left waiting reads 64/14 now and then. The lock agrees a secret by X25519 (the
+cryptography library does it) and answers the nonce with an HMAC over the nonce and the secret. A
+request given a unit's number goes in 64/27 with that number, and her answer is taken out of 64/27's
+(COMMANDS.md, A unit through Povodok). An answer is the CBOR map; a Zephyr code comes back as
+SmpError(rc), a group's own as SmpError(rc, group). Standard codes (mgmt_defines.h): 0 all well, 1
+unknown, 2 no memory, 3 a bad value, 4 a timeout, 5 not found, 6 a bad state, 7 too large, 8
+unsupported, 9 corrupt, 10 busy, 11 access denied, 12 and 13 a version too old or too new. Strelka's
+group 64: 1 the bridged target out of reach.
 """
 
 import hashlib
@@ -21,21 +24,24 @@ import hmac
 import os
 import socket
 import struct
+import time
 
 import cbor2
 
 HEADER = struct.Struct(">BBHHBB")
 VERSION = 1
 FRAME_MAX = 2048
+UNIT_FRAME_MAX = FRAME_MAX + 24           # 64/27's, a unit's frame whole inside it
 
 OP_READ, OP_READ_RSP, OP_WRITE, OP_WRITE_RSP = 0, 1, 2, 3
 GROUP_OS, GROUP_IMG, GROUP_FS, GROUP_STRELKA = 0, 1, 8, 64
 PORT = 1337
+QUIET_S = 3                                  # Povodok lets a phone this long silent go
 
 # Strelka's group, 64
 (INFO, SESSION, SESSIONS, CAL, BLINK, CARD, OFF, FORGET, KEY, JOIN, RECORD, LIVE, SEARCH, TAKE,
  SET, DROP, AUTH, PASSWORD, TABLE, GIVE, WORK, FETCH, CALIBRATE, DIAG, MOVE, SETTINGS,
- BOOT) = range(27)
+ BOOT, UNIT) = range(28)
 FETCH_PORT = PORT + 64                    # a download's frames out, 64/21 (COMMANDS.md)
 
 # the codes
@@ -110,12 +116,14 @@ class Stream:
 
     def feed(self, data):
         """The whole frames arrived so far, header included; a header saying more than
-        FRAME_MAX raises ValueError and the connection is to be closed."""
+        FRAME_MAX — UNIT_FRAME_MAX for 64/27 — raises ValueError and the connection is to be
+        closed."""
         self.buf += data
         frames = []
         while len(self.buf) >= 8:
-            length = HEADER.unpack(self.buf[:8])[2]
-            if 8 + length > FRAME_MAX:
+            _, _, length, group, _, cmd = HEADER.unpack(self.buf[:8])
+            cap = UNIT_FRAME_MAX if group == GROUP_STRELKA and cmd == UNIT else FRAME_MAX
+            if 8 + length > cap:
                 raise ValueError("a frame of %d B" % (8 + length))
             if len(self.buf) < 8 + length:
                 break
@@ -125,15 +133,30 @@ class Stream:
 
 
 class Client:
-    """One connection: the lock passed in __init__ when a password is given."""
+    """One connection, Povodok's one phone: the lock passed in __init__ when a password is given,
+    tried again for [wait] s while Povodok still holds its place for a phone gone (PHONE.md,
+    The link)."""
 
-    def __init__(self, host, port=PORT, password=None, timeout=5.0, pinned=None):
-        self.sock = socket.create_connection((host, port), timeout=timeout)
-        self.stream = Stream()
-        self.seq = 0
-        self.unit_key = None
-        if password is not None:
-            self.unlock(password, pinned)
+    def __init__(self, host, port=PORT, password=None, timeout=5.0, pinned=None,
+                 wait=QUIET_S + 1.0):
+        until = time.monotonic() + wait
+        while True:
+            self.sock = socket.create_connection((host, port), timeout=timeout)
+            self.stream = Stream()
+            self.seq = 0
+            self.unit_key = None
+            try:
+                if password is not None:
+                    self.unlock(password, pinned)
+                return
+            except ConnectionError:
+                self.sock.close()
+                if time.monotonic() >= until:
+                    raise
+                time.sleep(0.2)                  # refused: the place not free yet
+            except BaseException:
+                self.sock.close()
+                raise
 
     def close(self):
         self.sock.close()
@@ -144,8 +167,8 @@ class Client:
     def __exit__(self, *exc):
         self.close()
 
-    def request(self, op, group, cmd, body=None, version=VERSION):
-        """One request, its answer's map back, an error raised."""
+    def exchange(self, op, group, cmd, body=None, version=VERSION):
+        """One request to Povodok itself, the answer's frame whole back."""
         seq = self.seq
         self.seq = (self.seq + 1) & 0xFF
         self.sock.sendall(frame(op, group, seq, cmd, body, version))
@@ -154,16 +177,29 @@ class Client:
             if not data:
                 raise ConnectionError("the connection closed")
             for got in self.stream.feed(data):
-                r_op, _, _, length, r_group, r_seq, r_cmd = parse_header(got)
+                r_op, _, _, _, r_group, r_seq, r_cmd = parse_header(got)
                 if r_seq != seq or r_group != group or r_cmd != cmd or r_op != op + 1:
                     continue
-                return answer_body(cbor2.loads(got[8:8 + length]) if length else {})
+                return got
 
-    def read(self, group, cmd, body=None):
-        return self.request(OP_READ, group, cmd, body)
+    def request(self, op, group, cmd, body=None, version=VERSION, unit=0):
+        """One request, its answer's map back, an error raised: to Povodok, or with [unit] to
+        the unit of that number in 64/27."""
+        if unit:
+            inner = frame(op, group, self.seq, cmd, body, version)
+            got = self.exchange(OP_WRITE, GROUP_STRELKA, UNIT, {"n": unit, "f": inner})
+            length = parse_header(got)[3]
+            got = answer_body(cbor2.loads(got[8:8 + length]) if length else {})["f"]
+        else:
+            got = self.exchange(op, group, cmd, body, version)
+        length = parse_header(got)[3]
+        return answer_body(cbor2.loads(got[8:8 + length]) if length else {})
 
-    def write(self, group, cmd, body=None):
-        return self.request(OP_WRITE, group, cmd, body)
+    def read(self, group, cmd, body=None, unit=0):
+        return self.request(OP_READ, group, cmd, body, unit=unit)
+
+    def write(self, group, cmd, body=None, unit=0):
+        return self.request(OP_WRITE, group, cmd, body, unit=unit)
 
     def unlock(self, password, pinned=None):
         """64/16: the nonce read, the MAC written. With [pinned], the unit's own key the
@@ -171,29 +207,29 @@ class Client:
         The key met is left in `unit_key`."""
         if isinstance(password, str):
             password = password.encode("utf-8")
-        challenge = self.read(GROUP_STRELKA, AUTH)
+        challenge = self.request(OP_READ, GROUP_STRELKA, AUTH)
         self.unit_key = challenge["pub"]
         if pinned is not None and challenge["pub"] != pinned:
             raise ValueError("another key than the one pinned: not the Povodok joined before")
         pub, secret = agree(challenge["pub"])
-        self.write(GROUP_STRELKA, AUTH, {"pub": pub, "mac": mac_for(password, challenge["nonce"],
-                                                                     secret)})
+        self.request(OP_WRITE, GROUP_STRELKA, AUTH,
+                     {"pub": pub, "mac": mac_for(password, challenge["nonce"], secret)})
 
-    def afresh(self, password, cmd, body=None):
+    def afresh(self, password, cmd, body=None, unit=0):
         """64/5 or 64/7: the lock written again just before, the password asked again
         (COMMANDS.md, The lock)."""
         self.unlock(password)
-        return self.write(GROUP_STRELKA, cmd, body)
+        return self.write(GROUP_STRELKA, cmd, body, unit=unit)
 
     def change_password(self, old, new):
         """64/17: the old proved by a fresh nonce's MAC, the new one's SHA-256 set."""
         old = old.encode("utf-8") if isinstance(old, str) else old
         new = new.encode("utf-8") if isinstance(new, str) else new
-        challenge = self.read(GROUP_STRELKA, AUTH)
+        challenge = self.request(OP_READ, GROUP_STRELKA, AUTH)
         pub, secret = agree(challenge["pub"])
-        self.write(GROUP_STRELKA, PASSWORD, {"pub": pub,
-                                             "mac": mac_for(old, challenge["nonce"], secret),
-                                             "new": hashlib.sha256(new).digest()})
+        self.request(OP_WRITE, GROUP_STRELKA, PASSWORD,
+                     {"pub": pub, "mac": mac_for(old, challenge["nonce"], secret),
+                      "new": hashlib.sha256(new).digest()})
 
     def give(self, password, n, address, channel, key, label=0):
         """64/19: the set given to a Povodok — its number 0–3, the set's address u32, channel and
@@ -201,24 +237,24 @@ class Client:
         own, the key sealed by AES-CCM with the first 16 B of the agreed secret (COMMANDS.md)."""
         from cryptography.hazmat.primitives.ciphers.aead import AESCCM
         password = password.encode("utf-8") if isinstance(password, str) else password
-        challenge = self.read(GROUP_STRELKA, AUTH)
+        challenge = self.request(OP_READ, GROUP_STRELKA, AUTH)
         pub, secret = agree(challenge["pub"])
         nonce = os.urandom(13)
         sealed = AESCCM(secret[:16], tag_length=4).encrypt(nonce, key, None)
-        return self.write(GROUP_STRELKA, GIVE, {
+        return self.request(OP_WRITE, GROUP_STRELKA, GIVE, {
             "pub": pub, "mac": mac_for(password, challenge["nonce"], secret), "n": n,
             "addr": address.to_bytes(4, "little"), "ch": channel, "key": sealed[:16],
             "nonce": nonce, "mic": sealed[16:], **({"label": label} if label else {})})
 
-    def download(self, name, start=0):
+    def download(self, name, start=0, unit=0):
         """8/0: a file from byte `start` on, the whole from 0, as Zephyr's file group gives it; a
         download broken off goes on from the byte it had, the length then from 8/1, since 8/0
         says it at offset 0 alone (APP.md, COMMANDS.md)."""
         off, data, length = start, bytearray(), None
         if start:
-            length = self.read(GROUP_FS, 1, {"name": name})["len"]
+            length = self.read(GROUP_FS, 1, {"name": name}, unit=unit)["len"]
         while length is None or off < length:
-            rsp = self.read(GROUP_FS, 0, {"name": name, "off": off})
+            rsp = self.read(GROUP_FS, 0, {"name": name, "off": off}, unit=unit)
             if off == 0:
                 length = rsp["len"]
             data += rsp["data"]

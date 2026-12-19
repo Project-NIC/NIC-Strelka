@@ -1,8 +1,8 @@
 /* NIC-Strelka — what Povodok asks of its Belkas over ESB, and where their answers go (COMMANDS.md,
- * A Belka through Povodok, The frame over ESB, 64/13 and 64/21; PRINCIPLE.md, The download), above
- * smp_esb.h, which carries one request to a Belka and her answer back. A frame from a Belka's port
- * is queued as it comes, with the port's token (smp_esb_povodok_queue); besides those, Povodok
- * keeps one request of its own in the queue at a time, in this order:
+ * A unit through Povodok, The frame over ESB, 64/13 and 64/21; PRINCIPLE.md, The download), above
+ * smp_esb.h, which carries one request to a Belka and her answer back. A Belka's frame from
+ * 64/27 is queued as it comes, with its connection's token (smp_esb_povodok_queue); besides
+ * those, Povodok keeps one request of its own in the queue at a time, in this order:
  * 1. the set's table, 64/18, piece by piece, to every Belka taken that has not had it whole;
  * 2. the session, 64/1, with the period of `t`, to every Belka taken that has not answered it, her
  *    code kept for 64/14's `rc`;
@@ -23,8 +23,8 @@
 #include "smp_esb.h"
 #include "strelka_mgmt.h"
 
-/* the tokens of Povodok's own requests, her number in the low bits; a port's have the top four
- * bits clear (smp_tcp.c) */
+/* the tokens of Povodok's own requests, her number in the low bits; a connection's have the top
+ * four bits clear (smp_tcp.c) */
 #define SMP_ROUND_TABLE   0x40000000u
 #define SMP_ROUND_SESSION 0x20000000u
 #define SMP_ROUND_INFO    0x10000000u
@@ -33,7 +33,7 @@
 #define SMP_ROUND_B (STRELKA_BELKAS_MAX + 1)
 
 struct smp_round_cb {
-	/* the answer to a frame from her port, to the connection its token names (smp_tcp.h) */
+	/* the answer to her frame from 64/27, to the connection its token names (smp_tcp.h) */
 	void (*bridged)(void *ctx, uint8_t belka, uint32_t token, const uint8_t *frame,
 			size_t len);
 	/* port 1401: her answer as she sent it; `len` 0, she is done without her file whole;

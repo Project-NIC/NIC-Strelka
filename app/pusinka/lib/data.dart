@@ -99,9 +99,9 @@ SessionState sessionState(SessionOnSet s, RecordHead? head, Set<String> onPhone)
 }
 
 class DataScreen extends StatefulWidget {
-  const DataScreen({super.key, required this.host, required this.password, required this.client});
+  const DataScreen({super.key, required this.host, required this.client});
 
-  final String host, password;
+  final String host;
   final SmpClient client;
 
   @override
@@ -144,13 +144,13 @@ class _DataScreenState extends State<DataScreen> {
         for (final b in set['belkas'] as List<Object?>? ?? const [])
           (b as Map<Object?, Object?>)['n'] as int
       ]..sort();
-      final sessions = await sessionsOnSet(widget.host, widget.password, belkas);
+      final sessions = await sessionsOnSet(widget.client, belkas);
       if (!mounted) return;
       setState(() => _sessions = sessions);
       for (final s in sessions) {
         RecordHead? head;
         try {
-          head = await sessionHead(widget.host, widget.password, s.belkas.first, s.s);
+          head = await sessionHead(widget.client, s.belkas.first, s.s);
         } on Exception {
           head = null;
         }
@@ -200,7 +200,7 @@ class _DataScreenState extends State<DataScreen> {
     );
     if (ok != true || !mounted) return;
     await Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => DownloadScreen(host: widget.host, password: widget.password, session: s)));
+        builder: (_) => DownloadScreen(client: widget.client, host: widget.host, session: s)));
     await _loadFiles();
   }
 

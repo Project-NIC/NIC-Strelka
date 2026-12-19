@@ -4,6 +4,7 @@
 #include <zephyr/kernel.h>
 #include <zephyr/devicetree.h>
 #include <zephyr/device.h>
+#include <zephyr/drivers/gpio.h>
 #include <zephyr/fs/fs.h>
 #include <zephyr/storage/disk_access.h>
 #include <zephyr/sys/byteorder.h>
@@ -27,6 +28,14 @@ LOG_MODULE_REGISTER(card, LOG_LEVEL_INF);
 #define FILE_CAP    ((uint64_t)REC_PART_BYTES)  /* a file under 2 GiB, Zephyr's off_t being 32
 						 * bits: the record goes on in the next part
 						 * (FIRMWARE.md, The record) */
+
+#define CARD_START_MS 3                    /* U6's start, 1.15 ms at the most, and the card's 1 ms
+					    * after it (BOARD.md, J3) */
+#define CARD_OFF_MS   10                   /* the card kept off, its capacitance unknown */
+/* the card's supply, U6's EN, and SPIM20's CS, the card's own (FIRMWARE.md, The pins) */
+static const struct gpio_dt_spec card_en = GPIO_DT_SPEC_GET(DT_PATH(zephyr_user), card_en_gpios);
+static const struct gpio_dt_spec card_cs =
+	GPIO_DT_SPEC_GET_BY_IDX(DT_NODELABEL(spi20), cs_gpios, 0);
 
 static FATFS fat_fs;
 static struct fs_mount_t mnt = {
@@ -100,12 +109,68 @@ int card_unmount(void)
 		return file_open ? -EBUSY : 0;
 	}
 	fs_unmount(&mnt);
-	/* FatFs's unmount lets the disk go, which the SD stack takes as its power-off and marks
-	 * it uninitialised — and the USB disk class answers "not ready" for a disk in that state;
-	 * so it is brought up again at once, identified and powered, for the host to have it */
+	/* FatFs's unmount lets the disk go, which the SD stack takes as its power-off — the supply
+	 * left on, its EN this file's — and marks it uninitialised; the USB disk class answers "not
+	 * ready" for a disk in that state, so it is identified again at once, for the host */
 	(void)disk_access_ioctl(DISK, DISK_IOCTL_CTRL_INIT, NULL);
 	mounted = false;
 	return 0;
+}
+
+static bool asleep;
+static int64_t off_at;
+
+int card_sleep(void)
+{
+	int rc;
+
+	if (asleep || !present) {
+		return 0;                /* none in the slot: left as the start left it */
+	}
+	if (file_open || closing) {
+		return -EBUSY;
+	}
+	/* the file system let go and the disk with it, the card idle and still powered (the SDK's
+	 * fat_fs.c and sd_ops.c, the stack's power-off reaching no supply) */
+	if (mounted) {
+		rc = fs_unmount(&mnt);
+		if (rc) {
+			return rc;
+		}
+		mounted = false;
+	} else {
+		(void)disk_access_ioctl(DISK, DISK_IOCTL_CTRL_DEINIT, NULL);
+	}
+	/* the lines let go before the supply goes: the driver's teardown puts CLK and DI in their
+	 * sleep state, inputs without drive (the SDK's spi_nrfx_spim_common.c, pm_suspend), CS, an
+	 * output high, let go here; then EN low (BOARD.md, J3) */
+	rc = device_deinit(DEVICE_DT_GET(DT_NODELABEL(spi20)));
+	if (rc == 0) {
+		rc = gpio_pin_configure_dt(&card_cs, GPIO_DISCONNECTED);
+	}
+	(void)gpio_pin_set_dt(&card_en, 0);
+	off_at = k_uptime_get();
+	asleep = true;
+	return rc;
+}
+
+int card_wake(void)
+{
+	if (!asleep) {
+		return 0;
+	}
+	asleep = false;
+	/* kept off 10 ms at the least, its own capacitance unknown; then as at the start: the
+	 * supply, its start waited, SPIM20 and CS, the stack's 74 clocks and CMD0 (BOARD.md, J3) */
+	int64_t off_ms = k_uptime_get() - off_at;
+
+	if (off_ms < CARD_OFF_MS) {
+		k_msleep((int32_t)(CARD_OFF_MS - off_ms));
+	}
+	(void)gpio_pin_set_dt(&card_en, 1);
+	k_msleep(CARD_START_MS);
+	(void)device_init(DEVICE_DT_GET(DT_NODELABEL(spi20)));   /* CS an output high again */
+	return disk_access_ioctl(DISK, DISK_IOCTL_CTRL_INIT, NULL);
 }
 
 bool card_mounted(void)
@@ -251,9 +316,12 @@ int card_init(void)
 {
 	int rc;
 
-	/* SPIM20, the slot and the disk set up now, in this order, their init deferred in the
-	 * devicetree: until now CS was let go, not held high into a card not yet powered
-	 * (FIRMWARE.md, The pins) */
+	/* the card's supply first, U6's EN, and its start waited: U6's 1.15 ms at the most and
+	 * the card's 1 ms after (BOARD.md, J3); then SPIM20, the slot and the disk, in this order,
+	 * their init deferred in the devicetree: until now CS was let go, not held high into a card
+	 * not yet powered (FIRMWARE.md, The pins) */
+	(void)gpio_pin_configure_dt(&card_en, GPIO_OUTPUT_ACTIVE);
+	k_msleep(CARD_START_MS);
 	(void)device_init(DEVICE_DT_GET(DT_NODELABEL(spi20)));
 	(void)device_init(DEVICE_DT_GET(DT_NODELABEL(sdhc0)));
 	(void)device_init(DEVICE_DT_GET(DT_CHILD(DT_NODELABEL(sdhc0), mmc)));
