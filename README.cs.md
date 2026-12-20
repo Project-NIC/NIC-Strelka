@@ -15,15 +15,15 @@ a celý záznam potom.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-red.svg)](https://opensource.org/licenses/MIT)
 [![License: CERN-OHL-P v2](https://img.shields.io/badge/License-CERN--OHL--P%20v2-red.svg)](https://ohwr.org/cern_ohl_p_v2.txt)
-![Version: 0.89 — concept](https://img.shields.io/badge/version-0.89%20concept-blue.svg)
+![Version: 0.9 — concept](https://img.shields.io/badge/version-0.9%20concept-blue.svg)
 
 </div>
 
-> ⚠️ **Koncept 0.89:** návrh na papíře, desky popsané pro kreslení, každá jednotka zvlášť — Belka,
+> ⚠️ **Koncept 0.9:** návrh na papíře, desky popsané pro kreslení, každá jednotka zvlášť — Belka,
 > [Kryska](kryska/README.md), malá Belka, a Povodok — firmware sestavený proti SDK pro každou,
 > střídání ESB podle Nordicu, základ aplikace ve Flutteru se šesti menu, kalibraci počítá Belka
 > sama, záznam ve formátu MUF z NIC-SDK a deník startů v každé jednotce; na hardwaru zatím nic
-> neběželo. Nakreslené desky přijdou s verzí 0.9.
+> neběželo; čeká na desky, na kterých poběží. Nakreslené desky přijdou po verzi 0.9.
 
 > ⚠️ **Rádiová pravidla — přečtěte si je před zapnutím.** Strelka vysílá na 2,4 GHz a Povodok na
 > Wi-Fi 5 GHz jako klient: přístupový bod, ke kterému se připojí, nastavte na svou zemi a na 5 GHz.
@@ -188,7 +188,7 @@ Stránky jsou anglicky.
 ## Co je otevřené
 
 Co je uzavřené, co otevřené a co řekne až postavený kus, je v [`STATUS.md`](STATUS.md). Nakreslené
-desky přijdou s verzí 0.9.
+desky přijdou po verzi 0.9.
 
 Software pod licencí MIT, viz [LICENSE](LICENSE); návrh hardwaru, stránky a obrázky pod CERN-OHL-P
 v2, viz [LICENSE-HW](LICENSE-HW).

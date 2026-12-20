@@ -6,6 +6,7 @@
  */
 
 #include <zephyr/dt-bindings/gpio/nordic-nrf-gpio.h>
+#include "../partitions.dtsi"
 
 / {
 	chosen {
@@ -22,10 +23,13 @@
 	/* the board's own pins: magnet B's Hall switch, read by shared/magnet.c, low with the
 	 * magnet there, the processor's pull-up on it; magnet A and the light are the PMIC's. The
 	 * card's supply, U6's EN, switched by belka/src/card.c, not by the SD stack, which lets no
-	 * line go before its power-off: the card's lines let go first (BOARD.md, J3) */
+	 * line go before its power-off: the card's lines let go first (BOARD.md, J3). The board's
+	 * code on P1.04 and P1.05, each tied by 1 kΩ to the rail or to ground, read by
+	 * belka/src/board.c (BOARD.md, The board's code) */
 	zephyr,user {
 		magnet-b-gpios = <&gpio0 2 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
 		card-en-gpios = <&gpio3 6 GPIO_ACTIVE_HIGH>;
+		board-code-gpios = <&gpio1 4 GPIO_ACTIVE_HIGH>, <&gpio1 5 GPIO_ACTIVE_HIGH>;
 	};
 };
 
@@ -135,11 +139,13 @@
 		host-int-gpios = <&gpio0 0 GPIO_ACTIVE_HIGH>;
 		pmic-int-pin = <0>;
 
-		/* the LiFePO4 cell, LTOPOW's LFP103042: 3.50 V at 300 mA; the USB input 500 mA */
+		/* the LiFePO4 cell to 3.50 V, at 32 mA, the nPM1300's least, Kryska's; the firmware
+		 * sets 300 mA on the Belka's board, its LTOPOW LFP103042, once it has read the board's
+		 * code (FIRMWARE.md, The PMIC); the USB input 500 mA */
 		pmic_charger: charger {
 			compatible = "nordic,npm1300-charger";
 			term-microvolt = <3500000>;
-			current-microamp = <300000>;
+			current-microamp = <32000>;
 			dischg-limit-microamp = <1000000>;
 			vbus-limit-microamp = <500000>;
 			thermistor-ohms = <10000>;

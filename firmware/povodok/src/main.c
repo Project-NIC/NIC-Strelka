@@ -15,7 +15,6 @@
 #include <errno.h>
 #include <stdio.h>
 #include <string.h>
-#include <zephyr/dfu/mcuboot.h>
 #include <zephyr/kernel.h>
 #include <zephyr/drivers/hwinfo.h>
 #include <zephyr/drivers/watchdog.h>
@@ -657,12 +656,8 @@ int main(void)
 	rc = wdt_ch < 0 ? wdt_ch : wdt_setup(wdt, WDT_OPT_PAUSE_HALTED_BY_DBG);
 	power_watchdog_taken();          /* fed by the loop from here; until now by power.c */
 	boot_step(BOOT_P_WATCHDOG, rc);  /* the start's record whole, written */
-	/* a new image runs as a test until it confirms itself: the start whole and the watchdog
-	 * running, it is kept; one that hangs before is taken back by MCUboot at the next reset
-	 * (FIRMWARE.md, The firmware's own updates) */
-	if (!boot_is_img_confirmed()) {
-		boot_write_img_confirmed();
-	}
+	/* no test to confirm: Povodok has one image slot, a new image comes over the cable into
+	 * MCUboot's serial recovery (FIRMWARE.md, The firmware's own updates) */
 
 	/* Povodok on its cable starts as by magnet A and runs on; off the cable it goes off 5 min
 	 * after the cable left, unless the cable has come back — in its service mode with no phone

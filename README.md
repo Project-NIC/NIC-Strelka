@@ -15,15 +15,16 @@ vet's phone wherever the radio reaches, and the whole record afterwards.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-red.svg)](https://opensource.org/licenses/MIT)
 [![License: CERN-OHL-P v2](https://img.shields.io/badge/License-CERN--OHL--P%20v2-red.svg)](https://ohwr.org/cern_ohl_p_v2.txt)
-![Version: 0.89 — concept](https://img.shields.io/badge/version-0.89%20concept-blue.svg)
+![Version: 0.9 — concept](https://img.shields.io/badge/version-0.9%20concept-blue.svg)
 
 </div>
 
-> ⚠️ **Concept 0.89:** a design on paper, the boards described for drawing, each unit on its own —
+> ⚠️ **Concept 0.9:** a design on paper, the boards described for drawing, each unit on its own —
 > the Belka, [Kryska](kryska/README.md), the small Belka, and Povodok — the firmware built against
 > the SDK for each, ESB's turns by Nordic's way, the application's base in Flutter with its six
 > menus, the calibration computed by the Belka itself, the record on NIC-SDK's MUF, a boot log in
-> every unit; nothing has run on hardware yet. The drawn boards come with 0.9.
+> every unit; nothing has run on hardware yet; it waits for boards to run on. The drawn boards come
+> after 0.9.
 
 > ⚠️ **The radio rules — read before switching on.** Strelka transmits on 2.4 GHz, and Povodok on 5
 > GHz Wi-Fi as a client: set the access point it joins to your country and to 5 GHz. The Czech
@@ -188,7 +189,7 @@ The pages are in English.
 ## Open
 
 What is closed, what is open and what only a built unit can tell is in [`STATUS.md`](STATUS.md).
-The drawn boards come with 0.9.
+The drawn boards come after 0.9.
 
 The software under the MIT licence, see [LICENSE](LICENSE); the hardware design, the pages and the
 pictures, under the CERN-OHL-P v2, see [LICENSE-HW](LICENSE-HW).

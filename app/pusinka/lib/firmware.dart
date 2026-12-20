@@ -1,9 +1,9 @@
 /// The firmware (APP.md, What it must do, 13; The menus, 6; the sketch
 /// app/mockups/en/settings-e-firmware.png): the signed images fetched from the public repository's
 /// folder and kept on the phone, checked; the units of the set with the version each runs, a bar
-/// and its state; all updated by SMP through Povodok one unit at a time, the Belkas first and
-/// Povodok last, which then starts again and is joined again; a unit off takes it when it is on.
-/// The screens have run on no device.
+/// and its state; the Belkas updated by SMP through Povodok one at a time, a unit off taking it
+/// when it is on; Povodok's own row says that its image comes over the cable alone, into MCUboot's
+/// serial recovery (FIRMWARE.md, The firmware's own updates). The screens have run on no device.
 library;
 
 import 'dart:async';
@@ -28,7 +28,7 @@ class FirmwareRow {
   double? progress;
 }
 
-enum RowState { waiting, taking, done, current, off, failed }
+enum RowState { waiting, taking, done, current, off, failed, cable }
 
 class FirmwareScreen extends StatefulWidget {
   const FirmwareScreen(
@@ -45,7 +45,7 @@ class FirmwareScreen extends StatefulWidget {
   final Directory? dir;
   final Uri? source;
   final Future<List<FirmwareRow>> Function()? loadRows;
-  final Future<void> Function(int? n, Uint8List image, void Function(int, int) progress)? update;
+  final Future<void> Function(int n, Uint8List image, void Function(int, int) progress)? update;
 
   @override
   State<FirmwareScreen> createState() => _FirmwareScreenState();
@@ -103,9 +103,11 @@ class _FirmwareScreenState extends State<FirmwareScreen> {
           ? RowState.off
           : _fw != null && fwOf(r.info) == _fw!.version
               ? RowState.current
-              : _state[r] == RowState.done
-                  ? RowState.done
-                  : RowState.waiting;
+              : r.n == null
+                  ? RowState.cable            // Povodok: one image slot, over the cable alone
+                  : _state[r] == RowState.done
+                      ? RowState.done
+                      : RowState.waiting;
     }
   }
 
@@ -135,15 +137,13 @@ class _FirmwareScreenState extends State<FirmwareScreen> {
   }
 
   Future<void> _give(FirmwareRow r, Uint8List image, void Function(int, int) progress) async {
-    if (widget.update != null) return widget.update!(r.n, image, progress);
-    final n = r.n;
-    await updateUnit(n == null ? widget.client! : widget.client!.toUnit(n), image,
-        onProgress: progress);
+    final n = r.n!;
+    if (widget.update != null) return widget.update!(n, image, progress);
+    await updateUnit(widget.client!.toUnit(n), image, onProgress: progress);
   }
 
-  /// Every unit not on the version, one at a time: the Belkas, then Povodok.
+  /// Every Belka not on the version, one at a time; Povodok's row is never waiting.
   Future<void> _updateAll() async {
-    final t = AppLocalizations.of(context);
     final fw = _fw;
     if (fw == null) return;
     setState(() {
@@ -169,11 +169,7 @@ class _FirmwareScreenState extends State<FirmwareScreen> {
         }
       }
     }
-    if (!mounted) return;
-    setState(() {
-      _busy = false;
-      if (_rows!.any((r) => r.n == null && _state[r] == RowState.done)) _note = t.fwPovodokAgain;
-    });
+    if (mounted) setState(() => _busy = false);
   }
 
   String _name(FirmwareRow r) => r.n == null
@@ -187,6 +183,7 @@ class _FirmwareScreenState extends State<FirmwareScreen> {
         RowState.current => t.fwCurrent,
         RowState.off => t.fwOff,
         RowState.failed => t.fwFailed,
+        RowState.cable => t.fwCable,
       };
 
   @override

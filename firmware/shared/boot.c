@@ -165,7 +165,9 @@ void boot_begin(void)
 	bootlog_new(&now, have ? last.number + 1u : 1u, (uint16_t)(rr & 0x7FFFu));
 	memcpy(now.fw, fw, sizeof(fw));
 	now.first_run = have && memcmp(last.fw, fw, sizeof(fw)) != 0;
-	now.confirmed = boot_is_img_confirmed();
+	/* one image slot (Povodok's) has no test: its image is always the one kept */
+	now.confirmed = IS_ENABLED(CONFIG_MCUBOOT_BOOTLOADER_MODE_SINGLE_APP) ||
+			boot_is_img_confirmed();
 	begun = true;
 	began_at = step_at = k_uptime_get();
 	nrf_power_gpregret_set(NRF_POWER, STEP_GPREG, STEP_MARK);

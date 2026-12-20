@@ -18,9 +18,10 @@ BM20M, the same sensor's land and an SD NAND soldered in the card's place, U3
 one module — and a LiFePO4 cell, neither sensor nor memory. **The core is the same on
 every board**: the contact and its guards, Nordic's PMIC U2 — the charger, the power path, the off
 and the measurements of the fuel gauge in one chip —, the magnets' switches, the light, the cell's
-connector and the SWD pads. The firmware is built three times from one source, Zvjozdočka taking the
-Belka's. Ugoljok, the Belka for large shocks, on the hoof, differs by its sensor (*U7*) and its
-sturdier box.
+connector and the SWD pads. The firmware is built twice from one source: one image for the Belka,
+Zvjozdočka, Ugoljok and Kryska, which it tells apart by two pins (*The board's code*), and
+Povodok's. Ugoljok, the Belka for large shocks, on the hoof, differs by its sensor (*U7*), its
+board's code and its sturdier box.
 
 The schematic is written as nets, part by part, with its values and its bill of materials;
 `board/nets.py` draws the parts and nets of each board pin by pin —
@@ -261,14 +262,16 @@ module.
 | E7 | P0.03 | SDA, U2 pin 13; R9 10 kΩ to the rail | the same | the same |
 | A5 | P0.00 | PMIC_INT, U2's GPIO0; wakes the chip from System OFF | the same | the same |
 | A6 | P0.02 | MAG_B, U9 pin 2; wakes the chip from System OFF | the same | the same |
+| F4 | P1.04 | CODE0: R26 1.0 kΩ to +3V0 or R27 1.0 kΩ to GND (*The board's code*) | CODE0: R27 to GND | open |
+| F6 | P1.05 | CODE1: R28 1.0 kΩ to +3V0 or R29 1.0 kΩ to GND | CODE1: R29 to GND | open |
 | A1, A9, B1, B7, B9, C1, D1, E1, F1, G1, H1, H8, J1, K1 | GND | each to the plane | the same | the same |
 
-Joined: 38 pads of 90 on the Belka, Zvjozdočka and Kryska, 27 on Povodok. **Left open:**
-P1.04–P1.14, unconnected on the WM02C20C, whose nRF7002 they control inside the module, and free on
-the BM20F and the BM20M; A2, which feeds the power amplifier of the BM20NE and BM20XE alone; NFC
-(C4, A8) and every other GPIO, each left as from the reset, an input with its buffer
-disconnected (PIN_CNF, reset 0x00000002, 8.9.8.10), as the datasheet asks of a pin not used as an
-input (8.9.1).
+Joined: 40 pads of 90 on the Belka, Zvjozdočka and Kryska, 27 on Povodok. **Left open:**
+P1.04–P1.14 on Povodok, unconnected on the WM02C20C, whose nRF7002 they control inside the module,
+and P1.06–P1.14 on the BM20F and the BM20M; A2, which feeds the power amplifier of the BM20NE and
+BM20XE alone; NFC (C4, A8) and every other GPIO, each left as from the reset, an input with its
+buffer disconnected (PIN_CNF, reset 0x00000002, 8.9.8.10), as the datasheet asks of a pin not
+used as an input (8.9.1).
 
 **Why the pins are where they are**: a peripheral takes its pins on one port (8.9.3); SCK and SCL
 sit on clock pins (tables 79 and 83) — P3 has two, P3.04 for the sensor's clock and P3.03 for the
@@ -285,6 +288,28 @@ the module where it can be helped; the BM20M's antenna area 3.7 mm long, past it
 Antenna and PCB Layout*). Each board's end is sized to its module: the BM20F's 15.2 mm width at its
 antenna, the BM20M's 10.0 × 14.0 mm, the WM02C20C's 24.0 mm of length.
 
+### The board's code
+
+One firmware runs on the Belka, Zvjozdočka, Ugoljok and Kryska, and tells them apart by two pins,
+P1.04 on F4, CODE0, and P1.05 on F6, CODE1, each tied by 1.0 kΩ to +3V0 or to ground. The Belka's
+board has the four pads, R26–R29, two of them fitted on each unit; Kryska's has its two to ground.
+
+| code | CODE1, P1.05 | CODE0, P1.04 | the unit | fitted | the charge |
+|---|---|---|---|---|---|
+| 0 | ground | ground | Kryska | R27, R29 | 32 mA |
+| 1 | ground | +3V0 | the Belka | R26, R29 | 300 mA |
+| 2 | +3V0 | ground | Zvjozdočka | R27, R28 | 300 mA |
+| 3 | +3V0 | +3V0 | Ugoljok | R26, R28 | 300 mA |
+
+The firmware reads each pin twice at its start, with the chip's pull-up and with its pull-down,
+12–18 kΩ (the nRF54LM20A datasheet v1.0, 11.7.1, RPU and RPD). Against either, 1.0 kΩ holds the
+pin at 0.92 or 0.08 of the rail, beyond VIH, 0.7 of it, and VIL, 0.3: a tied pin reads the same
+both times, a pin tied to nothing follows the pull, and the code is not taken. The pins are then
+left as from the reset, disconnected, and no current flows through the resistors. By the code the
+firmware sets the charge current and the kind the unit gives in 64/0
+([`FIRMWARE.md`](FIRMWARE.md), *The PMIC*); with no code it charges at 32 mA, the nPM1300's least,
+and tells Zvjozdočka by her sensor.
+
 ## The Belka
 
 The BM20F, a LiFePO4 cell, the sensor and the card; U2 the nPM1300, its bucks unused.
@@ -296,10 +321,11 @@ The BM20F, a LiFePO4 cell, the sensor and the card; U2 the nPM1300, its bucks un
 | VSYS | U2 VSYS (20), with PVDD (4), VOUT1 (1) and VOUT2 (32) | U5 IN (4) and EN (3); U6 IN (4); D3's anodes; TP1 | C5 10 µF and C6 100 nF at U2; C13 1 µF at U5's input; C16 1 µF at U6's input |
 | BAT | the cell's plus through J2 | U2 VBAT (19); U8 VCC (1); Q1's gate (1); R25 | C7 2.2 µF at U2; C9 100 nF at U8 |
 | NTC | the cell's thermistor through J2 | U2 NTC (18) | — |
-| +3V0 | U5 OUT (1) | U1 VDD (B8, C7, C8); U2 LSIN2 (30); U9 VCC (1); U2 VDDIO (12); R8, R9; the SWD pad 1 | C14 1 µF and C15 100 nF at U5; C11 100 µF and C12 100 nF at U1; C10 100 nF at U9; C8 100 nF at U2's VDDIO |
+| +3V0 | U5 OUT (1) | U1 VDD (B8, C7, C8); U2 LSIN2 (30); U9 VCC (1); U2 VDDIO (12); R8, R9; R26 and R28, where fitted; the SWD pad 1 | C14 1 µF and C15 100 nF at U5; C11 100 µF and C12 100 nF at U1; C10 100 nF at U9; C8 100 nF at U2's VDDIO |
 | +3V0_SD | U6 OUT (1), its EN (3) from P3.06 | J3 VDD (4); R12–R16; TP2 | C17 1 µF and C18 100 nF at J3 |
 | +3V0_SEN | U2 LSOUT2 (31), the PMIC's load switch 2, from +3V0 | FB1; U7 VDDIO (5); R11 | C25 100 nF at U7's VDDIO; the pad of C19, TDK's, left empty — Zvjozdočka's |
 | +3V0_IMU | FB1, the ferrite bead, from +3V0_SEN | U7 VDD (8) | C20 1 µF and C22 100 nF at U7; the pads of C21, C23 and C24, TDK's set, left empty — Zvjozdočka's |
+| CODE0, CODE1 | U1 F4 (P1.04), F6 (P1.05) | R26 to +3V0 or R27 to GND; R28 to +3V0 or R29 to GND: the Belka R26 and R29 (*The board's code*) | — |
 | GND | one plane | every ground below; the cell's minus through J2 | — |
 
 **U5 and U6, the LDOs**, TI TPS7A2030PDQNR, 3.0 V, X2SON of 1 × 1 mm: 1 OUT, 2 GND, 3 EN, 4 IN,
@@ -317,7 +343,8 @@ most at 300 mA. Disabled, each discharges its output through 150 Ω; each starts
 
 **The charge**, set by the firmware: **3.50 V**, for the LiFePO4 cell's life, 93.2 % of its
 capacity against 98.3 % at 3.61 V (TI's SLUAAR1, table 2-1); **300 mA**, under the LFP103042's
-standard 360 mA ([`PARTS.md`](PARTS.md)); the USB input raised to 500 mA, the charge and the
+standard 360 mA ([`PARTS.md`](PARTS.md)), set once the firmware has read the board's code, 32 mA
+before it; the USB input raised to 500 mA, the charge and the
 board's load within it. The cell is used down to 3.1 V, where the firmware switches the unit off;
 the cell's own board cuts it at 2.3 V.
 
@@ -439,8 +466,7 @@ to 2 TB is read, SDSC, SDHC and SDXC — "SPI Mode is not supported by SDUC card
 
 The Belka's board, its parts and nets the same: TDK's ICM-42686-P on U7's land, the ICM-42688-P an
 option, with R24 and TDK's set fitted, C19, C21, C23 and C24, whose pads the Belka leaves empty
-(*U7*, above); the Belka's firmware, which tells her
-by her sensor.
+(*U7*, above); her board's code R27 and R28, where the Belka has R26 and R29 (*The board's code*).
 
 ## Kryska
 
@@ -459,6 +485,7 @@ supply, U6; U2 the nPM1300, its bucks unused, and U5, the board's LDO, both as t
 | +3V0_SEN | U2 LSOUT2 (31), the PMIC's load switch 2, from +3V0 | FB1; U7 VDDIO (5); R11 | C25 100 nF at U7's VDDIO |
 | +3V0_IMU | FB1, from +3V0_SEN | U7 VDD (8) | C20 1 µF and C22 100 nF at U7's VDD: ST's 100 nF (DS14623 Rev 3, table 2) and 1 µF besides |
 | +3V0_SD | U6 OUT (1), its EN (3) from P3.06 | U3 VCC (8); R12–R16; TP2 | C29 2.2 µF and C18 100 nF at U3 |
+| CODE0, CODE1 | U1 F4 (P1.04), F6 (P1.05) | R27 and R29 to GND, the code 0 (*The board's code*) | — |
 | GND | one plane | every ground below; the cell's minus through J2 | — |
 
 **U5, the LDO**, the Belka's TPS7A2030 on VSYS, always on (*The Belka*): the module, the sensor
@@ -632,6 +659,10 @@ empty. At JLCPCB,
 | R11 | resistor | 100 kΩ 1 % | 0402 | basic, C25741 | ✓ | ✓ | ✓ | — |
 | R12–R16 | resistor | 100 kΩ 1 % | 0402 | basic, C25741 | ✓ | ✓ | ✓ | — |
 | R23 | resistor | 1.0 kΩ 1 % | 0402 | basic, C11702 | ✓ | ✓ | ✓ | — |
+| R26 | resistor | 1.0 kΩ 1 %, CODE0 to +3V0; Ugoljok's too | 0402 | basic, C11702 | ✓ | — | — | — |
+| R27 | resistor | 1.0 kΩ 1 %, CODE0 to GND | 0402 | basic, C11702 | — | ✓ | ✓ | — |
+| R28 | resistor | 1.0 kΩ 1 %, CODE1 to +3V0; Ugoljok's too | 0402 | basic, C11702 | — | ✓ | — | — |
+| R29 | resistor | 1.0 kΩ 1 %, CODE1 to GND | 0402 | basic, C11702 | ✓ | — | ✓ | — |
 | R17, R18 | resistor | 1.5 kΩ 1 % | 0402 | basic, C25867 | ✓ | ✓ | ✓ | ✓ |
 | R24 | resistor | 0 Ω | 0402 | basic, C17168 | — | ✓ | — | — |
 | R19 | resistor | 16.2 kΩ 1 %, ±100 ppm/°C | 0402 | extended, C27176 | — | — | — | ✓ |
@@ -660,11 +691,12 @@ empty. At JLCPCB,
 | TP2 | test pad | +3V0_SD on the Belka and Kryska | — | copper only | ✓ | ✓ | ✓ | — |
 
 <!-- calc:board-count -->
-**The Belka**: 46 parts placed, of 20 kinds, 11 of them basic and 2 preferred; **Zvjozdočka**: 51
-parts placed, of 22 kinds, 13 of them basic and 2 preferred; **Kryska**: 45 parts placed, of 19
+**The Belka**: 48 parts placed, of 20 kinds, 11 of them basic and 2 preferred; **Zvjozdočka**: 53
+parts placed, of 22 kinds, 13 of them basic and 2 preferred; **Kryska**: 47 parts placed, of 19
 kinds, 11 of them basic and 2 preferred; **Povodok**: 33 parts placed, of 18 kinds, 9 of them basic
 and 2 preferred; the module and the contact in the lid aside — Zvjozdočka the Belka's board, her
-ICM, R24 and TDK's capacitors fitted, their pads empty on the Belka.
+ICM, R24 and TDK's capacitors fitted, their pads empty on the Belka, and each unit of the Belka's
+board with two of its code's four resistors.
 <!-- /calc -->
 
 ## The footprints

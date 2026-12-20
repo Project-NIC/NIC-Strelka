@@ -9,13 +9,6 @@ config STRELKA_SENSOR_FLPR
 	  core reads it, src/imu.c: the fallback, built with boards/sensor_on_app.overlay laid over
 	  boards/flpr.overlay (firmware/README.md, Building).
 
-config STRELKA_KRYSKA
-	bool "Built for Kryska"
-	default n
-	help
-	  The unit says itself Kryska in 64/0's kind (COMMANDS.md): set by kryska.conf, its SD NAND
-	  served as the Belka's card.
-
 config STRELKA_CELL_EMPTY_MV
 	int "The cell's end voltage, mV"
 	default 3100

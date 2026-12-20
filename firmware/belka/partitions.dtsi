@@ -1,0 +1,15 @@
+/* NIC-Strelka — the Belka's RRAM, two image slots (FIRMWARE.md, The firmware's own updates):
+ * MCUboot's 96 KB, its serial recovery on the USB in it, at 89 KB; the two slots of 952 KB each
+ * from 0x18000 to the storage partition; read by both devicetrees, the application's and
+ * MCUboot's (boards/, sysbuild/mcuboot.overlay), so that the two agree. Kryska's the same. */
+&boot_partition {
+	reg = <0x0 DT_SIZE_K(96)>;
+};
+
+&slot0_partition {
+	reg = <0x18000 DT_SIZE_K(952)>;
+};
+
+&slot1_partition {
+	reg = <0x106000 DT_SIZE_K(952)>;
+};

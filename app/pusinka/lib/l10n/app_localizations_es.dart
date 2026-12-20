@@ -707,11 +707,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get fwHow =>
-      'Por SMP a través del Povodok, una unidad tras otra, el Povodok el último; cada unidad comprueba la firma de la imagen y conserva la antigua si la nueva no arranca; una apagada la recibe cuando esté encendida.';
+      'Por SMP a través del Povodok, una unidad tras otra; cada unidad comprueba la firma de la imagen y conserva la antigua si la nueva no arranca; una apagada la recibe cuando esté encendida. El Povodok recibe la suya solo por el cable, en la recuperación serie de MCUboot.';
 
   @override
-  String get fwPovodokAgain =>
-      'El Povodok vuelve a arrancar con el firmware nuevo: únete otra vez.';
+  String get fwCable => 'por cable';
 
   @override
   String get setNewSet => 'Un equipo nuevo';

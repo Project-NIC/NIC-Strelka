@@ -56,7 +56,14 @@ RES = {"100 kΩ": "C25741", "150 kΩ": "C22807", "10 kΩ": "C25744", "1.0 kΩ": 
        "1.5 kΩ": "C25867", "16.2 kΩ": "C27176"}
 CAP = {"100 µF": "C15008", "10 µF": "C13585", "2.2 µF": "C23630", "1 µF": "C28323", "100 nF": "C307331",
        "1 nF": "C1523"}
-ICM_ONLY = {"R24", "C19", "C21", "C23", "C24"}   # fitted on Zvjozdočka alone, her ICM's
+# the parts the Belka's board does not fit on every unit: the boards each is fitted on, and whose
+FITTED = {ref: ((Z,), "Zvjozdočka's alone") for ref in ("R24", "C19", "C21", "C23", "C24")}
+FITTED.update({"R26": ((B,), "the Belka's and Ugoljok's"), "R27": ((Z, K), "Zvjozdočka's"),
+               "R28": ((Z,), "Zvjozdočka's and Ugoljok's"), "R29": ((B, K), "the Belka's")})
+
+
+def fitted(ref, b):
+    return ref not in FITTED or b in FITTED[ref][0]
 NOT_BASIC = {"C27176"}   # the 16.2 kΩ, extended at JLCPCB
 BASIC = (set(RES.values()) | set(CAP.values()) | {"C14709", "C20917"}) - NOT_BASIC
 PREFERRED = {"C19077506", "C20615824"}
@@ -85,7 +92,7 @@ def ic_pins(part):
     ref, name, left, right = part
     pins = []
     for num, pname, net in left + right:
-        if num in ("P1.04–P1.14", "rest"):
+        if num in ("P1.04–P1.14", "P1.06–P1.14", "rest"):
             continue
         for n in num.split(","):
             pins.append((n.strip(), pname, net_name(net)))
@@ -144,9 +151,10 @@ def parts(b):
 
 def counts(b):
     """What JLCPCB places on the board — every part with an LCSC code but the module, the
-    contact in the lid and, on the Belka, Zvjozdočka's own — and of how many kinds, how many basic."""
+    contact in the lid and the parts another unit of the board fits — and of how many kinds, how many
+    basic."""
     placed = [lcsc for ref, value, lcsc, pins in parts(b)
-              if lcsc and ref not in ("U1",) and (ref not in ICM_ONLY or b == Z)]
+              if lcsc and ref not in ("U1",) and fitted(ref, b)]
     kinds = set(placed)
     return len(placed), len(kinds), len(kinds & BASIC), len(kinds & PREFERRED)
 
@@ -198,7 +206,7 @@ def symbol_def(ref, value, pins):
 
 
 def instance(ref, value, code, pins, x, y, places, half_h, root, project):
-    empty = ref in ICM_ONLY and project != Z
+    empty = not fitted(ref, project)
     out = [f'(symbol (lib_id {q("Strelka:" + ref)}) (at {f(x)} {f(y)} 0) (unit 1) (in_bom yes)'
            f' (on_board yes) (dnp {"yes" if empty else "no"}) (fields_autoplaced)',
            f'  (uuid {q(uid("sym", ref))})',
@@ -207,7 +215,7 @@ def instance(ref, value, code, pins, x, y, places, half_h, root, project):
            f'  (property "Footprint" "" (at {f(x)} {f(y)} 0) {HIDDEN})',
            f'  (property "Datasheet" "" (at {f(x)} {f(y)} 0) {HIDDEN})',
            f'  (property "LCSC" {q(code)} (at {f(x)} {f(y)} 0) {HIDDEN})',
-           f'  (property "Fitted" {q("no, Zvjozdočka\'s alone" if empty else "yes")}'
+           f'  (property "Fitted" {q("no, " + FITTED[ref][1] if empty else "yes")}'
            f' (at {f(x)} {f(y)} 0) {HIDDEN})']
     labels = []
     for num, name, net in pins:

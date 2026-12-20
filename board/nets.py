@@ -41,7 +41,8 @@ def u1(b):
         ("G2", "/Reset", "NRESET"),
         ("A1,A9,B1,B7,B9,C1,D1", "GND", "GND"),
         ("E1,F1,G1,H1,H8,J1,K1", "GND", "GND"),
-        ("P1.04–P1.14", "the combo's inside" if b == P else "free GPIO", None),
+        ("P1.04–P1.14", "the combo's inside", None) if b == P else
+        ("P1.06–P1.14", "free GPIO", None),
         ("rest", "free GPIO", None),
     ]
     right = []
@@ -53,6 +54,8 @@ def u1(b):
                   ("K2", "P3.10", "SD_CS"), ("D8", "P3.06", "SD_EN")]
     right += [("C2", "P0.04", "SCL"), ("E7", "P0.03", "SDA"), ("A5", "P0.00", "PMIC_INT"),
               ("A6", "P0.02", "MAG_B")]
+    if base(b) in (B, K):        # the board's code
+        right += [("F4", "P1.04", "CODE0"), ("F6", "P1.05", "CODE1")]
     combo = ", the nRF54LM20A and the nRF7002" if b == P else ", the nRF54LM20A module"
     return ("U1", MODULE[b] + combo, left, right)
 
@@ -287,6 +290,14 @@ GROUPS = [
         ("cap", "C24", "1 nF 50 V 0402, nearest VDD — Zvjozdočka's", "+3V0_IMU", "GND", (B,)),
         ("res", "R23", "1.0 kΩ, pin 9's guard", "IMU_CLKIN", "IMU_PIN9", (B, K)),
         ("res", "R24", "0 Ω — an ICM alone, Zvjozdočka's", "IMU_PIN11", "GND", (B,)),
+    ]),
+    ("CODE0, CODE1 — the board's code on P1.04 and P1.05", [
+        ("res", "R26", "1.0 kΩ — the Belka's and Ugoljok's", R, "CODE0", (B,)),
+        ("res", "R27", "1.0 kΩ — Zvjozdočka's", "CODE0", "GND", (B,)),
+        ("res", "R27", "1.0 kΩ", "CODE0", "GND", (K,)),
+        ("res", "R28", "1.0 kΩ — Zvjozdočka's and Ugoljok's", R, "CODE1", (B,)),
+        ("res", "R29", "1.0 kΩ — the Belka's", "CODE1", "GND", (B,)),
+        ("res", "R29", "1.0 kΩ", "CODE1", "GND", (K,)),
     ]),
 ]
 

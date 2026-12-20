@@ -5,8 +5,6 @@
 #include <math.h>
 #include <string.h>
 #include <zephyr/kernel.h>
-#include <zephyr/drivers/sensor.h>
-#include <zephyr/drivers/sensor/npm13xx_charger.h>
 #include <zephyr/logging/log.h>
 #include <nrf_fuel_gauge.h>
 #include "gauge.h"
@@ -34,11 +32,6 @@ static unsigned under_s;         /* seconds under the end voltage, in a row */
 static K_MUTEX_DEFINE(lock);
 
 #define EMPTY_S 10
-
-static float fl(const struct sensor_value *v)
-{
-	return (float)v->val1 + (float)v->val2 / 1000000.0f;
-}
 
 static int read(float *v, float *i, float *t, int32_t *status)
 {
@@ -72,7 +65,6 @@ int gauge_init(const uint8_t *state, size_t len)
 {
 	struct nrf_fuel_gauge_init_parameters p =
 		NRF_FUEL_GAUGE_DEFAULT_INIT_PARAMETERS_SECONDARY(0.0f, 0.0f, 0.0f, &model);
-	struct sensor_value x;
 	float charge_a;
 	int32_t status;
 
@@ -89,9 +81,8 @@ int gauge_init(const uint8_t *state, size_t len)
 		k_mutex_unlock(&lock);
 		return -EINVAL;
 	}
-	/* the charge's own current and its end, a tenth of it (the devicetree's charger node) */
-	sensor_channel_get(pmic_charger(), SENSOR_CHAN_GAUGE_DESIRED_CHARGING_CURRENT, &x);
-	charge_a = fl(&x);
+	/* the charge's own current, the one set (pmic.h), and its end, a tenth of it */
+	charge_a = (float)pmic_charge_ma() / 1000.0f;
 	nrf_fuel_gauge_ext_state_update(NRF_FUEL_GAUGE_EXT_STATE_INFO_CHARGE_CURRENT_LIMIT,
 		&(union nrf_fuel_gauge_ext_state_info_data){ .charge_current_limit = charge_a });
 	nrf_fuel_gauge_ext_state_update(NRF_FUEL_GAUGE_EXT_STATE_INFO_TERM_CURRENT,

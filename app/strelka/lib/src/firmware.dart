@@ -1,9 +1,11 @@
 /// The firmware's update (APP.md, What it must do, 13; FIRMWARE.md, The firmware's own updates):
 /// the signed images fetched from the public repository's folder `firmware/images/` — gzipped,
 /// beside a manifest of their version, sizes and SHA-256 (tools/strelka_images.py) — kept on the
-/// phone, each checked by its size, its hash and its MCUboot header; then given to each unit by
-/// MCUmgr's image group, piece by piece into its second slot, marked for a test and the unit
-/// started again, the firmware confirming the new image once its start is whole.
+/// phone, each checked by its size, its hash and its MCUboot header; then given to each Belka
+/// through Povodok by MCUmgr's image group, piece by piece into its second slot, marked for a test
+/// and the unit started again, the firmware confirming the new image once its start is whole.
+/// Povodok has one image slot and no image group: its own image goes over the cable alone, into
+/// MCUboot's serial recovery.
 library;
 
 import 'dart:convert';
@@ -21,22 +23,16 @@ final Uri firmwareSource =
 /// The manifest's name in the folder and on the phone.
 const String manifestName = 'manifest.json';
 
-/// The image kinds: the Belka's; Zvjozdočka's, today the Belka's own; Kryska's; Povodok's.
-const List<String> imageKinds = ['belka', 'zvjozdocka', 'kryska', 'povodok'];
+/// The images: the Belka's, for every unit but Povodok, each telling its board by its code
+/// (BOARD.md, The board's code); Povodok's.
+const List<String> imageKinds = ['belka', 'povodok'];
 
-/// The image a unit takes by its 64/0: Povodok's, Kryska's, Zvjozdočka's or the Belka's
-/// (COMMANDS.md, info's `who` and `kind`; tools/strelka_images.py, kind_of).
-String imageKindOf(Map<String, Object?> info) {
-  if (info['who'] == 0) return 'povodok';
-  return switch (info['kind']) { 1 => 'kryska', 2 => 'zvjozdocka', _ => 'belka' };
-}
+/// The image a unit takes by its 64/0: Povodok's, or the Belka's for every other unit
+/// (COMMANDS.md, info's `who`; tools/strelka_images.py, kind_of).
+String imageKindOf(Map<String, Object?> info) => info['who'] == 0 ? 'povodok' : 'belka';
 
-/// The image for a unit by its 64/0 in [fw]; Zvjozdočka the Belka's where the manifest has none of
-/// hers.
-Uint8List? imageFor(FirmwareSet fw, Map<String, Object?> info) {
-  final kind = imageKindOf(info);
-  return fw.images[kind] ?? (kind == 'zvjozdocka' ? fw.images['belka'] : null);
-}
+/// The image for a unit by its 64/0 in [fw].
+Uint8List? imageFor(FirmwareSet fw, Map<String, Object?> info) => fw.images[imageKindOf(info)];
 
 /// A unit's firmware as 64/0 gives it, major.minor.patch; empty unknown.
 String fwOf(Map<String, Object?> info) =>

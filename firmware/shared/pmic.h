@@ -28,12 +28,16 @@ const struct device *pmic_charger(void); /* the charger as a sensor, for the gau
 int pmic_listen(struct gpio_callback *cb, gpio_callback_handler_t handler, uint32_t events);
 bool pmic_vbus(void);
 /* one measurement of the cell and the charger, one caller at a time (the fetch starts the PMIC's
- * ADC): volts, amperes discharging positive as Zephyr's sensor gives them, °C, BCHGCHARGESTATUS,
- * BCHGERRREASON */
+ * ADC): volts, amperes charging positive as Zephyr's sensor gives them, the charging current
+ * scaled to the current set, °C, BCHGCHARGESTATUS, BCHGERRREASON */
 int pmic_measure(float *v, float *i, float *t, int32_t *status, int32_t *error);
 uint8_t pmic_reset_cause(void);         /* ERRLOG's RSTCAUSE read and cleared; FFh none */
 bool pmic_magnet_a_held(void);           /* SHPHLDSTATUS, bit 0 low while magnet A is there */
 enum pmic_charge pmic_charge(void);
+/* the charge current, 32–800 mA, written with the charger off and on again (6.2.4); before it,
+ * the devicetree's. pmic_charge_ma the one set */
+int pmic_charge_current(unsigned ma);
+unsigned pmic_charge_ma(void);
 /* the light: LED0 and LED1 given to the charger's own modes, or taken into the host's */
 int pmic_light_to_charger(bool charger);
 int pmic_led(unsigned led, bool on);     /* in the host's mode */

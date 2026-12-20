@@ -12,8 +12,9 @@
 
 The Belka's and Povodok's firmware are two projects in [`firmware/`](firmware/), the FLPR's program
 a third beside the Belka's: the Belka measures, writes its card and sends; Povodok commands the set,
-gathers it and talks to the phone. Kryska runs the Belka's, built for its own board
-([`kryska/`](kryska/README.md)). The radio's code — Strelka's own frame, ESB and SMP — they share.
+gathers it and talks to the phone. Zvjozdočka, Ugoljok and Kryska ([`kryska/`](kryska/README.md))
+run the Belka's very image, each telling its board by two pins ([`BOARD.md`](BOARD.md), *The
+board's code*). The radio's code — Strelka's own frame, ESB and SMP — they share.
 What the units say to each other over the radio is in [`PRINCIPLE.md`](PRINCIPLE.md), the record in
 [`RECORD.md`](RECORD.md), the phone in [`PHONE.md`](PHONE.md); here is what the firmware does on its
 own.
@@ -405,9 +406,9 @@ the FLPR sets the sensor and answers state 1; the main core starts pin 9, then c
 turns the sensor on and answers state 2. A command is done when its number comes back in byte 4.
 
 **The memory**, as Nordic's guide lays it out (the SDK's `nrf54l_signing_with_payload.rst`): the
-FLPR's code in a partition inside the first image slot, 0x70000–0x88000, as large as the 96 KB of
+FLPR's code in a partition inside the first image slot, 0x78000–0x90000, as large as the 96 KB of
 RAM it is copied into, which the launcher asks, right above the main core's 384 KB, so that the
-image signed and sent spans no empty slot; the slot's rest, 0x88000–0x102000, left for MCUboot's
+image signed and sent spans no empty slot; the slot's rest, 0x90000–0x106000, left for MCUboot's
 swap. The RAM in its two parts, since a running FLPR lengthens
 the main core's accesses to RAM_01, from 0x20040000, its own taking turns with them (the SDK's
 `vpr_flpr.rst`; the nRF54LM20A's datasheet, the memory map):
@@ -480,9 +481,10 @@ its LED0 and LED1 (*The PMIC*).
 | the sensor's data-ready, INT1 | P3.01 | E6 | GPIOTE20, which serves P1 and P3 (the instances' table), to a timer of the same domain, captured in hardware |
 | CLKIN, to the sensor's pin 9 | P3.00 | K5 | made by a timer of the same domain through GPIOTE20; wired on every board, driven by none while every sensor runs on its own clock |
 | the Belka's card, Kryska's SD NAND: CLK, DI, DO, CS | P3.03, P3.08, P3.09, P3.10 | A7, D4, K7, K2 | SPIM20 in the peripheral domain, CLK on P3's other clock pin; the card's identification at 400 kHz, then 8 Mbit/s (11.19.1) |
+| the board's code, CODE0 and CODE1 | P1.04, P1.05 | F4, F6 | each tied by 1.0 kΩ to the rail or to ground, read at the start with the pull-up and with the pull-down, then let go (`board-code-gpios`, `belka/src/board.c`) |
 | the card's supply, U6's EN | P3.06 | D8 | the firmware's own, `card-en-gpios`, not the SD stack's: on at the card's start, off asleep after the card's lines; U6 holds it low by 500 kΩ until then |
 
-P1.04–P1.14 are free on the BM20F and the BM20M, left as from the reset.
+P1.06–P1.14 are free on the BM20F and the BM20M, left as from the reset.
 
 **The card's lines while its supply is off** are low or let go, as the board asks
 ([`BOARD.md`](BOARD.md), *J3*): SPIM20, the slot and the disk are set up by `card_init`, not at
@@ -616,7 +618,7 @@ On the cable a unit shows to the computer over the contact's pair at high speed,
   the chip's VBUS detector says so — MCUboot brings the port up and listens three seconds for a
   command, a firmware image coming in through it; without VBUS it boots at once. The SDK's own wait
   is unconditional (`BOOT_SERIAL_WAIT_FOR_DFU`) and has no hook, so the VBUS condition is a patch to
-  it kept with the firmware (`firmware/patches/`); and the USB driver's own wait for VBUS, which the
+  it, NIC-SDK's VBUS gate (its `NRF.md`); and the USB driver's own wait for VBUS, which the
   SDK leaves unbounded, is bounded, so that neither MCUboot nor the application can stand still
   without a cable. A unit sealed in its box takes its firmware so, through the contact. A phone
   offers no serial port to an application, so for it the network adapter alone counts
@@ -694,8 +696,12 @@ state, without drive, and CS let go; pin 9 an input again — on, 30 ms waited a
 FLPR finds the sensor again at command 5 and the main core writes its settings, then pin 9.
 
 - **The charge**, the charger's node, the cell kept between some 20 and 80 % where its chemistry
-  lets it, LiFePO4 at 3.50 V at the most: **the Belka** 3.50 V and 300 mA, the LFP103042's standard
-  charge under its 360 mA; **Kryska** 3.50 V as the Belka, at 32 mA, the nPM1300's least;
+  lets it, LiFePO4 at 3.50 V at the most: **Kryska** 3.50 V at 32 mA, the nPM1300's least, the
+  node's own; **the Belka's board**, the Belka, Zvjozdočka and Ugoljok, 3.50 V and 300 mA, the
+  LFP103042's standard charge under its 360 mA, set once the firmware has read the board's code,
+  the charger stopped while the current changes (6.2.4), a board with no code kept at 32 mA; the
+  fuel gauge takes the current set, its charge's end a tenth of it, and the measured charging
+  current is scaled to it, the SDK's driver knowing the node's alone;
   **Povodok** 3.50 V as the Belka, the build's 200 mA until its cell is chosen. On every board the
   cell's NTC of 10 kΩ, B 3 380 K between 25 and 50 °C (the nPM1300's product specification v1.1,
   table 12); no charge under 0 °C, half the current up to 10 °C, the full one to 45 °C, the same end
@@ -838,9 +844,8 @@ for every unit, `firmware/shared/store.c`:
 
 They lie plain in the storage partition, the set's key, the password's hash and Povodok's Wi-Fi
 password with them (Zephyr's Wi-Fi credentials, beside these): whoever holds a unit and a debugger
-reads them. A unit built for others has its debug port locked, `CONFIG_NRF_APPROTECT_LOCK` and
-`CONFIG_NRF_SECURE_APPROTECT_LOCK`, which the development builds here leave open, as Zephyr's
-default for the nRF54L does.
+reads them. The debug port is left open, as Zephyr's default for the nRF54L has it; whoever makes
+units may lock it, `CONFIG_NRF_APPROTECT_LOCK` and `CONFIG_NRF_SECURE_APPROTECT_LOCK`.
 
 **The set given by the cable**, the way a set is made up on the
 table: the application draws the set — its address, 4 B, so that sets in their cases or stables
@@ -935,7 +940,7 @@ not fill UTC, the temperature or the firmware's commit: their keys are missing f
 |---|---|---|
 | `reset` | 4–5 | RESET.RESETREAS, bits 0–14 (nRF54LM20A datasheet v1.0, 5.8.11.1; Nordic's `nrf54lm20a_types.h`), from bit 0: `pin`, `watchdog0`, `watchdog1`, `ctrlap_soft`, `ctrlap_hard`, `ctrlap_pin`, `soft`, `lockup`, `system_off`, `lpcomp`, `debug`, `grtc`, `nfc`, `tamper`, `vbus`; none, `power` — the nRF's own, which ship mode cuts |
 | `pmic` | 6 | the nPM1300's RSTCAUSE (nPM1300 PS v1.1, 7.8.1.4), bits 0–6 by its fields' own names: `shipmodeexit`, `bootmonitortimeout`, `watchdogtimeout`, `longpresstimeout`, `thermalshutdown`, `vsyslow`, `swreset` |
-| `image` | 7 | `confirmed` the image confirmed at the start; `first_run` its version not the start before's |
+| `image` | 7 | `confirmed` the image confirmed at the start, Povodok's always, its one slot having no test; `first_run` its version not the start before's |
 | `fatal` | 23 | a fatal error's reason, Zephyr's, from 0: `cpu_exception`, `spurious_irq`, `stack_chk_fail`, `kernel_oops`, `kernel_panic` |
 | `state` | 50 | the state at the end: a Belka's as the live view's ([`PRINCIPLE.md`](PRINCIPLE.md), *A Belka's state*), from 0: `recording`, `recording_alone`, `recording_searching`, `paused`, `waiting`, `calibrating`, `giving`, `taking_firmware`, `erasing`; Povodok's bit 0 the set recording, bit 1 its service mode: `idle`, `recording`, `service`, `recording+service` |
 | `fault` | 51 | a Belka's fault at the end, as the live view's, from 0: `none`, `no_card`, `card_full`, `write_failed`, `fs_unreadable`, `dropped`, `sensor_silent`, `clock_fallback`, `cell_low`, `charger`, `pmic_silent`, `no_calibration`, `settings_refused`; Povodok has none |
@@ -973,11 +978,11 @@ A Belka's start whose sensor failed, switched off by magnet A, and Povodok's tha
 service mode; each start is one line, broken here to fit the page:
 
 ```log
-start=513 reset=soft pmic=swreset fw=0.8.9 image=first_run cell=3290mV
+start=513 reset=soft pmic=swreset fw=0.9.0 image=first_run cell=3290mV
   steps=pmic:0,settings:10,gauge:20,power:30,link:40,clock:50,sensor:60:error,card:70,fs:80,
   set_file:90,usb_smp:100,watchdog:110 took=710ms errno=5 end=switch state=recording_alone
   fault=settings_refused ran=4500s
-start=77 reset=pin fw=0.8.9 image=confirmed cell=4010mV
+start=77 reset=pin fw=0.9.0 image=confirmed cell=4010mV
   steps=pmic:3,settings:4,gauge:5,power:6,link:7,clock:8,usb:9,net:10,ble:11,smp:12,live:13,
   watchdog:14 took=110ms end=fault fatal=kernel_oops pc=0003A5C1 state=service ran=61s
 ```
@@ -990,28 +995,43 @@ records as the same lines, `--povodok` naming Povodok's steps and state.
 
 ## The firmware's own updates
 
-MCUboot keeps two images and boots only one signed by its maker. A new one comes from the
-application by SMP over TCP to Povodok, and from Povodok by ESB to every Belka, Zephyr's MCUmgr
-protocol ([Zephyr](https://docs.zephyrproject.org/latest/services/device_mgmt/mcumgr.html)); a Belka
-writes it into the second slot, the application marks it for a test, and MCUboot swaps at the next
-start when it is whole and its signature holds; the firmware confirms it once its start is whole,
-the watchdog running, and an image that hangs before is taken back by MCUboot at the next reset. The
-application fetches the images from the public repository's folder
+MCUboot boots only an image signed by its maker, and checks it at every start. Its partition is
+96 KB, MCUboot with its serial recovery on the USB being 83–89 KB; each unit's `partitions.dtsi`
+gives the RRAM's partitions to both devicetrees, the application's and MCUboot's, so that the two
+agree.
+
+- **A Belka keeps two images**, two slots of 952 KB. A new one comes from the application by SMP
+  over TCP to Povodok, and from Povodok by ESB to the Belka, Zephyr's MCUmgr protocol
+  ([Zephyr](https://docs.zephyrproject.org/latest/services/device_mgmt/mcumgr.html)); the Belka
+  writes it into the second slot, the application marks it for a test, and MCUboot swaps at the
+  next start when it is whole and its signature holds; the firmware confirms it once its start is
+  whole, the watchdog running, and an image that hangs before is taken back by MCUboot at the next
+  reset. The Belka's image carries both its programs, the main core's and the FLPR's, merged and
+  signed as one by `firmware/flpr/merge.py`, so that one update brings both and MCUboot's
+  signature covers both.
+- **Povodok keeps one image**, its one slot all of the RRAM but MCUboot's partition and the
+  storage, 1 904 KB. A new one comes over the cable alone, from a computer into MCUboot's serial
+  recovery (*USB*, above), written over the old one; Povodok has no image group on the network.
+  An image cut short or not signed by the maker is not started, and the cable at the next start
+  takes another:
+
+      mcumgr --conntype serial --connstring dev=<the port> image upload povodok.bin
+      mcumgr --conntype serial --connstring dev=<the port> reset
+
+The application fetches the images from the public repository's folder
 [`firmware/images/`](firmware/images/), signed by the maker's key, never by MCUboot's development
-key, which is public (its page there). Povodok takes its own straight over TCP. The Belka's image
-carries both its programs, the main core's and the FLPR's, merged and signed as one by
-`firmware/flpr/merge.py`, so that one update brings both and MCUboot's signature covers both. Each
-image carries its version, its project's `VERSION` file, held to `protocol.h`'s by
-`tools/test_firmware.py`. The first image goes in over SWD, through the pads inside the box, before
-it is closed; after that MCUboot's serial recovery takes one through the contact's USB port as well
-(*USB*, above).
+key, which is public (its page there). Each image carries its version, its project's `VERSION`
+file, held to `protocol.h`'s by `tools/test_firmware.py`. The first image goes in over SWD, through
+the pads inside the box, before it is closed; after that MCUboot's serial recovery takes one
+through the contact's USB port as well, within its 3 s after the unit is switched on with the
+cable in (*USB*, above).
 
 ## The code
 
 The firmware is written in [`firmware/`](firmware/): two nRF Connect SDK projects on Zephyr, the
 Belka and Povodok, sharing the radio's code and the protocol's, MCUboot beside them, and the
-Belka's FLPR program, `firmware/flpr`; Kryska is the Belka's project built with Kryska's own
-devicetree and configuration. Every packet,
+Belka's FLPR program, `firmware/flpr`; the Belka's image runs on Zvjozdočka, Ugoljok and Kryska
+too, each telling its board by its code. Every packet,
 block, header and fragment is one header, `firmware/common/protocol.h`, its sizes asserted; the
 protocol's code and the record's are plain C, compiled on the host and run by
 [`tools/test_firmware.py`](tools/test_firmware.py), which holds the record the C writes byte for

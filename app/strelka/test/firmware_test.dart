@@ -9,8 +9,9 @@ import 'package:test/test.dart';
 
 /// The firmware's update held to the Python tools: a folder made by tools/strelka_images.py served
 /// as GitHub would serve it, fetched, gunzipped, checked and kept; a tampered image refused; then
-/// an image given to the simulated Povodok and a Belka through 64/27, tested and taken at the
-/// reset, 64/0 saying the new version. Python 3 with cryptography and cbor2 is wanted.
+/// an image given to a Belka through the simulated Povodok, 64/27, tested and taken at the reset,
+/// 64/0 saying the new version; Povodok's own refused, its image over the cable alone. Python 3
+/// with cryptography and cbor2 is wanted.
 
 const int base = 3537;
 const String password = 'strelka1';
@@ -21,7 +22,6 @@ import sys
 sys.path.insert(0, sys.argv[1])
 import strelka_images as si
 image = {k: si.fake_image("0.8.6", 5000 + 100 * i) for i, k in enumerate(si.KINDS)}
-image["zvjozdocka"] = image["belka"]            # today the Belka's: one file for both
 si.write(sys.argv[2], image)
 ''';
 
@@ -72,13 +72,12 @@ void main() {
     final got = await fetchFirmware(phone, source: source());
     expect(got!.version, '0.8.6');
     expect(got.images.keys.toSet(), imageKinds.toSet());
-    expect(imageVersion(got.images['kryska']!), '0.8.6');
-    expect(got.images['povodok']!.length, 5332);      // the header's 32 B and the body
-    expect(got.images['zvjozdocka'], got.images['belka']);
+    expect(imageVersion(got.images['belka']!), '0.8.6');
+    expect(got.images['povodok']!.length, 5132);      // the header's 32 B and the body
     final kept = await keptFirmware(phone);
     expect(kept!.images['belka'], got.images['belka']);
-    expect(imageKindOf({'who': 2, 'kind': 1}), 'kryska');
-    expect(imageKindOf({'who': 2, 'kind': 2}), 'zvjozdocka');
+    expect(imageKindOf({'who': 2, 'kind': 1}), 'belka');
+    expect(imageKindOf({'who': 2, 'kind': 2}), 'belka');
     expect(imageKindOf({'who': 2, 'kind': 0}), 'belka');
     expect(imageKindOf({'who': 0}), 'povodok');
   });
@@ -94,20 +93,23 @@ void main() {
     expect(imageVersion(Uint8List(64)), isNull);
   });
 
-  test('an image given to Povodok and to a Belka through it: tested, taken at the reset',
+  test('an image given to a Belka through Povodok: tested, taken at the reset; not to Povodok',
       () async {
     final fw = (await keptFirmware(phone))!;
-    for (final unit in [2, 0]) {                    // the Belka first, Povodok last
-      final p = await SmpClient.connect(host, port: base, password: password);
-      final c = unit == 0 ? p : p.toUnit(unit);
-      final info = await c.read(groupStrelka, Strelka.info);
-      expect(fwOf(info), '0.8.0');
-      final seen = <int>[];
-      final image = imageFor(fw, info)!;           // the simulator's Belkas are Zvjozdočkas
-      await updateUnit(c, image, onProgress: (done, _) => seen.add(done));
-      expect(seen.last, image.length);
-      expect(fwOf(await c.read(groupStrelka, Strelka.info)), '0.8.6');
-      p.close();
-    }
+    final p = await SmpClient.connect(host, port: base, password: password);
+    final c = p.toUnit(2);
+    final info = await c.read(groupStrelka, Strelka.info);
+    expect(fwOf(info), '0.8.0');
+    final seen = <int>[];
+    final image = imageFor(fw, info)!;             // the simulator's Belkas are Zvjozdočkas
+    await updateUnit(c, image, onProgress: (done, _) => seen.add(done));
+    expect(seen.last, image.length);
+    expect(fwOf(await c.read(groupStrelka, Strelka.info)), '0.8.6');
+    // Povodok has one image slot and no image group: a new image over the cable alone
+    final own = imageFor(fw, await p.read(groupStrelka, Strelka.info))!;
+    await expectLater(updateUnit(p, own),
+        throwsA(isA<SmpError>().having((e) => e.rc, 'rc', Rc.notSup)));
+    expect(fwOf(await p.read(groupStrelka, Strelka.info)), '0.8.0');
+    p.close();
   });
 }

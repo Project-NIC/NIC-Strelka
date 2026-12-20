@@ -706,11 +706,10 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get fwHow =>
-      'Přes SMP skrze Povodok, jedna jednotka po druhé, Povodok poslední; každá jednotka ověří podpis obrazu a nechá si starý, kdyby nový nenaběhl; vypnutá ho dostane, až bude zapnutá.';
+      'Přes SMP skrze Povodok, jedna jednotka po druhé; každá jednotka ověří podpis obrazu a nechá si starý, kdyby nový nenaběhl; vypnutá ho dostane, až bude zapnutá. Povodok dostává svůj jen kabelem, do sériové obnovy MCUbootu.';
 
   @override
-  String get fwPovodokAgain =>
-      'Povodok startuje znovu s novým firmwarem: připoj se k němu znovu.';
+  String get fwCable => 'kabelem';
 
   @override
   String get setNewSet => 'Nová sada';

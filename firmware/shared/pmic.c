@@ -2,7 +2,9 @@
  * v1.1's: SHPHLDSTATUS 0x0B05 (7.4.2.6), LEDDRVnMODESEL 0x0A00 + n and LEDDRVnSET/CLR 0x0A03 +
  * 2n (6.5.2), the MAIN block's events, their CLR at +1 and INTENCLR at +3 of each group (7.7.1),
  * the charger's status and error through the SDK's sensor (6.2.14), the load switches' tasks at
- * 0x0800–0x0803 and LDSWCONFIG 0x0807 (6.4.3, 6.4.3.8). The processor's soft reset
+ * 0x0800–0x0803 and LDSWCONFIG 0x0807 (6.4.3, 6.4.3.8), the charge current's BCHGISETMSB and
+ * BCHGISETLSB 0x0308–0x0309 written with the charger off, BCHGENABLECLR 0x0305 and BCHGENABLESET
+ * 0x0304 (6.2.4, 6.2.14). The processor's soft reset
  * does not reset the PMIC: what the last run left enabled and pending is cleared at the start,
  * so that a stale event does not hold PMIC_INT high and hide every edge after it. The LEDs are
  * written here through the MFD rather than by the SDK's LED driver, which keeps the modes it is
@@ -32,6 +34,14 @@ LOG_MODULE_REGISTER(pmic, LOG_LEVEL_INF);
 #define LED_MODE_ERROR     0u
 #define LED_MODE_CHARGING  1u
 #define LED_MODE_HOST      2u
+#define CHGR_BASE          0x03u
+#define CHGR_ENABLESET     0x04u   /* BCHGENABLESET, bit 0 the charging */
+#define CHGR_ENABLECLR     0x05u
+#define CHGR_ISETMSB       0x08u   /* ICHG / 4 mA; BCHGISETLSB beside it, (ICHG / 2 mA) & 1 */
+/* the devicetree's charge current, the one the driver writes at its start and scales the measured
+ * charging current by: 1.25 times it the ADC's full scale while charging (the SDK's
+ * npm13xx_charger.c, as the specification's 6.2.4 has it) */
+#define CHARGE_DT_MA       (DT_PROP(DT_NODELABEL(pmic_charger), current_microamp) / 1000)
 /* BCHGCHARGESTATUS (6.2.14): bit 1 complete, 2 trickle, 3 constant current, 4 constant voltage */
 #define CHG_COMPLETE       BIT(1)
 #define CHG_RUNNING        (BIT(2) | BIT(3) | BIT(4))
@@ -40,6 +50,7 @@ static const struct device *const mfd = DEVICE_DT_GET(DT_NODELABEL(pmic));
 static const struct device *const charger = DEVICE_DT_GET(DT_NODELABEL(pmic_charger));
 static const struct device *const regulators = DEVICE_DT_GET(DT_NODELABEL(pmic_regulators));
 static bool ready;
+static unsigned charge_ma = CHARGE_DT_MA;
 static K_MUTEX_DEFINE(lock);
 
 #define MAIN_BASE 0x00u
@@ -142,6 +153,10 @@ int pmic_measure(float *v, float *i, float *t, int32_t *status, int32_t *error)
 		*v = fl(&x);
 		sensor_channel_get(charger, SENSOR_CHAN_GAUGE_AVG_CURRENT, &x);
 		*i = fl(&x);
+		if (*i > 0.0f) {
+			/* charging: the driver scaled it by the devicetree's current, not the one set */
+			*i *= (float)charge_ma / (float)CHARGE_DT_MA;
+		}
 		sensor_channel_get(charger, SENSOR_CHAN_GAUGE_TEMP, &x);
 		*t = fl(&x);
 		sensor_channel_get(charger, (enum sensor_channel)SENSOR_CHAN_NPM13XX_CHARGER_STATUS, &x);
@@ -151,6 +166,37 @@ int pmic_measure(float *v, float *i, float *t, int32_t *status, int32_t *error)
 	}
 	k_mutex_unlock(&lock);
 	return rc;
+}
+
+int pmic_charge_current(unsigned ma)
+{
+	int rc, on;
+
+	if (!ready) {
+		return -ENODEV;
+	}
+	if (ma < 32u || ma > 800u) {
+		return -EINVAL;     /* 32–800 mA in steps of 2 mA (6.2.4) */
+	}
+	k_mutex_lock(&lock, K_FOREVER);
+	/* the charger off while the setting changes, then on again; a write that fails leaves the
+	 * setting it had, the devicetree's or the last one written */
+	rc = mfd_npm13xx_reg_write(mfd, CHGR_BASE, CHGR_ENABLECLR, 1u);
+	if (rc == 0) {
+		rc = mfd_npm13xx_reg_write_burst(mfd, CHGR_BASE, CHGR_ISETMSB,
+						 (uint8_t[]){ ma / 4u, (ma / 2u) & 1u }, 2u);
+		if (rc == 0) {
+			charge_ma = ma & ~1u;
+		}
+	}
+	on = mfd_npm13xx_reg_write(mfd, CHGR_BASE, CHGR_ENABLESET, 1u);
+	k_mutex_unlock(&lock);
+	return rc ? rc : on;
+}
+
+unsigned pmic_charge_ma(void)
+{
+	return charge_ma;
 }
 
 enum pmic_charge pmic_charge(void)

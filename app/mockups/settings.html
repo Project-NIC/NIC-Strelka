@@ -53,8 +53,8 @@ const T = pick({
         tpl: 'Template: horse', thead: ['code', 'place', 'pair'],
         tnote: 'The codes English in the record, in every language; each unit given its place by a touch.',
         fw: 'Firmware: 0.8.1 signed, ready', fwhead: ['unit', 'now', '', 'state'],
-        fwst: ['done ✓', 'taking it', 'waiting', 'off: later'], fwbtns: ['Update all'],
-        fwnote: 'By SMP through Povodok 1, one unit at a time; a unit off takes it when it is on.',
+        fwst: ['done ✓', 'taking it', 'waiting', 'off: later', 'over the cable'], fwbtns: ['Update all'],
+        fwnote: 'By SMP through Povodok 1, one unit at a time; a unit off takes it when it is on. A Povodok takes its own over the cable.',
         meas: 'Measurement and calibration',
         mrows: [['the calibration valid', '30 days'], ['a temperature apart from the calibration\'s', '10 °C'],
                 ['the curves\' window', '5 s'], ['the numbers over the last', '10 strides'],
@@ -78,8 +78,8 @@ const T = pick({
         tpl: 'Šablona: kůň', thead: ['kód', 'místo', 'dvojice'],
         tnote: 'Kódy v záznamu anglicky, v každém jazyce; jednotce se místo přiřadí dotykem.',
         fw: 'Firmware: 0.8.1 podepsaný, připravený', fwhead: ['jednotka', 'teď', '', 'stav'],
-        fwst: ['hotovo ✓', 'přijímá', 'čeká', 'vypnutá: později'], fwbtns: ['Aktualizovat vše'],
-        fwnote: 'Přes Povodok 1 po SMP, jedna jednotka po druhé; vypnutá ho dostane, až se zapne.',
+        fwst: ['hotovo ✓', 'přijímá', 'čeká', 'vypnutá: později', 'kabelem'], fwbtns: ['Aktualizovat vše'],
+        fwnote: 'Přes Povodok 1 po SMP, jedna jednotka po druhé; vypnutá ho dostane, až se zapne. Povodok svůj dostává kabelem.',
         meas: 'Měření a kalibrace',
         mrows: [['platnost kalibrace', '30 dní'], ['teplota jiná než při kalibraci o', '10 °C'],
                 ['okno křivek', '5 s'], ['čísla za posledních', '10 kroků'],
@@ -112,10 +112,10 @@ const right = {
           <td class="w">${P[k][1]}</td><td class="k">${pair ? '↔ ' + P[pair][0] : ''}</td></tr>`).join('')}</table>
         <div class="note" style="margin-top:18px">${T.tnote}</div>`],
   e: [T.fw, `<table class="r" style="font-size:26px"><tr>${T.fwhead.map(h => `<th>${h}</th>`).join('')}</tr>
-        ${[['P1', 0, 100], ['P2', 0, 100], ['P3', 0, 100], ['B1', 0, 100], ['B2', 0, 100], ['B3', 1, 45],
+        ${[['P1', 4, 0], ['P2', 4, 0], ['P3', 4, 0], ['B1', 0, 100], ['B2', 0, 100], ['B3', 1, 45],
            ['B4', 2, 0], ['K7', 2, 0], ['B13', 3, 0]].map(([u, s, pct]) => `<tr><td class="v" style="font-weight:bold">${u}</td>
           <td class="w">${s === 0 ? '0.8.1' : '0.8.0'}</td><td><div class="bar"><i style="width:${pct}%"></i></div></td>
-          <td class="${s === 0 ? 'good' : s === 1 ? 'v' : s === 3 ? 'note' : 'w'}">${T.fwst[s]}</td></tr>`).join('')}</table>
+          <td class="${s === 0 ? 'good' : s === 1 ? 'v' : s >= 3 ? 'note' : 'w'}">${T.fwst[s]}</td></tr>`).join('')}</table>
         <div class="btns"><div class="btn go">${T.fwbtns[0]}</div></div>
         <div class="note" style="margin-top:18px">${T.fwnote}</div>`],
   f: [T.meas, `<table class="r" style="font-size:28px">${T.mrows.map(([k, v], i) =>

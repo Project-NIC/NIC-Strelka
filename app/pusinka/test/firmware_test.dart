@@ -39,15 +39,15 @@ Uint8List image(int size) {
 }
 
 /// The firmware's screen: the version kept on the phone, the units each with its own and its
-/// state — waiting, up to date, off — and all updated one at a time, the Belkas first and Povodok
-/// last, Povodok then joined again.
+/// state — waiting, up to date, off, over the cable — and the Belkas updated one at a time;
+/// Povodok's image over the cable alone, never by the screen.
 void main() {
   late Directory dir;
 
   setUpAll(() async {
     dir = await Directory.systemTemp.createTemp('pusinka_fw');
     final images = <String, Object?>{};
-    for (final kind in ['belka', 'kryska', 'povodok']) {
+    for (final kind in ['belka', 'povodok']) {
       final b = image(2000 + kind.length);
       await File('${dir.path}/$kind.bin').writeAsBytes(b);
       final sha = (await Sha256().hash(b)).bytes;
@@ -63,8 +63,9 @@ void main() {
 
   tearDownAll(() => dir.delete(recursive: true));
 
-  testWidgets('the units, their versions and states; all updated, Povodok last', (tester) async {
-    final given = <(int?, int)>[];
+  testWidgets('the units, their versions and states; the Belkas updated, Povodok by its cable',
+      (tester) async {
+    final given = <(int, int)>[];
     await tester.runAsync(() async {
       await tester.pumpWidget(localized(FirmwareScreen(
         dir: dir,
@@ -83,7 +84,8 @@ void main() {
     });
     await tester.pump();
     expect(find.text('Firmware 0.8.6 on the phone, signed and checked'), findsOneWidget);
-    expect(find.text('waiting'), findsNWidgets(2));
+    expect(find.text('waiting'), findsOneWidget);
+    expect(find.text('over the cable'), findsOneWidget);
     expect(find.text('up to date ✓'), findsOneWidget);
     expect(find.text('off: later'), findsOneWidget);
     expect(find.text('K7'), findsOneWidget);
@@ -93,8 +95,8 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 100));
     });
     await tester.pump();
-    expect(given, [(1, 2037), (null, 2039)]);      // the Belka's image, then Povodok's
-    expect(find.text('done ✓'), findsNWidgets(2));
-    expect(find.text('Povodok starts again with the new firmware: join it again.'), findsOneWidget);
+    expect(given, [(1, 2037)]);                     // the Belka's image; Povodok's not given
+    expect(find.text('done ✓'), findsOneWidget);
+    expect(find.text('over the cable'), findsOneWidget);
   });
 }

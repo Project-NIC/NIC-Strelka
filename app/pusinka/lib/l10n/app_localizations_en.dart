@@ -704,11 +704,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fwHow =>
-      'By SMP through Povodok, one unit at a time, Povodok last; each unit checks the image\'s signature and keeps the old one should the new not start; a unit off takes it when it is on.';
+      'By SMP through Povodok, one unit at a time; each unit checks the image\'s signature and keeps the old one should the new not start; a unit off takes it when it is on. Povodok\'s own comes over the cable alone, into MCUboot\'s serial recovery.';
 
   @override
-  String get fwPovodokAgain =>
-      'Povodok starts again with the new firmware: join it again.';
+  String get fwCable => 'over the cable';
 
   @override
   String get setNewSet => 'A new set';

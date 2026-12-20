@@ -29,6 +29,7 @@
 #include <zephyr/mgmt/mcumgr/grp/fs_mgmt/fs_mgmt.h>
 #include "belka_link.h"
 #include "link.h"
+#include "board.h"
 #include "boot.h"
 #include "cal.h"
 #include "card.h"
@@ -61,6 +62,10 @@ LOG_MODULE_REGISTER(belka, LOG_LEVEL_INF);
 #define TABLE_MAX 4096                     /* the set's table's text, written after the head */
 
 static uint64_t chip_id;
+static int board = -ENOENT;     /* the board's code, board.h */
+/* the Belka's cell, LTOPOW's LFP103042, charged at 300 mA; Kryska's at the devicetree's 32 mA,
+ * the nPM1300's least, which a board with no code keeps (FIRMWARE.md, The PMIC) */
+#define BELKA_CHARGE_MA 300u
 /* the set, the number 1–63 (0 a new Belka), the calibration and the gauge's state:
  * store.h's, kept across power-ons */
 static uint8_t state = BELKA_WAITING, fault = FAULT_NONE;
@@ -864,10 +869,11 @@ static int op_info(struct strelka_info *out, void *ctx)
 	out->fw[1] = STRELKA_FW_MINOR;
 	out->fw[2] = STRELKA_FW_PATCH;
 	out->sensor = imu_whoami();
-	/* Kryska by its build; Zvjozdočka by its ICM */
-	out->kind = IS_ENABLED(CONFIG_STRELKA_KRYSKA) ? KIND_KRYSKA :
-		    (out->sensor == WHOAMI_42686P || out->sensor == WHOAMI_42688P) ? KIND_ZVJOZDOCKA :
-		    KIND_BELKA;
+	/* by the board's code, Ugoljok a Belka; with no code, Zvjozdočka by its ICM */
+	out->kind = board == BOARD_KRYSKA ? KIND_KRYSKA :
+		    board == BOARD_ZVJOZDOCKA ? KIND_ZVJOZDOCKA :
+		    (board < 0 && (out->sensor == WHOAMI_42686P || out->sensor == WHOAMI_42688P)) ?
+		    KIND_ZVJOZDOCKA : KIND_BELKA;
 	out->card_in = card_present();
 	out->card_free_mb = card_free_mb();
 	out->card_fs = card_fs();
@@ -1449,9 +1455,13 @@ int main(void)
 	 * (FIRMWARE.md, The PMIC; The magnets and the light); each step of the start in the boot
 	 * log, begun before power_start clears the reset's cause (FIRMWARE.md, The boot log) */
 	boot_begin();
+	board = board_code();
 	rc = pmic_init();
 	if (rc) {
 		fault = FAULT_PMIC_SILENT;
+	} else if (board >= BOARD_BELKA) {
+		/* the Belka's board, codes 1–3, raised to its current; failed, it charges at 32 mA */
+		rc = pmic_charge_current(BELKA_CHARGE_MA);
 	}
 	boot_step(BOOT_B_PMIC, rc);
 	boot_step(BOOT_B_SETTINGS, store_load());   /* the set's address, key and channel, the
@@ -1461,8 +1471,9 @@ int main(void)
 	power_start(false);
 	boot_step(BOOT_B_POWER, magnet_init(on_magnet));
 	hwinfo_get_device_id((uint8_t *)&chip_id, sizeof(chip_id));
-	LOG_INF("Belka, firmware %u.%u.%u, chip %016llx", STRELKA_FW_MAJOR, STRELKA_FW_MINOR,
-		STRELKA_FW_PATCH, (unsigned long long)chip_id);
+	LOG_INF("Belka, firmware %u.%u.%u, chip %016llx, board %d, charge %u mA", STRELKA_FW_MAJOR,
+		STRELKA_FW_MINOR, STRELKA_FW_PATCH, (unsigned long long)chip_id, board,
+		pmic_charge_ma());
 	link_cfg = (struct belka_link_cfg){ .number = store.number, .chip = chip_id,
 					    .address = store.set.address,
 					    .channel = store.set.channel,

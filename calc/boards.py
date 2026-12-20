@@ -19,7 +19,8 @@ def line_count():
         said.append(f"**{name}**: {placed} parts placed, of {kinds} kinds, {basic} of them basic "
                     f"and {preferred} preferred")
     text = ("; ".join(said) + "; the module and the contact in the lid aside — Zvjozdočka the "
-            "Belka's board, her ICM, R24 and TDK's capacitors fitted, their pads empty on the Belka.")
+            "Belka's board, her ICM, R24 and TDK's capacitors fitted, their pads empty on the Belka, "
+            "and each unit of the Belka's board with two of its code's four resistors.")
     return textwrap.fill(text, 100, break_on_hyphens=False)
 
 

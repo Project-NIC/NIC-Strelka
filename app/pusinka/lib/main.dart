@@ -487,7 +487,7 @@ class SettingsScreen extends StatelessWidget {
         const SizedBox(height: 24),
         Text(t.settingsAbout, style: const TextStyle(color: Look.white)),
         const SizedBox(height: 8),
-        const Text('Pušinka 0.1 · NIC-Strelka 0.89', style: TextStyle(color: Look.white)),
+        const Text('Pušinka 0.1 · NIC-Strelka 0.9', style: TextStyle(color: Look.white)),
         const SizedBox(height: 8),
         Image.asset('assets/pusinka.jpg', height: 240, alignment: Alignment.centerLeft),
         const SizedBox(height: 4),

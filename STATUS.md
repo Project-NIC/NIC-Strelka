@@ -2,9 +2,10 @@
 
 # Status
 
-**Concept 0.89:** a design on paper, the boards described for drawing, each unit on its own,
-the firmware built against the SDK for each, the application's base in Flutter, the record on
-NIC-SDK's MUF, a boot log in every unit; nothing run on hardware. The drawn boards come with 0.9.
+**Concept 0.9:** a design on paper, the boards described for drawing, each unit on its own, the
+firmware built against the SDK for each, the application's base in Flutter, the record on NIC-SDK's
+MUF, a boot log in every unit; nothing run on hardware; it waits for boards to run on. The drawn
+boards come after 0.9.
 
 ↑ [NIC-Strelka](README.md)
 
@@ -58,7 +59,7 @@ kinds of source, and each page says which:
 ## What is open
 
 - **the schematic**, to be drawn from [`BOARD.md`](BOARD.md); the board is not drawn, and is drawn
-  for 0.9 alone, once the kit and the makers have answered,
+  after 0.9, once the kit and the makers have answered,
 - **the MIC's cost a fragment** over ESB, measured on the kit, lowering the download's pace if it
   tells,
 - **Kryska's contact**, the Belka's pair for now: a smaller magnetic pair of four contacts — VBUS,
@@ -130,7 +131,66 @@ kinds of source, and each page says which:
   high-g stream, the constants, the units and the place in the set's table
   ([`RECORD.md`](RECORD.md)) — to be read by someone who knows recording formats,
 
-- the magnetic contact's drawing and its seal; the cell's connector matched to its lead.
+- the magnetic contact's drawing and its seal; the cell's connector matched to its lead,
+- **the module's stock**: the BM20M listed at JLCPCB with none in stock when looked, to be asked
+  before the boards are ordered,
+- **the images' key**: the images are signed with MCUboot's development key; the project's own key,
+  and who signs with it, are decided when the first units exist,
+- **the link's timing against the timetable** ([`FIRMWARE.md`](FIRMWARE.md), *What the timetable
+  leaves short*): the timetable kept until the kit measures the period's end and the making of a
+  packet, then `LINK_END_US` and `LINK_PREP_US` moved to what it shows; the windows changed only if
+  Povodok 3's still falls short,
+- **a Belka through a pause**: it records on, on its own clock, its steps kept — whether a pause
+  should stop the steps instead, the pages do not say,
+- **Strelka's own frame carries no version**, where the record, SMP and the live view do; units of a
+  later design mixed with these would need one,
+- **Povodok's service mode**: whether Bluetooth LE and ESB can share the radio under MPSL, so that
+  Bluetooth LE stays on through the whole of it,
+- **two firsts that never hear each other**: the application does not show who follows whom yet; a
+  Povodok at a chain's end keeps the time but passes nothing, hearing no MISS,
+- **the live view's slots compacted** to the units in the session, designed once ESB's times are
+  measured; with it, a number heard twice told by Povodok as a fault,
+- **the application, still to write**: the set it makes up, given by the cable, and `STRELKA.SET`
+  written on a Belka's disk; the joining of every Povodok's messages; a unit's settings editor and
+  its boot log's screen ([`APP.md`](APP.md), 14); the screens past the base; a plugin each for what
+  Flutter does not carry — Android's wired network, the iPhone's wired interface and local network,
+  Bluetooth LE for the Wi-Fi's name and password; the languages' tables read by a speaker of each,
+- **the boot log's empty fields**: UTC, the temperature and the firmware's commit are not filled —
+  whether a Belka knows UTC at all,
+- **the PMIC, the light and the gauge** are the firmware's own copies in `firmware/shared/`;
+  NIC-SDK's `nrf/` holds them made universal, and they are brought to the SDK's with the next large
+  piece of firmware work,
+- **a PMIC silent at the start** leaves a unit on with magnet A and the light dead: whether a unit
+  tries the PMIC's start again,
+- **the Belka's box**: the cell and the stack do not fit the 1551G (20.8 mm against 16.00, the cell
+  30 mm against 29.73) — the 1551K with the cell beside the board, a Korabl of the Belka's own, or
+  LTOPOW's LFP502542, 5 × 25 × 42 mm and 300 mAh, which fits the 1551G on the edge at less than half
+  the hours,
+- **Zvjozdočka at 32 kHz** draws 30–104 mA, 7–24 h on the LFP103042: one size and one cell with the
+  Belka, the difference in the base board for the raw rate — the card on a bus of 32 Mbit/s for the
+  record, or a lower raw rate; her own schematic file, nets and bill column,
+- **Povodok's charge**: its current set with its cell, 200 mA until then,
+- **the drawing**: U7 perhaps behind the module, never under the antenna's end, Kryska's U3 beside
+  the module's body likewise; two layers or four, seen as the board is drawn — four keep a ground
+  under the module and make USB's 90 Ω pair narrow; the eye diagram seen on the first board, D2's
+  sheet, the H5VUT2U's, naming no USB use,
+- **the boards checked before they are ordered**: the drawn schematic's netlist held by
+  `board/netcheck.py`, each footprint against its sheet — the module, the sensor and the PMIC first
+  — JLCPCB's DFM, the BOM and the CPL with its rotations; the first power-up on a limited supply,
+  the rails measured, the programming after,
+- **Kryska in a plastic horseshoe**: whether it fits a shoe once its board is drawn, and how a
+  softening shoe damps the impacts; woken by the cable, how long it shows the charge before it
+  sleeps, and which light says what,
+- **left of the code's review**: Povodok's pinned key and the password's twelve characters, held by
+  the application,
+- **every part through again for price**: JLCPCB's basic or preferred parts where one fits — the
+  LDOs, the PMIC, the Hall switches, the LED, the connector, the slot, the flash and the inductors —
+  quality kept where the board meets a cable,
+- **the analysis**: the thresholds for a horse are Equinosis's, tied to its system, and Strelka's
+  own are derived beside them; for a dog and a cow none is published; what a signal clipped at ±32 g
+  makes of the contact's timing, nobody has measured,
+- **the USB disk's write-protection**, a patch to Zephyr's disk class, offered upstream once it has
+  run.
 
 ## Awaiting measurement
 
@@ -148,7 +208,25 @@ kinds of source, and each page says which:
 - the SYNC's stamp through the DPPI's bridge, its mean delay and its jitter,
 - the first Povodok's mean of the others' SYNCs, whether it comes finer than a tick,
 - the busy times of the cards users have, against the SD standard's longest, and the sustained rate
-  on the 8 MHz bus.
+  on the 8 MHz bus,
+- the SYNC through a download: two periods a minute off ESB, and the turns' length,
+- the link on the radio: the transmitter's off time, the receiver's END delay, the start to the
+  first bit after TXEN, `LINK_PREP_US`, the RSSI's settling, whether the nRF54L takes PACKETPTR at
+  START, whether Wi-Fi's threads hold the link's thread back, and ESB's pace with a Belka's fragment
+  in every other acknowledgement,
+- the set asleep: the train's pitch of 160 µs, the crystal's start each second, half a millisecond's
+  listening on the RC oscillator at ±500 ppm; whether a phone joined to a Povodok not the first
+  reaches every unit,
+- a phone's hotspot carrying four Povodoks at 5 GHz,
+- Kryska's Hall switch on SHPHLD pulling low 96 ms and more against the pin's 50 kΩ; its SD NAND's
+  identification at 400 kHz, a record at 400 Hz and at 4 kHz to its end, the cell pulled mid-record,
+  the current while it records,
+- the light's 1.5 kΩ resistor, by eye,
+- the LSM6DSV16X's reference locked within ±33 % of its rate; each sensor's axes — top up +1 g on Z,
+  a turn left about Z positive; the hoof's LSM6DSV320X drawn onto the grid at a boot's impact of
+  ±320 g,
+- a unit's mounted resonance on the body, by a tap recorded at 32 kHz,
+- ST's time from the supply to the first register read, in no sheet; 30 ms are waited.
 
 ## What anyone can check
 

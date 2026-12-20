@@ -1,9 +1,9 @@
 /* NIC-Strelka — the Belka with its sensor on the FLPR (FIRMWARE.md, The sensor on the FLPR), as
  * Nordic's guide lays it out (the SDK's nrf54l_signing_with_payload.rst): the FLPR's code in a
- * partition inside the first image slot, 0x70000-0x88000, as large as the RAM it is copied into,
+ * partition inside the first image slot, 0x78000-0x90000, as large as the RAM it is copied into,
  * which Nordic's launcher asks, so that MCUboot signs and updates it with the Belka's own; right
- * above the Belka's code, which has 0x10000-0x70000, 384 KB, so that the signed image spans no
- * empty slot, and the slot's rest, 0x88000-0x102000, left for MCUboot's swap. The RAM in its
+ * above the Belka's code, which has 0x18000-0x78000, 384 KB, so that the signed image spans no
+ * empty slot, and the slot's rest, 0x90000-0x106000, left for MCUboot's swap. The RAM in its
  * two parts (the owner, 1 Nov 2026): RAM_00, 256 KB, the main core's alone, which the running
  * FLPR never slows; in RAM_01 the card's buffer of 128 KB, shared, whichever core holds the card
  * using it, the boot log's last words of 64 B and 6 KB spare, the sensor's ring, and the FLPR's
@@ -16,8 +16,8 @@
 			#address-cells = <1>;
 			#size-cells = <1>;
 
-			cpuflpr_code_partition: image@70000 {
-				reg = <0x70000 DT_SIZE_K(96)>;
+			cpuflpr_code_partition: image@78000 {
+				reg = <0x78000 DT_SIZE_K(96)>;
 			};
 		};
 

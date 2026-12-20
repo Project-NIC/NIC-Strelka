@@ -18,7 +18,7 @@ import sys
 
 from intelhex import IntelHex
 
-FLPR_START, FLPR_END = 0x70000, 0x88000      # belka/boards/flpr.overlay, flpr's overlay
+FLPR_START, FLPR_END = 0x78000, 0x90000      # belka/boards/flpr.overlay, flpr's overlay
 
 
 def sign_command(build_belka):

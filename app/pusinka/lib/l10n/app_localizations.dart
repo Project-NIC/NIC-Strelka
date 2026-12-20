@@ -1371,14 +1371,14 @@ abstract class AppLocalizations {
   /// No description provided for @fwHow.
   ///
   /// In en, this message translates to:
-  /// **'By SMP through Povodok, one unit at a time, Povodok last; each unit checks the image\'s signature and keeps the old one should the new not start; a unit off takes it when it is on.'**
+  /// **'By SMP through Povodok, one unit at a time; each unit checks the image\'s signature and keeps the old one should the new not start; a unit off takes it when it is on. Povodok\'s own comes over the cable alone, into MCUboot\'s serial recovery.'**
   String get fwHow;
 
-  /// No description provided for @fwPovodokAgain.
+  /// No description provided for @fwCable.
   ///
   /// In en, this message translates to:
-  /// **'Povodok starts again with the new firmware: join it again.'**
-  String get fwPovodokAgain;
+  /// **'over the cable'**
+  String get fwCable;
 
   /// No description provided for @setNewSet.
   ///

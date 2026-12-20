@@ -2,8 +2,9 @@
 
 What the firmware does is in [`../FIRMWARE.md`](../FIRMWARE.md); here is what of it is written,
 how it is checked, and what the development kit still decides. Two nRF Connect SDK projects on
-Zephyr, the Belka and Povodok, share the radio's code and the protocol's; Kryska is the Belka's
-project built with Kryska's devicetree and configuration; MCUboot stands beside them.
+Zephyr, the Belka and Povodok, share the radio's code and the protocol's; the Belka's image runs
+on Zvjozdočka, Ugoljok and Kryska too, each telling its board by its code; MCUboot stands beside
+them.
 
 ## The layout
 
@@ -68,7 +69,6 @@ Plain C11 without Zephyr, compiled on the host for the tests and into both units
 | [`store`](shared/store.h) | what a unit keeps across power-ons, one home for both |
 | [`boot`](shared/boot.h) | the boot log kept: its records in a ZMS of their own, the running start's last words in RAM, the fatal error's handler |
 | [`crypto_psa.c`](shared/crypto_psa.c) | `common/crypto.h` on the chip's CRACEN through PSA |
-| [`vbusgate/`](shared/vbusgate/) | Strelka's module built into MCUboot: the serial recovery skipped without VBUS |
 | **The commands and the phone** | |
 | [`strelka_mgmt_zephyr`](shared/strelka_mgmt_zephyr.h) | group 64 registered with MCUmgr |
 | [`smp_tcp`](shared/smp_tcp.h) | SMP over TCP on Povodok: port 1337 the one, one phone at a time, a unit's frame in 64/27 with her number queued, 16 kB, the lock first, a phone silent for 3 s let go |
@@ -82,21 +82,22 @@ Plain C11 without Zephyr, compiled on the host for the tests and into both units
 | [`link_belka`](shared/link_belka.c) | the Belka's link thread: the SYNCs' window, her LIVE, a new Belka's HERE, the noise, ESB as the PRX; asleep, half a millisecond a second on 2480 MHz for a train |
 | [`link_povodok`](shared/link_povodok.c) | Povodok's link thread: its SYNC or CALL, the slots, the MISS or its PASS, the noise, ESB as the PTX; the trains, a packet every 160 µs |
 
-### `belka/` — the Belka's project, Kryska's too
+### `belka/` — the Belka's project, Zvjozdočka's, Ugoljok's and Kryska's too
 
 | file | what it does |
 |---|---|
 | `CMakeLists.txt`, `Kconfig`, `prj.conf`, `VERSION` | the project, its own options, its configuration, its version |
-| `sysbuild.conf`, `sysbuild.cmake`, `sysbuild/` | MCUboot beside it with two image slots, the images signed; the VBUS gate built into MCUboot; MCUboot's serial recovery on the USB port |
-| [`boards/nrf54lm20dk_nrf54lm20a_cpuapp.overlay`](belka/boards/nrf54lm20dk_nrf54lm20a_cpuapp.overlay) | the pins of `FIRMWARE.md`, the PMIC's settings, the memory's partitions |
+| `sysbuild.conf`, `sysbuild.cmake`, `sysbuild/` | MCUboot beside it with two image slots, the images signed; the VBUS gate built into MCUboot; MCUboot's serial recovery on the USB port; MCUboot linked in its own partition |
+| [`partitions.dtsi`](belka/partitions.dtsi) | the RRAM's partitions: MCUboot's 96 KB, the two slots of 952 KB; read by the application's devicetree and MCUboot's, so that the two agree |
+| [`boards/nrf54lm20dk_nrf54lm20a_cpuapp.overlay`](belka/boards/nrf54lm20dk_nrf54lm20a_cpuapp.overlay) | the pins of `FIRMWARE.md`, the board's code's among them, the PMIC's settings, the memory's partitions |
 | [`boards/flpr.overlay`](belka/boards/flpr.overlay) | the sensor on the FLPR: the FLPR's code and the ring in RAM, the last words' place |
 | [`boards/sensor_on_app.overlay`](belka/boards/sensor_on_app.overlay) | the fallback, the sensor on the main core, should the FLPR not prove itself |
 | [`dts/bindings/`](belka/dts/bindings/) | the motion sensor's devicetree binding |
+| [`src/board.c`](belka/src/board.c) | the board's code from P1.04 and P1.05, which sets the kind in 64/0 and the charge current |
 | [`src/main.c`](belka/src/main.c) | the Belka's start and loop: the PMIC and the power, the states of power as the link says them, the light, the magnets, the clock, the sensor, the card, USB, and the record's path from a sample to a block on the card |
 | [`src/imu`](belka/src/imu.h) | the motion sensor's driver: ST's LSM6DSV16X and LSM6DSV320X, TDK's ICM-42686-P and ICM-42688-P, told apart by WHO_AM_I |
 | [`src/sensor_flpr.c`](belka/src/sensor_flpr.c) | the same calls answered from the ring while the FLPR reads the sensor |
 | [`src/card`](belka/src/card.h) | the card's writer behind its buffer: a session a file, the file's room taken in one run, a file a power cut left cut at the start |
-| [`boards/kryska.overlay`](belka/boards/kryska.overlay), [`kryska.conf`](belka/kryska.conf) | Kryska laid over the Belka: its SD NAND served as the card, its charge 32 mA |
 
 ### `flpr/` — the FLPR's program
 
@@ -111,7 +112,8 @@ Plain C11 without Zephyr, compiled on the host for the tests and into both units
 | file | what it does |
 |---|---|
 | `CMakeLists.txt`, `Kconfig`, `prj.conf`, `VERSION` | the project, its own options, its configuration, its version |
-| `sysbuild.conf`, `sysbuild.cmake`, `sysbuild/` | as the Belka's, and the nRF7002's driver |
+| `sysbuild.conf`, `sysbuild.cmake`, `sysbuild/` | as the Belka's, but one image slot, and the nRF7002's driver |
+| [`partitions.dtsi`](povodok/partitions.dtsi) | the RRAM's partitions: MCUboot's 96 KB, the one slot of 1 904 KB; read by the application's devicetree and MCUboot's |
 | [`boards/nrf54lm20dk_nrf54lm20a_cpuapp.overlay`](povodok/boards/nrf54lm20dk_nrf54lm20a_cpuapp.overlay) | the pins, the nRF7002 repinned to the module's pins, the network adapter over USB, the memory's partitions, the last words' place |
 | [`src/main.c`](povodok/src/main.c) | Povodok's start and loop: the PMIC and the power, the light, the magnets, USB, the clock, SMP and group 64, the service mode, the announcement on the network by mDNS and DNS-SD (built, not tried) |
 
@@ -271,7 +273,9 @@ MCUboot and the signed update package beside the application, for the target
 `nrf54lm20dk/nrf54lm20a/cpuapp`, the FLPR's program for `nrf54lm20dk/nrf54lm20a/cpuflpr`; the build
 was made on a Linux host without the kit, so **nothing has run on hardware**. What the first build
 taught, now in the files: the frame's head is in the radio's own order; MCUboot's recovery over CDC
-ACM wants the one CDC node and no console of its own; the kit's console UART is SERIAL20, the card's
+ACM wants the one CDC node and no console of its own; a unit's `sysbuild/mcuboot.overlay` takes
+the place of MCUboot's own and so names MCUboot's code partition, else MCUboot is linked in the
+first slot; the kit's console UART is SERIAL20, the card's
 SPIM20's instance, so on the kit the console is the USB port alone; MPSL's FEM-only cut, the
 Belka's, left two callbacks unresolved on the nRF54LM20A, since the SDK's MCUmgr reboot hook calls
 `mpsl_uninit()` whenever MPSL is in — the hook given a prompt in the Belka's `Kconfig` and turned
@@ -281,8 +285,8 @@ its Bluetooth LE, released by `bt_disable()`; the nRF7002's node wants every ban
 **What a review against the pages then found**, read against the SDK's sources, and what was done:
 the USB driver waits for VBUS without end unless told otherwise, so MCUboot and the application
 would have stood still off the cable — the wait is bounded, the application enables the device on
-the stack's VBUS message alone, and MCUboot's wait for a command is gated on VBUS by a patch kept in
-`patches/`, since MCUboot has no hook in it and its pin hook, which the module answered before, is
+the stack's VBUS message alone, and MCUboot's wait for a command is gated on VBUS by NIC-SDK's VBUS gate
+and its patch, since MCUboot has no hook in it and its pin hook, which the module answered before, is
 never asked; the data-ready's interrupt was connected to GPIOTE20's line 0 while the application
 core's interrupt group is 1, so it never ran — the pin goes through nrfx now, its channels allocated
 beside Zephyr's GPIO driver, its handler on the driver's line; every sample carries the stamp taken
@@ -295,11 +299,10 @@ its head that it is built and unrun.
 
 | image | flash | RAM |
 |---|---|---|
-| Belka | 331 kB of 975 with SMP over ESB, the taking and the link, the FLPR's 24 kB at `0x70000` right above the Belka's 384 KB, in the one slot — the merged image signed and sent, built before the link, 418 kB | 142 kB of RAM_00's 256, the filter's 16 kB of samples in it; the card's buffer of 128 kB, the ring's 25 kB and the FLPR's 96 kB in RAM_01 (`FIRMWARE.md`, The sensor on the FLPR) |
-| Kryska | 277 kB of 975, the FLPR's beside it as on the Belka, the signed image 418 kB — built while it still drove the PMIC's BUCK2 and charged to 4.00 V; without them, the supply and the cell the Belka's, not built again | 106 kB of RAM_00's 256 |
+| Belka | 332 kB of 958 with SMP over ESB, the taking and the link, the FLPR's 24 kB at `0x78000` right above the Belka's 384 KB, in the one slot — the merged image signed and sent, 418 kB, the one image of the Belka, Zvjozdočka, Ugoljok and Kryska | 142 kB of RAM_00's 256, the filter's 16 kB of samples in it; the card's buffer of 128 kB, the ring's 25 kB and the FLPR's 96 kB in RAM_01 (`FIRMWARE.md`, The sensor on the FLPR) |
 | the FLPR | 24 kB, inside the Belka's image | 29 kB of its 96 |
-| Povodok | 867 kB of 975, the nRF7002's driver and its firmware in it | 399 kB of 511, the link's thread, its queue of 12 packets and ESB's FIFOs in it, the network's 32 sockets and the phone's frames and queue in it, SMP over ESB's queue of four frames and port 1401's ring of four |
-| MCUboot, each | 89 kB of 968, the watchdog fed | 37 kB |
+| Povodok | 859 kB of 1 950, its one slot, the nRF7002's driver and its firmware in it | 399 kB of 511, the link's thread, its queue of 12 packets and ESB's FIFOs in it, the network's 32 sockets and the phone's frames and queue in it, SMP over ESB's queue of four frames and port 1401's ring of four |
+| MCUboot | the Belka's 89 kB of 96, the watchdog fed; Povodok's 83 kB of 96 | 37 kB; 39 kB |
 
 **What the PMIC's build taught** (step 4 of the three boards): the SDK's LED driver for the nPM1300
 keeps the modes its devicetree gives it and refuses a LED not in the host's mode, so the light
@@ -308,9 +311,8 @@ PMIC's reset modes, the charger's error on LED0 and its charge on LED1, stand un
 takes the light; the charger's driver writes the USB input's limit as the startup limit too, so a
 cable plugged in again keeps it; ship mode is asked of the regulators' node,
 `regulator_parent_ship_mode()`, so each overlay names that node, with no regulator under it;
-Kryska's build takes its devicetree and configuration through sysbuild's own
-variables for the image, the card's SD stack and FatFs left out, which leaves four of the Belka's
-FatFs options unmet, a warning each. The fuel gauge's cell model is the SDK sample's, a Li-ion
+the Belka's SD stack and FatFs serve Kryska's SD NAND as the card, built with no warning of its
+own. The fuel gauge's cell model is the SDK sample's, a Li-ion
 cell's, until the cell is profiled. The development kit has no PMIC on TWIM30's pins, P0.04 and
 P0.03 — its own nPM1300 is set from nRF Connect for Desktop's Board Configurator (the kit's guide,
 2.2) — so with no PMIC answering a unit starts as switched on, its light and its gauge silent,
@@ -436,11 +438,13 @@ pip install -r zephyr/scripts/requirements-base.txt -r nrf/scripts/requirements-
 
 The Zephyr SDK 1.0.1: its minimal bundle unpacked, the Arm toolchain's tarball and the RISC-V one,
 `riscv64-zephyr-elf`, for the FLPR, unpacked **inside its `gnu/` folder**, then `./setup.sh -c`;
-`ZEPHYR_SDK_INSTALL_DIR` names it. Then the three patches, once, MCUboot's into the workspace's
-`bootloader/mcuboot`, the USB disk's write-protection and the file download's failed read into
-`zephyr` (`patches/patches.yml` says what each is), and the builds, from the workspace:
+`ZEPHYR_SDK_INSTALL_DIR` names it. Then the patches, once: NIC-SDK's for MCUboot, the VBUS gate's, into the workspace's
+`bootloader/mcuboot`; the firmware's two, the USB disk's write-protection and the file download's
+failed read, into `zephyr` (`patches/patches.yml` says what each is); then the builds, from the
+workspace:
 
 ```
+west patch -b <NIC-SDK>/nrf/patches -l <NIC-SDK>/nrf/patches/patches.yml apply
 west patch -b <repo>/firmware/patches -l <repo>/firmware/patches/patches.yml apply
 ```
 
@@ -449,8 +453,6 @@ west build -b nrf54lm20dk/nrf54lm20a/cpuflpr --no-sysbuild -d build-flpr <repo>/
 west build -b nrf54lm20dk/nrf54lm20a/cpuapp --sysbuild -d build-belka <repo>/firmware/belka
 python3 <repo>/firmware/flpr/merge.py build-belka build-flpr
 west build -b nrf54lm20dk/nrf54lm20a/cpuapp --sysbuild -d build-povodok <repo>/firmware/povodok
-west build -b nrf54lm20dk/nrf54lm20a/cpuapp --sysbuild -d build-kryska <repo>/firmware/belka -- -Dbelka_EXTRA_CONF_FILE=kryska.conf -Dbelka_EXTRA_DTC_OVERLAY_FILE=boards/kryska.overlay
-python3 <repo>/firmware/flpr/merge.py build-kryska build-flpr
 ```
 
 The Belka is two programs, the FLPR's apart, as Nordic's guide asks

@@ -1,11 +1,11 @@
 """Černuška: a Povodok and its set simulated on a computer, for the application to be written against
 before a board exists: SMP over TCP as COMMANDS.md and PHONE.md have it — port 1337 the one,
 Povodok's own frames and a unit's in 64/27, one phone at a time beginning with the lock and let
-go after 3 s without a frame; Strelka's
-group 64 whole, the system group's echo, parameters and information, the images' state, and to a
-Belka the files' group, giving a record built by strelka_record.py, so that a download is checked to
-the byte; and the live view's messages a period over UDP (live_view.py), a made-up motion in them,
-to the address the application's connection came from. What is simulated here is the talk, not
+go after 3 s without a frame; Strelka's group 64 whole, the system group's echo, parameters and
+information, and to a Belka the images' group and the files' group, giving a record built by
+strelka_record.py, so that a download is checked to the byte; and the live view's messages a
+period over UDP (live_view.py), a made-up motion in them, to the address the application's
+connection came from. What is simulated here is the talk, not
 the radio: the Belkas answer at once, their records are made up, the time is the computer's.
 
     python3 tools/povodok_sim.py                  # 127.0.0.1, ports 1337 and 1401, four Belkas
@@ -57,7 +57,7 @@ BELKA_STATE = {"recording": 0, "alone": 1, "searching": 2, "paused": 3, "waiting
 
 
 class Images:
-    """A unit's two image slots as MCUmgr's image group shows them (Zephyr's img_mgmt): the image
+    """A Belka's two image slots as MCUmgr's image group shows them (Zephyr's img_mgmt): the image
     running, its version; one uploaded into the second slot by 1/1, piece by piece from its offset;
     marked for a test by 1/0 with its hash; taken at the next reset, 0/5 (FIRMWARE.md, The
     firmware's own updates). The firmware confirms the test once it has started whole."""
@@ -222,7 +222,8 @@ class Povodok:
         self.table = bytearray()
         self.table_len = 0
         self.found = {}                 # chip → (rssi, found at)
-        self.images = Images()          # Povodok's own image slots
+        self.fw = FW                    # Povodok's one image slot: a new image over the cable,
+                                        # no image group (FIRMWARE.md, The firmware's own updates)
         self.new_belkas = [0xABCDEF0000000001, 0xABCDEF0000000002]   # heard when searching
         self.search_started = 0.0
         self.period0 = time.monotonic()
@@ -238,7 +239,7 @@ class Povodok:
     # ---- the application's commands, group 64, to Povodok itself ----
     def info(self):
         return dict(chip=self.chip.to_bytes(8, "little"), n=self.number, who=0,
-                    fw=list(self.images.fw),
+                    fw=list(self.fw),
                     build=BUILD, sensor=0, card=dict({"in": False}, mb=0, free=0, fs=0),
                     cell=dict(pct=0, mv=0), temp=0, state=0 if self.record_on else 4, fault=0,
                     cal=0, **({"label": self.label} if self.label else {}))
@@ -605,6 +606,7 @@ class Connection(socketserver.BaseRequestHandler):
         return secret
 
     def os_command(self, read, cmd, body, who, images=None):
+        """The system group; [images] a Belka's two slots, None for Povodok's one."""
         if cmd == 0 and not read:
             return {"r": body["d"]}
         if cmd == 5 and not read:
@@ -616,16 +618,16 @@ class Connection(socketserver.BaseRequestHandler):
         if cmd == 7 and read:
             return {"output": "Zephyr 4.4.0 nRF Connect SDK v3.4.0 NIC-Strelka %s simulated" % who}
         if cmd == 8 and read:
-            return {"bootloader": "MCUboot"} if "query" not in body else {"mode": 1}
+            # MCUboot's mode: swap using move, 3, for a Belka; one slot, 0, for Povodok
+            return {"bootloader": "MCUboot"} if "query" not in body else \
+                {"mode": 0 if images is None else 3}
         raise smp.SmpError(smp.NOTSUP)
 
 
     def povodok_command(self, op, group, cmd, body):
         sim, read = self.server.sim, op == smp.OP_READ
         if group == smp.GROUP_OS:
-            return self.os_command(read, cmd, body, "Povodok", sim.images)
-        if group == smp.GROUP_IMG:
-            return sim.images.command(read, cmd, body)
+            return self.os_command(read, cmd, body, "Povodok")
         if group != smp.GROUP_STRELKA:
             raise smp.SmpError(smp.NOTSUP)
         if cmd == smp.INFO and read:

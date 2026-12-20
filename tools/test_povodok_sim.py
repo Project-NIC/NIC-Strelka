@@ -62,36 +62,22 @@ def main():
         assert c.write(smp.GROUP_OS, 0, {"d": "hi"}) == {"r": "hi"}
         assert c.read(smp.GROUP_OS, 6)["buf_size"] == 2048
         assert "Zephyr" in c.read(smp.GROUP_OS, 7, {"format": "a"})["output"]
-        assert c.read(smp.GROUP_IMG, 0)["images"][0]["version"] == "0.8.0"
-        print("ok the system and the images groups")
+        assert c.read(smp.GROUP_OS, 8, {"query": "mode"}) == {"mode": 0}      # one slot
+        expect(smp.NOTSUP, c.read, smp.GROUP_IMG, 0)       # a new image over the cable alone
+        print("ok the system group; no images group on Povodok")
 
-        # a new image into Povodok's second slot, piece by piece, tested and taken at the reset;
-        # the folder Pušinka fetches it from, its manifest by tools/strelka_images.py
+        # the folder Pušinka fetches the images from, its manifest by tools/strelka_images.py
         image = strelka_images.fake_image("0.8.6", 3000)
         folder = tempfile.mkdtemp()
-        manifest = strelka_images.write(folder, {"belka": image, "kryska": image, "povodok": image})
+        manifest = strelka_images.write(folder, {"belka": image, "povodok": image})
         assert manifest["version"] == "0.8.6" and manifest["images"]["povodok"]["size"] == 3032
         with gzip.open(os.path.join(folder, manifest["images"]["povodok"]["file"])) as f:
             assert f.read() == image
-        assert manifest["images"]["zvjozdocka"]["file"] == "belka.bin.gz"   # the Belka's, today
-        assert strelka_images.kind_of(dict(who=2, kind=1)) == "kryska"
-        assert strelka_images.kind_of(dict(who=2, kind=2)) == "zvjozdocka"
+        assert sorted(manifest["images"]) == ["belka", "povodok"]       # one image for the rest
+        assert strelka_images.kind_of(dict(who=2, kind=1)) == "belka"
+        assert strelka_images.kind_of(dict(who=2, kind=2)) == "belka"
         assert strelka_images.kind_of(dict(who=0)) == "povodok"
-        off = 0
-        while off < len(image):
-            body = {"off": off, "data": image[off:off + 1024]}
-            if off == 0:
-                body.update(len=len(image), sha=hashlib.sha256(image).digest())
-            rsp = c.write(smp.GROUP_IMG, 1, body)
-            off = rsp["off"]
-        assert rsp["match"]
-        slot = c.read(smp.GROUP_IMG, 0)["images"][1]
-        assert slot["version"] == "0.8.6" and not slot["pending"]
-        expect(smp.NOENT, c.write, smp.GROUP_IMG, 0, {"hash": bytes(32), "confirm": False})
-        assert c.write(smp.GROUP_IMG, 0, {"hash": slot["hash"], "confirm": False})["images"][1]["pending"]
-        c.write(smp.GROUP_OS, 5)
-        assert c.read(G, smp.INFO)["fw"] == [0, 8, 6]
-        print("ok a new image uploaded, tested and taken at the reset; its folder and manifest")
+        print("ok the images' folder and manifest")
 
         # 64/19: the set given to Povodok under a fresh lock, the key sealed
         c.give(PASSWORD, 2, 0xA1B2C3D4, 7, bytes(range(16)), label=12)
@@ -174,6 +160,27 @@ def main():
         expect(smp.NOTSUP, c.read, G, smp.UNIT, {"n": 2, "f": smp.frame(smp.OP_READ, G, 0, 0)})
         info = c.read(G, smp.INFO, unit=2)
         assert info["who"] == 2 and info["n"] == 2 and info["sensor"] == 0x44 and info["kind"] == 2
+        # a new image into the Belka's second slot through 64/27, piece by piece, tested and
+        # taken at the reset
+        assert c.read(smp.GROUP_OS, 8, {"query": "mode"}, unit=2) == {"mode": 3}   # swap, move
+        assert c.read(smp.GROUP_IMG, 0, unit=2)["images"][0]["version"] == "0.8.0"
+        off = 0
+        while off < len(image):
+            body = {"off": off, "data": image[off:off + 512]}
+            if off == 0:
+                body.update(len=len(image), sha=hashlib.sha256(image).digest())
+            rsp = c.write(smp.GROUP_IMG, 1, body, unit=2)
+            off = rsp["off"]
+        assert rsp["match"]
+        slot = c.read(smp.GROUP_IMG, 0, unit=2)["images"][1]
+        assert slot["version"] == "0.8.6" and not slot["pending"]
+        expect(smp.NOENT, c.write, smp.GROUP_IMG, 0, {"hash": bytes(32), "confirm": False},
+               unit=2)
+        assert c.write(smp.GROUP_IMG, 0, {"hash": slot["hash"], "confirm": False},
+                       unit=2)["images"][1]["pending"]
+        c.write(smp.GROUP_OS, 5, unit=2)
+        assert c.read(G, smp.INFO, unit=2)["fw"] == [0, 8, 6]
+        print("ok a new image uploaded to a Belka through Povodok, tested and taken at the reset")
         sessions = c.read(G, smp.SESSIONS, {"from": 0}, unit=2)
         assert len(sessions["list"]) == 1 and not sessions["more"]
         entry = sessions["list"][0]

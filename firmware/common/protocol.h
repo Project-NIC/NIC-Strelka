@@ -12,8 +12,8 @@
 #include <stdint.h>
 
 #define STRELKA_FW_MAJOR 0            /* the design's version the code follows; the build's hash */
-#define STRELKA_FW_MINOR 8            /* tells the rest (RECORD.md, The head) */
-#define STRELKA_FW_PATCH 9            /* beta 0.89: 0.8.9 */
+#define STRELKA_FW_MINOR 9            /* tells the rest (RECORD.md, The head) */
+#define STRELKA_FW_PATCH 0            /* 0.9: 0.9.0 */
 
 #define PACKED __attribute__((packed))
 

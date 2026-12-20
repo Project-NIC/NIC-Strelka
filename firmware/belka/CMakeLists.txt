@@ -9,11 +9,8 @@ cmake_minimum_required(VERSION 3.20.0)
 # the shared Kconfig first, the unit's own after it, so that the unit's values win; a file given
 # by -D<project>_EXTRA_CONF_FILE comes after both
 set(CONF_FILE ${CMAKE_CURRENT_LIST_DIR}/../shared/common.conf ${CMAKE_CURRENT_LIST_DIR}/prj.conf)
-# Kryska: the Belka's firmware for Kryska's board, its devicetree and configuration laid over, by
-# sysbuild's own variables for the image (boards/kryska.overlay):
-#
-#     west build -b nrf54lm20dk/nrf54lm20a/cpuapp --sysbuild firmware/belka --
-#         -Dbelka_EXTRA_CONF_FILE=kryska.conf -Dbelka_EXTRA_DTC_OVERLAY_FILE=boards/kryska.overlay
+# one image for every board of the Belka's kind and Kryska's: the board's code says which
+# (src/board.c)
 
 # the sensor on the FLPR; first, so that the fallback's overlay, given after it, wins
 # (boards/sensor_on_app.overlay, with CONFIG_STRELKA_SENSOR_FLPR=n)
@@ -28,6 +25,7 @@ set(SHARED ${CMAKE_CURRENT_LIST_DIR}/../shared)
 set(NIC_SDK ${CMAKE_CURRENT_LIST_DIR}/../../../NIC-SDK CACHE PATH "NIC-SDK's checkout")
 target_sources(app PRIVATE
   src/main.c
+  src/board.c
   ${NIC_SDK}/muf/muf.c
   ${SHARED}/clock.c
   ${SHARED}/crypto_psa.c

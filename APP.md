@@ -146,9 +146,10 @@ from (*The base*, below). Android, iPhone and a computer alike.
     folder [`firmware/images/`](firmware/images/) — gzipped, beside a manifest of the version, the
     sizes and the SHA-256 — while the phone is online, kept on it and checked by its size, its hash
     and its header's version; then given by SMP through the first Povodok to the Belkas, one at a
-    time, and to the Povodoks, the one joined last, which starts again and is joined again: each
-    image into the unit's second slot by MCUmgr's image group, marked for a test, the unit started
-    again. A unit off takes it when it is on.
+    time: each image into the Belka's second slot by MCUmgr's image group, marked for a test, the
+    Belka started again. A unit off takes it when it is on. A Povodok has one image slot and takes
+    its own over the cable alone ([`FIRMWARE.md`](FIRMWARE.md)); the screen shows its version and
+    says so.
 14. **A unit's own settings and its starts.** A unit's settings are one table, read and written by
     64/25, a Belka's through Povodok; the editor is made of what the unit gives — each value's
     name, unit, limits, default and value — so that a value a later firmware adds shows with no new

@@ -1,17 +1,15 @@
-"""NIC-Strelka — the firmware's images for the application: the signed images MCUboot takes — the
-Belka's with the FLPR's program inside it (firmware/flpr/merge.py); Zvjozdočka's, today the
-Belka's own, its entry the Belka's file then; Kryska's; Povodok's — gzipped into one folder beside a
-manifest, firmware/images/ in the public repository, where Pušinka fetches them (APP.md, What it
-must do, 13; firmware/images/README.md).
+"""NIC-Strelka — the firmware's images for the application: the two signed images MCUboot takes —
+the Belka's, the FLPR's program inside it (firmware/flpr/merge.py), for every unit but Povodok, each
+telling its board by its code (BOARD.md, The board's code); Povodok's — gzipped into one folder
+beside a manifest, firmware/images/ in the public repository, where Pušinka fetches them (APP.md,
+What it must do, 13; firmware/images/README.md).
 
-    python3 tools/strelka_images.py <folder> belka=<signed.bin> zvjozdocka=<signed.bin> \
-        kryska=<signed.bin> povodok=<signed.bin>
+    python3 tools/strelka_images.py <folder> belka=<signed.bin> povodok=<signed.bin>
 
-manifest.json: the version the images carry in their MCUboot headers, and for each kind its gzipped
+manifest.json: the version the images carry in their MCUboot headers, and for each image its gzipped
 file and the image's own size and SHA-256 — the image's, not the file's — so that the application
-checks what it will send; Zvjozdočka given none, or the Belka's very image, takes the Belka's file.
-The images are signed by the maker's key; the development key MCUboot builds with when none is
-given is public, and its images are never put there.
+checks what it will send. The images are signed by the maker's key; the development key MCUboot
+builds with when none is given is public, and its images are never put there.
 """
 
 import gzip
@@ -21,7 +19,7 @@ import os
 import struct
 import sys
 
-KINDS = ("belka", "zvjozdocka", "kryska", "povodok")
+KINDS = ("belka", "povodok")
 MAGIC = 0x96F3B83D                        # MCUboot's image header (bootutil/image.h, IMAGE_MAGIC)
 # magic, load address, the header's size, the protected TLVs' size, the image's size, flags, then
 # the version: major, minor, revision, build
@@ -38,11 +36,9 @@ def version_of(image):
 
 
 def kind_of(info):
-    """The image a unit takes by its 64/0: Povodok's, Kryska's, Zvjozdočka's or the Belka's
-    (COMMANDS.md, info's `who` and `kind`)."""
-    if info.get("who") == 0:
-        return "povodok"
-    return {1: "kryska", 2: "zvjozdocka"}.get(info.get("kind"), "belka")
+    """The image a unit takes by its 64/0: Povodok's, or the Belka's for every other unit
+    (COMMANDS.md, info's `who`)."""
+    return "povodok" if info.get("who") == 0 else "belka"
 
 
 def fake_image(version, size=4096, fill=0x5A):
@@ -59,18 +55,13 @@ def write(folder, images):
         raise ValueError("the images carry different versions: %s" % sorted(versions))
     os.makedirs(folder, exist_ok=True)
     manifest = {"version": versions.pop(), "images": {}}
-    if "belka" in images and images.get("zvjozdocka", images["belka"]) == images["belka"]:
-        images = dict(images, zvjozdocka=images["belka"])     # the Belka's, one file for both
-    files = {}
     for kind in KINDS:
         if kind not in images:
             continue
         data = images[kind]
-        name = files.get(data) or kind + ".bin.gz"
-        if data not in files:
-            files[data] = name
-            with open(os.path.join(folder, name), "wb") as f:
-                f.write(gzip.compress(data, 9, mtime=0))  # the same bytes for the same image
+        name = kind + ".bin.gz"
+        with open(os.path.join(folder, name), "wb") as f:
+            f.write(gzip.compress(data, 9, mtime=0))      # the same bytes for the same image
         manifest["images"][kind] = dict(file=name, size=len(data),
                                         sha256=hashlib.sha256(data).hexdigest())
     with open(os.path.join(folder, MANIFEST), "w") as f:
