@@ -7,6 +7,7 @@
 / {
 	chosen {
 		zephyr,code-partition = &boot_partition;
+		zephyr,boot-mode = &boot_mode0;
 	};
 };
 
@@ -15,5 +16,18 @@
 
 	boot_cdc_acm_uart: boot_cdc_acm_uart {
 		compatible = "zephyr,cdc-acm-uart";
+	};
+};
+
+/* the boot mode, kept through a soft reset in GPREGRET[1], the devicetree's gpregret2: MCUmgr's
+ * restart with its boot_mode 1 sends Povodok into MCUboot's serial recovery, which reads it here
+ * and clears it; power.c's own marks there, 5Ah and 5Ch, are never 1, and MCUboot leaves them */
+&gpregret2 {
+	status = "okay";
+
+	boot_mode0: boot_mode@0 {
+		compatible = "zephyr,retention";
+		status = "okay";
+		reg = <0x0 0x1>;
 	};
 };

@@ -157,6 +157,7 @@ The pages are in English.
 |---|---|
 | **Start here** | |
 | [`STATUS.md`](STATUS.md) | what is closed, what is open, what only a built unit can tell |
+| [`COMPATIBILITY.md`](COMPATIBILITY.md) | what runs on which system, from which version, and why not elsewhere |
 | [`REQUIREMENTS.md`](REQUIREMENTS.md) | what a set must do, in ranges |
 | [`NAMES.md`](NAMES.md) | the dogs, and what the names mean; every part drawn |
 | **For the vet and the user** | |

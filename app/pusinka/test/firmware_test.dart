@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -7,8 +8,10 @@ import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalization
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pusinka/cable.dart';
 import 'package:pusinka/firmware.dart';
 import 'package:pusinka/l10n/app_localizations.dart';
+import 'package:strelka/strelka.dart';
 
 Widget localized(Widget child) => MaterialApp(
       locale: const Locale('en'),
@@ -36,6 +39,32 @@ Uint8List image(int size) {
     b[32 + i] = (0x5A + i) & 0xFF;
   }
   return b;
+}
+
+/// A made-up MCUboot recovery behind a port: the image kept, the restarts counted.
+class FakeRecovery {
+  final StreamController<Uint8List> _out = StreamController();
+  final RecoveryReader _reader = RecoveryReader();
+  final BytesBuilder image = BytesBuilder();
+  int resets = 0;
+
+  CablePort port() => CablePort(_out.stream, _write, () async {});
+
+  Future<void> _write(Uint8List bytes) async {
+    for (final f in _reader.add(bytes)) {
+      final h = SmpHeader.parse(f);
+      final body = decodeCborMap(Uint8List.sublistView(f, 8));
+      final Map<String, Object?> answer;
+      if (h.group == groupImg && h.cmd == 1) {
+        if (body['off'] == image.length) image.add(body['data'] as Uint8List);
+        answer = {'rc': 0, 'off': image.length};
+      } else {
+        resets++;
+        answer = {'rc': 0};
+      }
+      _out.add(recoveryLines(smpFrame(h.op + 1, h.group, h.seq, h.cmd, body: answer)));
+    }
+  }
 }
 
 /// The firmware's screen: the version kept on the phone, the units each with its own and its
@@ -98,5 +127,85 @@ void main() {
     expect(given, [(1, 2037)]);                     // the Belka's image; Povodok's not given
     expect(find.text('done ✓'), findsOneWidget);
     expect(find.text('over the cable'), findsOneWidget);
+  });
+
+  testWidgets('Povodok asked into its recovery, its port found, its image sent over the cable',
+      (tester) async {
+    final rec = FakeRecovery();
+    var asked = 0, opened = 0;
+    await tester.runAsync(() async {
+      await tester.pumpWidget(localized(FirmwareScreen(
+        dir: dir,
+        cableHere: true,
+        poll: const Duration(milliseconds: 10),
+        settle: Duration.zero,
+        loadRows: () async => [FirmwareRow(null, {'who': 0, 'n': 0, 'fw': [0, 8, 5]})],
+        toRecovery: () async => asked++,
+        openCable: () async => opened++ == 0 ? null : rec.port(),   // there after the restart
+      )));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pump();
+    await tester.runAsync(() async {
+      await tester.tap(find.text('send it over the cable'));
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    });
+    await tester.pump();
+    final want = File('${dir.path}/povodok.bin').readAsBytesSync();
+    expect(asked, 1);
+    expect(rec.image.toBytes(), want);
+    expect(rec.resets, 1);
+    expect(find.text('done ✓'), findsOneWidget);
+    expect(find.text('Povodok starts on its new firmware: join it again'), findsOneWidget);
+  });
+
+  testWidgets('from the join screen, no client: Povodok in its recovery started again',
+      (tester) async {
+    final rec = FakeRecovery();
+    await tester.runAsync(() async {
+      await tester.pumpWidget(localized(FirmwareScreen(
+          dir: dir, cableHere: true, openCable: () async => rec.port())));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pump();
+    expect(find.text('P1'), findsOneWidget);
+    await tester.runAsync(() async {
+      await tester.tap(find.text('restart without a firmware'));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pump();
+    expect(rec.resets, 1);
+    expect(rec.image.length, 0);
+  });
+
+  testWidgets('the recovery refused off the cable; no serial port on this system', (tester) async {
+    await tester.runAsync(() async {
+      await tester.pumpWidget(localized(FirmwareScreen(
+        dir: dir,
+        cableHere: true,
+        loadRows: () async => [FirmwareRow(null, {'who': 0, 'n': 0, 'fw': [0, 8, 5]})],
+        toRecovery: () async => throw const SmpError(Rc.badState),
+        openCable: () async => null,
+      )));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pump();
+    await tester.runAsync(() async {
+      await tester.tap(find.text('send it over the cable'));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await tester.pump();
+    expect(find.text('refused: the cable in first, and not while the set records'), findsOneWidget);
+    await tester.runAsync(() async {
+      await tester.pumpWidget(localized(FirmwareScreen(
+        key: UniqueKey(),
+        dir: dir,
+        cableHere: false,
+        loadRows: () async => [FirmwareRow(null, {'who': 0, 'n': 0, 'fw': [0, 8, 5]})],
+      )));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pump();
+    expect(find.textContaining('not on this system'), findsOneWidget);
   });
 }

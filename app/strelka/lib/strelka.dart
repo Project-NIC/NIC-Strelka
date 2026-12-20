@@ -14,5 +14,6 @@ export 'src/live_view.dart';
 export 'src/new_set.dart';
 export 'src/places.dart';
 export 'src/record.dart';
+export 'src/recovery.dart';
 export 'src/smp.dart';
 export 'src/units.dart';

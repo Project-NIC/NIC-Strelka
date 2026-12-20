@@ -706,10 +706,38 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get fwHow =>
-      'Přes SMP skrze Povodok, jedna jednotka po druhé; každá jednotka ověří podpis obrazu a nechá si starý, kdyby nový nenaběhl; vypnutá ho dostane, až bude zapnutá. Povodok dostává svůj jen kabelem, do sériové obnovy MCUbootu.';
+      'Přes SMP skrze Povodok, jedna jednotka po druhé; každá jednotka ověří podpis obrazu a nechá si starý, kdyby nový nenaběhl; vypnutá ho dostane, až bude zapnutá. Povodok dostává svůj kabelem: restartovaný do sériové obnovy MCUbootu, pak obraz poslaný po jeho sériovém portu USB — přes USB host Androidu nebo port počítače; ne na iPhonu ani iPadu.';
 
   @override
   String get fwCable => 'kabelem';
+
+  @override
+  String get fwSendCable => 'poslat kabelem';
+
+  @override
+  String get fwLeaveRecovery => 'restartovat bez firmwaru';
+
+  @override
+  String get fwToRecovery =>
+      'Povodok restartován do obnovy: čeká se na jeho port';
+
+  @override
+  String get fwNoPort =>
+      'žádný port obnovy: je zapojený kabel a Povodok na něm?';
+
+  @override
+  String get fwCableFirst => 'odmítnuto: nejdřív kabel, a ne během záznamu';
+
+  @override
+  String get fwCableNot =>
+      'na tomto systému ne: na iPhonu ani iPadu tato aplikace sériový port USB nemá';
+
+  @override
+  String get fwRecoveryEntry => 'Povodok v obnově: jeho firmware kabelem';
+
+  @override
+  String get fwRestarted =>
+      'Povodok startuje s novým firmwarem: připoj se k němu znovu';
 
   @override
   String get setNewSet => 'Nová sada';

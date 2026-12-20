@@ -54,6 +54,12 @@ void main() {
     c.close();
   });
 
+  test('Povodok asked into its serial recovery by 0/5 with its boot_mode', () async {
+    final c = await SmpClient.connect(host, port: base, password: password);
+    await povodokToRecovery(c);                       // the simulator marks it and serves on
+    c.close();
+  });
+
   test('without the lock access is denied; SMP version 0 taken as 1 is', () async {
     final c = await SmpClient.connect(host, port: base);
     await expectLater(c.read(groupStrelka, Strelka.info), code(Rc.access));

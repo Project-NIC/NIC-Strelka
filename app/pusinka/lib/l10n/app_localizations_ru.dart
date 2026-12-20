@@ -707,10 +707,39 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get fwHow =>
-      'По SMP через Povodok, по одному устройству; каждое устройство проверяет подпись образа и оставляет старый, если новый не запустится; выключенное получит его, когда будет включено. Povodok получает свою прошивку только по кабелю, через последовательное восстановление MCUboot.';
+      'По SMP через Povodok, по одному устройству; каждое устройство проверяет подпись образа и оставляет старый, если новый не запустится; выключенное получит его, когда будет включено. Povodok получает свою прошивку по кабелю: перезапущенный в последовательное восстановление MCUboot, затем образ отправляется по его последовательному порту USB — через USB-хост Android или порт компьютера; не на iPhone и не на iPad.';
 
   @override
   String get fwCable => 'по кабелю';
+
+  @override
+  String get fwSendCable => 'отправить по кабелю';
+
+  @override
+  String get fwLeaveRecovery => 'перезапустить без прошивки';
+
+  @override
+  String get fwToRecovery =>
+      'Povodok перезапущен в восстановление: ждём его порт';
+
+  @override
+  String get fwNoPort =>
+      'нет порта восстановления: подключён ли кабель и Povodok к нему?';
+
+  @override
+  String get fwCableFirst => 'отказано: сначала кабель, и не во время записи';
+
+  @override
+  String get fwCableNot =>
+      'не в этой системе: на iPhone и iPad у этого приложения нет последовательного порта USB';
+
+  @override
+  String get fwRecoveryEntry =>
+      'Povodok в восстановлении: его прошивка по кабелю';
+
+  @override
+  String get fwRestarted =>
+      'Povodok запускается с новой прошивкой: подключитесь к нему снова';
 
   @override
   String get setNewSet => 'Новый набор';

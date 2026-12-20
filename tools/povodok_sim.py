@@ -213,6 +213,7 @@ class Povodok:
         self.record_on, self.live, self.searching = False, 0, False
         self.face_s = 5.0                # a face's samples in 64/22, shorter for the tests
         self.fetching = False           # 64/21's download running
+        self.recovery = False           # 0/5 with boot_mode 1 taken: Povodok into its recovery
         self.streams = []               # the connections on the download's port
         self.stream_lock = threading.Lock()
         self.service = True             # the service mode until 64/20 (FIRMWARE.md)
@@ -610,6 +611,13 @@ class Connection(socketserver.BaseRequestHandler):
         if cmd == 0 and not read:
             return {"r": body["d"]}
         if cmd == 5 and not read:
+            if images is None and body.get("boot_mode") == 1:
+                # into MCUboot's serial recovery, refused while the set records (and, on the
+                # board, off the cable); the simulator marks it and serves on
+                if self.server.sim.record_on:
+                    raise smp.SmpError(smp.BAD_STATE)
+                self.server.sim.recovery = True
+                return {}
             if images is not None:
                 images.reset()                  # started again: a test pending taken
             return {}

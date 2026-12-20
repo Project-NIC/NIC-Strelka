@@ -20,6 +20,8 @@
 #include <zephyr/drivers/watchdog.h>
 #include <zephyr/sys/reboot.h>
 #include <zephyr/logging/log.h>
+#include <zephyr/mgmt/mcumgr/mgmt/callbacks.h>
+#include <zephyr/retention/bootmode.h>
 #include <zephyr/net/dns_sd.h>
 #include "ble_prov.h"
 #include "boot.h"
@@ -112,6 +114,32 @@ static void reboot_now(struct k_work *w)
 	power_restart(factory_restart);
 }
 static K_WORK_DELAYABLE_DEFINE(reboot_work, reboot_now);
+
+/* MCUmgr's restart, 0/5, with its boot_mode 1: into MCUboot's serial recovery, the firmware over
+ * the cable from the application (FIRMWARE.md, The firmware's own updates) — only on the cable,
+ * for the USB driver waits 200 ms for VBUS at MCUboot's start and no more, and a recovery begun
+ * without it would wait for good on a port never up; and not while the set records */
+static enum mgmt_cb_return on_reset(uint32_t event, enum mgmt_cb_return prev, int32_t *rc,
+				    uint16_t *group, bool *abort_more, void *data, size_t size)
+{
+	const struct os_mgmt_reset_data *r = data;
+
+	ARG_UNUSED(event);
+	ARG_UNUSED(prev);
+	ARG_UNUSED(group);
+	ARG_UNUSED(abort_more);
+	ARG_UNUSED(size);
+	if (r->boot_mode == BOOT_MODE_TYPE_BOOTLOADER &&
+	    (measuring || (pmic_present() && !pmic_vbus()))) {
+		*rc = MGMT_ERR_EBADSTATE;
+		return MGMT_CB_ERROR_RC;
+	}
+	return MGMT_CB_OK;
+}
+static struct mgmt_callback reset_hook = {
+	.callback = on_reset,
+	.event_id = MGMT_EVT_OP_OS_MGMT_RESET,
+};
 
 /* ---- the record's state, from the magnets and from the application --------------------------- */
 
@@ -634,6 +662,7 @@ int main(void)
 	boot_step(BOOT_P_BLE, ble_prov_init());  /* the network's name and password, the service
 						  * mode */
 	strelka_mgmt_zephyr_init(&ops, NULL);
+	mgmt_callback_register(&reset_hook);     /* MCUmgr's restart into the recovery, checked */
 	rc = smp_tcp_init();             /* the phone's side: port 1337 */
 	if (rc == 0) {
 		rc = smp_link_povodok_init(&link);   /* their frames over ESB, and 1401 */

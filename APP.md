@@ -12,7 +12,8 @@
 
 Pušinka is written by its users; Strelka gives them this list, the interface to the byte
 ([`PHONE.md`](PHONE.md)), the record's format ([`RECORD.md`](RECORD.md)) and a base to start
-from (*The base*, below). Android, iPhone and a computer alike.
+from (*The base*, below). Android, iPhone and a computer alike; the systems and their lowest
+versions in [`COMPATIBILITY.md`](COMPATIBILITY.md).
 
 ## What it must do
 
@@ -22,20 +23,22 @@ from (*The base*, below). Android, iPhone and a computer alike.
    gathering*). It gives Povodok the network's name and password over Bluetooth LE in Povodok's
    service mode, and sends 64/20 once the set is made up, so that it records and shows the live view
    ([`FIRMWARE.md`](FIRMWARE.md), *The service mode*); it shows a Povodok as 1–4 and the set by its
-   own number. On Android it asks for the wired network and binds its sockets to it, since a link
-   without the internet never becomes the phone's default; on iPhone it asks for the wired interface
-   and declares its use of the local network. The password, twelve characters at least, is entered
-   once, when the set is first joined, and kept in the phone's own keystore; from then on the
-   application locks every unit by it itself, as headphones paired once — a challenge and its answer
-   ([`COMMANDS.md`](COMMANDS.md), *The lock*). Povodok's own key is pinned at the first joining and
-   shown in the settings as a fingerprint; another key is refused, taken only at the user's word
-   after Povodok's factory settings. The factory password, shorter, is changed at once. It asks
-   again only before the erasing, the formatting, the disk opened for writing and a unit's
-   forgetting. A unit off while the password is changed keeps the old one: it is given its factory
-   settings and joined again, its records kept. Joined, it keeps one connection to Povodok and
-   asks every unit through it, one after another; it reads 64/14 once a second whenever it has
-   nothing else to ask, and with no answer for 3 s shows the connection lost
-   ([`PHONE.md`](PHONE.md), *The link*).
+   own number. On Android it asks for the wired network and binds its sockets to it, since the
+   system, not the application, chooses the phone's default network, and it may be another
+   ([Android, Reading network
+   state](https://developer.android.com/develop/connectivity/network-ops/reading-network-state)); on
+   iPhone it asks for the wired interface and declares its use of the local network. The password,
+   twelve characters at least, is entered once, when the set is first joined, and kept in the
+   phone's own keystore; from then on the application locks every unit by it itself, as headphones
+   paired once — a challenge and its answer ([`COMMANDS.md`](COMMANDS.md), *The lock*). Povodok's
+   own key is pinned at the first joining and shown in the settings as a fingerprint; another key is
+   refused, taken only at the user's word after Povodok's factory settings. The factory password,
+   shorter, is changed at once. It asks again only before the erasing, the formatting, the disk
+   opened for writing and a unit's forgetting. A unit off while the password is changed keeps the
+   old one: it is given its factory settings and joined again, its records kept. Joined, it keeps
+   one connection to Povodok and asks every unit through it, one after another; it reads 64/14 once
+   a second whenever it has nothing else to ask, and with no answer for 3 s shows the connection
+   lost ([`PHONE.md`](PHONE.md), *The link*).
 2. **The set.** A map: the first Povodok, the other Povodoks it hears, and the Belkas. For each
    Belka who gave it — the first heard it itself, or Povodok 1–3 passed it — its state once a
    minute — the cell, the temperature, the card, the SYNC's signal, the clock, the steps out of
@@ -148,8 +151,11 @@ from (*The base*, below). Android, iPhone and a computer alike.
     and its header's version; then given by SMP through the first Povodok to the Belkas, one at a
     time: each image into the Belka's second slot by MCUmgr's image group, marked for a test, the
     Belka started again. A unit off takes it when it is on. A Povodok has one image slot and takes
-    its own over the cable alone ([`FIRMWARE.md`](FIRMWARE.md)); the screen shows its version and
-    says so.
+    its own over the cable: the application restarts it into MCUboot's serial recovery and sends the
+    image on its USB serial port — Android by its USB host, Windows, macOS and Linux by their serial
+    ports; not an iPhone or an iPad, which give an application no USB serial port
+    ([`FIRMWARE.md`](FIRMWARE.md), [`COMPATIBILITY.md`](COMPATIBILITY.md)). A Povodok left in the
+    recovery is reached from the join screen.
 14. **A unit's own settings and its starts.** A unit's settings are one table, read and written by
     64/25, a Belka's through Povodok; the editor is made of what the unit gives — each value's
     name, unit, limits, default and value — so that a value a later firmware adds shows with no new

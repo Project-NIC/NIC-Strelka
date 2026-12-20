@@ -15,11 +15,13 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  flutter_libserialport: ^0.6.0 # Povodok's recovery on Windows, macOS, Linux: libserialport, LGPL-3.0
   flutter_secure_storage: ^11.2.0
   intl: any
   material_ui: ^1.11.0
   path_provider: ^2.1.6
   wakelock_plus: ^1.4.0         # the screen kept on while joined: Android's FLAG_KEEP_SCREEN_ON
+  usb_serial: ^0.6.0            # Povodok's recovery on Android, by its USB host API: CDC-ACM
   strelka:
     path: ../strelka
 

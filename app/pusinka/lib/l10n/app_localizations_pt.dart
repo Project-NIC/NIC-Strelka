@@ -73,7 +73,8 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get measUnits => 'Unidades: todas na sessão, escolhidas depois nas curvas';
+  String get measUnits =>
+      'Unidades: todas na sessão, escolhidas depois nas curvas';
 
   @override
   String get measNote => 'Nota: o lugar, o animal, o que aconteceu';
@@ -707,10 +708,40 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get fwHow =>
-      'Por SMP através do Povodok, uma unidade de cada vez; cada unidade verifica a assinatura da imagem e mantém a antiga se a nova não arrancar; uma desligada recebe-a quando estiver ligada. O Povodok recebe a sua só pelo cabo, na recuperação série do MCUboot.';
+      'Por SMP através do Povodok, uma unidade de cada vez; cada unidade verifica a assinatura da imagem e mantém a antiga se a nova não arrancar; uma desligada recebe-a quando estiver ligada. O Povodok recebe a sua pelo cabo: reiniciado na recuperação série do MCUboot, e a imagem enviada pela sua porta série USB — o anfitrião USB do Android ou a porta de um computador; não num iPhone nem num iPad.';
 
   @override
   String get fwCable => 'por cabo';
+
+  @override
+  String get fwSendCable => 'enviar por cabo';
+
+  @override
+  String get fwLeaveRecovery => 'reiniciar sem firmware';
+
+  @override
+  String get fwToRecovery =>
+      'Povodok reiniciado na sua recuperação: à espera da sua porta';
+
+  @override
+  String get fwNoPort =>
+      'nenhuma porta de recuperação: o cabo está ligado e o Povodok nele?';
+
+  @override
+  String get fwCableFirst =>
+      'recusado: primeiro o cabo, e não enquanto o conjunto grava';
+
+  @override
+  String get fwCableNot =>
+      'não neste sistema: num iPhone ou num iPad esta aplicação não tem porta série USB';
+
+  @override
+  String get fwRecoveryEntry =>
+      'Povodok na sua recuperação: o seu firmware por cabo';
+
+  @override
+  String get fwRestarted =>
+      'O Povodok arranca com o seu novo firmware: junte-se de novo';
 
   @override
   String get setNewSet => 'Um novo conjunto';

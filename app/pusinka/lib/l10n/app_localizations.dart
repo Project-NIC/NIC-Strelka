@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_cs.dart';
@@ -83,8 +83,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -92,9 +91,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -1371,7 +1368,7 @@ abstract class AppLocalizations {
   /// No description provided for @fwHow.
   ///
   /// In en, this message translates to:
-  /// **'By SMP through Povodok, one unit at a time; each unit checks the image\'s signature and keeps the old one should the new not start; a unit off takes it when it is on. Povodok\'s own comes over the cable alone, into MCUboot\'s serial recovery.'**
+  /// **'By SMP through Povodok, one unit at a time; each unit checks the image\'s signature and keeps the old one should the new not start; a unit off takes it when it is on. Povodok\'s own goes over the cable: Povodok restarted into MCUboot\'s serial recovery, then the image sent on its USB serial port — Android\'s USB host, or a computer\'s port; not on an iPhone or an iPad.'**
   String get fwHow;
 
   /// No description provided for @fwCable.
@@ -1379,6 +1376,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'over the cable'**
   String get fwCable;
+
+  /// No description provided for @fwSendCable.
+  ///
+  /// In en, this message translates to:
+  /// **'send it over the cable'**
+  String get fwSendCable;
+
+  /// No description provided for @fwLeaveRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'restart without a firmware'**
+  String get fwLeaveRecovery;
+
+  /// No description provided for @fwToRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'Povodok restarted into its recovery: its port awaited'**
+  String get fwToRecovery;
+
+  /// No description provided for @fwNoPort.
+  ///
+  /// In en, this message translates to:
+  /// **'no recovery port: is the cable in, Povodok on it?'**
+  String get fwNoPort;
+
+  /// No description provided for @fwCableFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'refused: the cable in first, and not while the set records'**
+  String get fwCableFirst;
+
+  /// No description provided for @fwCableNot.
+  ///
+  /// In en, this message translates to:
+  /// **'not on this system: on an iPhone or an iPad this application has no USB serial port'**
+  String get fwCableNot;
+
+  /// No description provided for @fwRecoveryEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Povodok in its recovery: its firmware over the cable'**
+  String get fwRecoveryEntry;
+
+  /// No description provided for @fwRestarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Povodok starts on its new firmware: join it again'**
+  String get fwRestarted;
 
   /// No description provided for @setNewSet.
   ///

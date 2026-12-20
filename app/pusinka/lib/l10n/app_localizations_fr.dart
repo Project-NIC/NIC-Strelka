@@ -74,7 +74,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get measUnits => 'Unités : toutes dans la session, choisies ensuite dans les courbes';
+  String get measUnits =>
+      'Unités : toutes dans la session, choisies ensuite dans les courbes';
 
   @override
   String get measNote => 'Note : le lieu, l’animal, ce qui s’est passé';
@@ -707,10 +708,40 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get fwHow =>
-      'Par SMP via le Povodok, une unité après l’autre ; chaque unité vérifie la signature de l’image et garde l’ancienne si la nouvelle ne démarre pas ; une unité éteinte la reçoit une fois allumée. Le Povodok ne reçoit la sienne que par le câble, dans la récupération série de MCUboot.';
+      'Par SMP via le Povodok, une unité après l’autre ; chaque unité vérifie la signature de l’image et garde l’ancienne si la nouvelle ne démarre pas ; une unité éteinte la reçoit une fois allumée. Le Povodok reçoit la sienne par le câble : redémarré dans la récupération série de MCUboot, puis l’image envoyée sur son port série USB — l’hôte USB d’Android ou le port d’un ordinateur ; pas sur un iPhone ni un iPad.';
 
   @override
   String get fwCable => 'par câble';
+
+  @override
+  String get fwSendCable => 'envoyer par câble';
+
+  @override
+  String get fwLeaveRecovery => 'redémarrer sans firmware';
+
+  @override
+  String get fwToRecovery =>
+      'Povodok redémarré dans sa récupération : son port attendu';
+
+  @override
+  String get fwNoPort =>
+      'aucun port de récupération : le câble est-il branché, le Povodok au bout ?';
+
+  @override
+  String get fwCableFirst =>
+      'refusé : le câble d’abord, et pas pendant l’enregistrement';
+
+  @override
+  String get fwCableNot =>
+      'pas sur ce système : sur un iPhone ou un iPad, cette application n\'a pas de port série USB';
+
+  @override
+  String get fwRecoveryEntry =>
+      'Povodok dans sa récupération : son firmware par câble';
+
+  @override
+  String get fwRestarted =>
+      'Le Povodok démarre sur son nouveau firmware : rejoignez-le à nouveau';
 
   @override
   String get setNewSet => 'Un nouvel ensemble';

@@ -46,12 +46,12 @@ each answered in its own, so that Zephyr's own tools speak to a unit as well.
 | group/command | op | to | for |
 |---|---|---|---|
 | 0/0 echo (`d`: text) | write | a Belka, Povodok | a ping |
-| 0/5 reset | write | a Belka, Povodok | a restart, after a firmware |
+| 0/5 reset, `boot_mode` | write | a Belka, Povodok | a restart, after a firmware; to Povodok with `boot_mode` 1, into MCUboot's serial recovery for its own firmware, refused (6) off its USB cable or while it records ([`FIRMWARE.md`](FIRMWARE.md)) |
 | 0/6 mcumgr parameters → `buf_size`, `buf_count` | read | a Belka, Povodok | the largest frame the unit takes |
 | 0/7 OS and application info | read | a Belka, Povodok | Zephyr's and the SDK's versions; Strelka's own is in 64/0 |
 | 0/8 bootloader info | read | a Belka, Povodok | MCUboot and its mode: a Belka's swap, Povodok's one slot |
 | 1/0 the images' state — slot, version, hash, pending, confirmed | read | a Belka | before and after a firmware |
-| 1/1 an image's upload — `image`, `len`, `off`, `sha`, `data`, `upgrade` | write | a Belka | the firmware, in pieces; Povodok's over the cable alone ([`FIRMWARE.md`](FIRMWARE.md)) |
+| 1/1 an image's upload — `image`, `len`, `off`, `sha`, `data`, `upgrade` | write | a Belka | the firmware, in pieces; Povodok's over the cable alone, to its MCUboot's recovery ([`FIRMWARE.md`](FIRMWARE.md)) |
 | 1/5 a slot erased | write | a Belka | |
 | 8/0 a file's download — `name`, `off` → `off`, `data`, and `len` when `off` is 0 | read | a Belka | **the record**, from a given byte ([`PRINCIPLE.md`](PRINCIPLE.md), *The download*); on Kryska the sessions as files all the same, `_2` for a number again ([`kryska/`](kryska/README.md)) |
 | 8/1 a file's status — `name` → `len` | read | a Belka | the length before a download |

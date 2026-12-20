@@ -73,7 +73,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get measUnits => 'Units: every one in the session, chosen afterwards in the curves';
+  String get measUnits =>
+      'Units: every one in the session, chosen afterwards in the curves';
 
   @override
   String get measNote => 'Note: the place, the animal, what happened';
@@ -704,10 +705,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fwHow =>
-      'By SMP through Povodok, one unit at a time; each unit checks the image\'s signature and keeps the old one should the new not start; a unit off takes it when it is on. Povodok\'s own comes over the cable alone, into MCUboot\'s serial recovery.';
+      'By SMP through Povodok, one unit at a time; each unit checks the image\'s signature and keeps the old one should the new not start; a unit off takes it when it is on. Povodok\'s own goes over the cable: Povodok restarted into MCUboot\'s serial recovery, then the image sent on its USB serial port — Android\'s USB host, or a computer\'s port; not on an iPhone or an iPad.';
 
   @override
   String get fwCable => 'over the cable';
+
+  @override
+  String get fwSendCable => 'send it over the cable';
+
+  @override
+  String get fwLeaveRecovery => 'restart without a firmware';
+
+  @override
+  String get fwToRecovery =>
+      'Povodok restarted into its recovery: its port awaited';
+
+  @override
+  String get fwNoPort => 'no recovery port: is the cable in, Povodok on it?';
+
+  @override
+  String get fwCableFirst =>
+      'refused: the cable in first, and not while the set records';
+
+  @override
+  String get fwCableNot =>
+      'not on this system: on an iPhone or an iPad this application has no USB serial port';
+
+  @override
+  String get fwRecoveryEntry =>
+      'Povodok in its recovery: its firmware over the cable';
+
+  @override
+  String get fwRestarted => 'Povodok starts on its new firmware: join it again';
 
   @override
   String get setNewSet => 'A new set';

@@ -74,7 +74,8 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get measUnits => 'Unidades: todas en la sesión, elegidas después en las curvas';
+  String get measUnits =>
+      'Unidades: todas en la sesión, elegidas después en las curvas';
 
   @override
   String get measNote => 'Nota: el lugar, el animal, qué pasó';
@@ -707,10 +708,40 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get fwHow =>
-      'Por SMP a través del Povodok, una unidad tras otra; cada unidad comprueba la firma de la imagen y conserva la antigua si la nueva no arranca; una apagada la recibe cuando esté encendida. El Povodok recibe la suya solo por el cable, en la recuperación serie de MCUboot.';
+      'Por SMP a través del Povodok, una unidad tras otra; cada unidad comprueba la firma de la imagen y conserva la antigua si la nueva no arranca; una apagada la recibe cuando esté encendida. El Povodok recibe la suya por el cable: reiniciado en la recuperación serie de MCUboot, y la imagen enviada por su puerto serie USB — el host USB de Android o el puerto de un ordenador; no en un iPhone ni un iPad.';
 
   @override
   String get fwCable => 'por cable';
+
+  @override
+  String get fwSendCable => 'enviar por cable';
+
+  @override
+  String get fwLeaveRecovery => 'reiniciar sin firmware';
+
+  @override
+  String get fwToRecovery =>
+      'Povodok reiniciado en su recuperación: se espera su puerto';
+
+  @override
+  String get fwNoPort =>
+      'ningún puerto de recuperación: ¿está el cable conectado y el Povodok en él?';
+
+  @override
+  String get fwCableFirst =>
+      'rechazado: primero el cable, y no mientras el conjunto graba';
+
+  @override
+  String get fwCableNot =>
+      'no en este sistema: en un iPhone o un iPad esta aplicación no tiene puerto serie USB';
+
+  @override
+  String get fwRecoveryEntry =>
+      'Povodok en su recuperación: su firmware por cable';
+
+  @override
+  String get fwRestarted =>
+      'El Povodok arranca con su nuevo firmware: únete de nuevo';
 
   @override
   String get setNewSet => 'Un equipo nuevo';

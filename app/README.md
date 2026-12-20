@@ -2,7 +2,8 @@
 
 Pušinka ([`APP.md`](../APP.md)) is to run on Android, iPhone, Windows, macOS and Linux from one
 code, so its base is written in Flutter, whose one code base builds for all five
-([Flutter, Multi-platform](https://flutter.dev/multi-platform)). Two packages:
+([Flutter, Multi-platform](https://flutter.dev/multi-platform)); each system's lowest version in
+[`COMPATIBILITY.md`](../COMPATIBILITY.md). Two packages:
 
 | package | what | checked by |
 |---|---|---|
@@ -28,7 +29,12 @@ packages used: `cbor` for SMP's bodies ([pub.dev](https://pub.dev/packages/cbor)
 the phone's keystore ([pub.dev](https://pub.dev/packages/flutter_secure_storage)), and Material's
 and Cupertino's widgets and texts from `material_ui` and `cupertino_ui`, where Flutter has moved
 them out of its SDK ([pub.dev](https://pub.dev/packages/material_ui),
-[pub.dev](https://pub.dev/packages/cupertino_ui)): Flutter 3.47 at the least.
+[pub.dev](https://pub.dev/packages/cupertino_ui)): Flutter 3.47 at the least. For Povodok's
+serial recovery over the cable: `usb_serial` on Android, by its USB host API, its CDC-ACM driver
+from usb-serial-for-android (BSD-3-Clause, the driver MIT; [pub.dev](https://pub.dev/packages/usb_serial)),
+and `flutter_libserialport` on Windows, macOS and Linux (MIT), which builds libserialport
+(LGPL-3.0) as a library of its own ([pub.dev](https://pub.dev/packages/flutter_libserialport));
+neither is made for an iPhone or an iPad, and no other way was found there.
 
 ## To run it
 
@@ -39,7 +45,19 @@ The platform folders are not kept here; Flutter makes them, with an id of the ma
     flutter run -d linux
 
 Or `windows`, `macos`, a phone plugged in. Not the web: a browser has no TCP and UDP sockets of
-its own. Povodok on its cable is at 192.168.7.1 ([`PHONE.md`](../PHONE.md)), the password from
+its own. What the made folders lack, by Flutter's pages
+([networking](https://docs.flutter.dev/data-and-backend/networking),
+[macOS](https://docs.flutter.dev/platform-integration/macos/building)) and the plugins':
+
+- Android: `android.permission.INTERNET` in `android/app/src/main/AndroidManifest.xml`, the
+  template granting it to the debug build alone; a target of API level 37, Android 17, wants
+  `ACCESS_LOCAL_NETWORK` asked before Povodok is reached, where Flutter 3.50 targets 36
+  ([docs.flutter.dev](https://docs.flutter.dev/platform-integration/android/local-network-permission)).
+- macOS: in both `macos/Runner/*.entitlements`, `com.apple.security.network.client` and
+  `network.server` for Povodok and the live view's UDP, and `com.apple.security.device.serial`
+  for Povodok's recovery on the cable.
+- iOS: the local network declared, `NSLocalNetworkUsageDescription`
+  ([`COMPATIBILITY.md`](../COMPATIBILITY.md)). Povodok on its cable is at 192.168.7.1 ([`PHONE.md`](../PHONE.md)), the password from
 the factory `strelka1` ([`COMMANDS.md`](../COMMANDS.md), *The lock*).
 
 ## What is not here yet

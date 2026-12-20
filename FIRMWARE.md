@@ -620,9 +620,15 @@ On the cable a unit shows to the computer over the contact's pair at high speed,
   is unconditional (`BOOT_SERIAL_WAIT_FOR_DFU`) and has no hook, so the VBUS condition is a patch to
   it, NIC-SDK's VBUS gate (its `NRF.md`); and the USB driver's own wait for VBUS, which the
   SDK leaves unbounded, is bounded, so that neither MCUboot nor the application can stand still
-  without a cable. A unit sealed in its box takes its firmware so, through the contact. A phone
-  offers no serial port to an application, so for it the network adapter alone counts
-  ([`PHONE.md`](PHONE.md)).
+  without a cable. A unit sealed in its box takes its firmware so, through the contact. Povodok goes
+  into the recovery at the application's word too: MCUmgr's restart with its `boot_mode` 1, Zephyr's
+  boot mode kept through the soft reset in GPREGRET[1] beside the power's own marks, 5Ah and 5Ch,
+  which MCUboot leaves; MCUboot then stays in the recovery until a firmware or a restart comes, so
+  Povodok refuses it off the cable, where the USB driver's 200 ms would pass with no port, and while
+  the set records. The application speaks to Povodok over the network, the lead's or Wi-Fi's
+  ([`PHONE.md`](PHONE.md)), and to its recovery's serial port for Povodok's own firmware alone (*The
+  firmware's own updates*); a computer's tools use the same port
+  ([`COMPATIBILITY.md`](COMPATIBILITY.md)).
 
 The USB block runs only while VBUS is present (8.27.1); off the cable it is dark and costs nothing.
 
@@ -855,7 +861,8 @@ it, 1–63 a Belka's, 0–3 a Povodok's, which the user may write on its box:
 - **to a Belka or a Kryska**, a short text file on its disk while the host has it, `STRELKA.SET` —
   `set = A1B2C3D4`, `channel = 7`, `key =` 32 hex digits, `number = 5`
   (`firmware/common/setfile.h`, `tools/strelka_set.py`), written by the application or by hand
-  on a phone or a computer, no driver asked, on a new Belka's disk or one opened (*USB*); the
+  on a computer, or on a phone that takes a USB disk ([`COMPATIBILITY.md`](COMPATIBILITY.md)), no
+  driver asked, on a new Belka's disk or one opened (*USB*); the
   Belka takes it as it has its card back, the
   cable gone or at its start — reads it, keeps it, overwrites its bytes and deletes the file — and
   its light shows green 2 s, or red 2 s for a file refused — one over 512 B among them;
@@ -996,9 +1003,9 @@ records as the same lines, `--povodok` naming Povodok's steps and state.
 ## The firmware's own updates
 
 MCUboot boots only an image signed by its maker, and checks it at every start. Its partition is
-96 KB, MCUboot with its serial recovery on the USB being 83–89 KB; each unit's `partitions.dtsi`
-gives the RRAM's partitions to both devicetrees, the application's and MCUboot's, so that the two
-agree.
+96 KB, MCUboot with its serial recovery on the USB being 84 064 B, Povodok's, and 89 096 B; each
+unit's `partitions.dtsi` gives the RRAM's partitions to both devicetrees, the application's and
+MCUboot's, so that the two agree.
 
 - **A Belka keeps two images**, two slots of 952 KB. A new one comes from the application by SMP
   over TCP to Povodok, and from Povodok by ESB to the Belka, Zephyr's MCUmgr protocol
@@ -1009,11 +1016,20 @@ agree.
   reset. The Belka's image carries both its programs, the main core's and the FLPR's, merged and
   signed as one by `firmware/flpr/merge.py`, so that one update brings both and MCUboot's
   signature covers both.
-- **Povodok keeps one image**, its one slot all of the RRAM but MCUboot's partition and the
-  storage, 1 904 KB. A new one comes over the cable alone, from a computer into MCUboot's serial
-  recovery (*USB*, above), written over the old one; Povodok has no image group on the network.
-  An image cut short or not signed by the maker is not started, and the cable at the next start
-  takes another:
+- **Povodok keeps one image**, its one slot all of the RRAM but MCUboot's partition and the storage,
+  1 904 KB. A new one comes over the cable, into MCUboot's serial recovery (*USB*, above), written
+  over the old one; Povodok has no image group on the network. **From the application:** MCUmgr's
+  restart, 0/5, with its `boot_mode` 1 sends Povodok into the recovery — refused with 6 off the
+  cable or while the set records — and its port, *Povodok recovery*, comes up as Povodok starts
+  again; the application sends the image on it in MCUboot's serial lines (the frame's length, the
+  frame and its CRC, XMODEM's 16 bits, in base64 lines of 123 B at most, 512 B a request;
+  `app/strelka/lib/src/recovery.dart`), then restarts it. Android's application takes the port by
+  its USB host API, a computer's by the system's serial port; neither plugin that takes it is made
+  for an iPhone or an iPad ([`COMPATIBILITY.md`](COMPATIBILITY.md)). A Povodok left in the recovery
+  is reached from the application's join screen, sent the image or restarted on its own. **From a
+  computer**, within the 3 s after it is switched on with the cable in, or once in the recovery. An
+  image cut short or not signed by the maker is not started, and the cable at the next start takes
+  another:
 
       mcumgr --conntype serial --connstring dev=<the port> image upload povodok.bin
       mcumgr --conntype serial --connstring dev=<the port> reset
@@ -1024,7 +1040,7 @@ key, which is public (its page there). Each image carries its version, its proje
 file, held to `protocol.h`'s by `tools/test_firmware.py`. The first image goes in over SWD, through
 the pads inside the box, before it is closed; after that MCUboot's serial recovery takes one
 through the contact's USB port as well, within its 3 s after the unit is switched on with the
-cable in (*USB*, above).
+cable in, or Povodok at the application's word (*USB*, above).
 
 ## The code
 

@@ -20,9 +20,9 @@ as on the radio and the card.
 
 - **USB or Wi-Fi at 5 GHz, TCP/IP over either.** On the lead Povodok is a network adapter, USB's
   CDC-NCM; on Wi-Fi a client of the access point — a phone's hotspot, a laptop, a building's
-  network — at 5 GHz alone, 2.4 GHz refused for the set's own radio. A phone's hotspot at 5 GHz
-  takes the four Povodoks of the network's gathering at once, as Android's do; an iPhone's hotspot
-  is not relied on for it.
+  network — at 5 GHz alone, 2.4 GHz refused for the set's own radio. Whether a phone's hotspot at
+  5 GHz takes the four Povodoks of the network's gathering at once is to be tried, an Android's
+  and an iPhone's alike ([`STATUS.md`](STATUS.md)).
 - **Found by name, as a printer is.** Every Povodok announces itself on the network by mDNS and
   DNS-SD, Zephyr's own: the service `_strelka._tcp` on port 1337, the instance `Strelka 12 P1
   A1B2C3D4` — the set's own number, given with the set (64/19), the Povodok's 1–4 as written on its
@@ -30,15 +30,16 @@ as on the radio and the card.
   Joined to a network, the application lists every Povodok of its set without
   searching the addresses, the network's way of gathering among them; on USB the lead's one address
   is Povodok's.
-- **The adapter is CDC-NCM**, the one class that Windows 11, macOS, Linux, iPhone and Android take
-  without a driver — Windows 10 with its own driver chosen by hand ([Microsoft's
-  list](https://learn.microsoft.com/en-us/windows-hardware/drivers/usbcon/supported-usb-classes);
-  [Apple's developer forums](https://developer.apple.com/forums/thread/802640); [Android's
+- **The adapter is CDC-NCM**, the class that Windows 11, macOS, Linux, Android 13 on and an
+  iPhone with USB-C take without a driver of their own, by their makers' pages, macOS's by third
+  parties'; Microsoft lists its driver for Windows 11, not 10. Each is to be tried on the first
+  Povodok ([`COMPATIBILITY.md`](COMPATIBILITY.md)). Povodok gives the phone its address by DHCP,
+  reports the link up only once its network is ready, so that the first request for an address is
+  answered, and carries a MAC address with the locally-administered bit clear, so that the Linux
+  kernel, Android's too, names the interface `eth` (its `drivers/net/usb/usbnet.c`), the name
+  Android 13 and 14 take for a wired network ([Android's
   EthernetTracker](https://android.googlesource.com/platform/packages/modules/Connectivity/+/refs/heads/main/service-t/src/com/android/server/ethernet/EthernetTracker.java)).
-  Povodok gives the phone its address by DHCP, reports the link up only once its network is ready —
-  iOS asks once — and carries a MAC address with the locally-administered bit clear, so that Android
-  names the interface `eth`; a phone offers no serial port to an application, so on the lead it is
-  this or nothing.
+  On the lead the application speaks the same TCP/IP as on Wi-Fi, one way to Povodok.
 - **On the lead Povodok is 192.168.7.1**, the mask 255.255.255.0, and gives the phone an address
   from 192.168.7.2 by DHCP; on Wi-Fi both take theirs from the network's own DHCP.
 - **The network's name and password** come over Bluetooth LE in Povodok's service mode, at every

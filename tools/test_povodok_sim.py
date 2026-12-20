@@ -64,7 +64,12 @@ def main():
         assert "Zephyr" in c.read(smp.GROUP_OS, 7, {"format": "a"})["output"]
         assert c.read(smp.GROUP_OS, 8, {"query": "mode"}) == {"mode": 0}      # one slot
         expect(smp.NOTSUP, c.read, smp.GROUP_IMG, 0)       # a new image over the cable alone
-        print("ok the system group; no images group on Povodok")
+        sim.sim.record_on = True                           # its recovery not while recording
+        expect(smp.BAD_STATE, c.write, smp.GROUP_OS, 5, {"boot_mode": 1})
+        sim.sim.record_on = False
+        assert c.write(smp.GROUP_OS, 5, {"boot_mode": 1}) == {} and sim.sim.recovery
+        sim.sim.recovery = False
+        print("ok the system group; no images group on Povodok; its recovery asked")
 
         # the folder Pušinka fetches the images from, its manifest by tools/strelka_images.py
         image = strelka_images.fake_image("0.8.6", 3000)

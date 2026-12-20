@@ -101,13 +101,14 @@ kinds of source, and each page says which:
 - **on the development kits and the first boards:** ESB on the nRF54LM20A as the primary transmitter
   — as the receiver it has run on Nordic's kit beside an nRF54L15 — and its turns with Strelka's
   frame, the times of `esb_init()` and `esb_disable()` measured; SMP over TCP; phones taking Povodok
-  as a USB network adapter, and the USB device of three classes at once; the sensor read by the
-  FLPR, the RISC-V coprocessor; every sensor filtered onto the grid from its own clock at its
-  fastest, the main core's load, the ICMs at 32 kHz read sample by sample; the sensor's clock
-  steered a tick at a time, should the steered way come back, which TDK says the ICM takes; the SYNC
-  stamped through the DPPI's bridge, some 125 ns of variation by Nordic's word, in Constant Latency
-  mode; the SYNC's flight between the Povodoks taken off, the first stamping theirs; the disk's
-  write-protection as Windows, macOS, Linux and Android show it,
+  as a USB network adapter, and the USB device of three classes at once; Povodok's own firmware sent
+  by the application to its MCUboot's recovery, from an Android phone and from a computer; the
+  sensor read by the FLPR, the RISC-V coprocessor; every sensor filtered onto the grid from its own
+  clock at its fastest, the main core's load, the ICMs at 32 kHz read sample by sample; the sensor's
+  clock steered a tick at a time, should the steered way come back, which TDK says the ICM takes;
+  the SYNC stamped through the DPPI's bridge, some 125 ns of variation by Nordic's word, in Constant
+  Latency mode; the SYNC's flight between the Povodoks taken off, the first stamping theirs; the
+  disk's write-protection as Windows, macOS, Linux and Android show it,
 - **Kryska**, the small Belka ([`kryska/`](kryska/README.md)): what it must do and the way taken —
   400 Hz in ordinary use and 2 kHz at the most, its memory an SD NAND on the board, the Belka's card
   soldered, its firmware the Belka's, the BM20M, Nordic's nPM1300 and the Belka's LDOs, its sensor's
@@ -154,7 +155,8 @@ kinds of source, and each page says which:
   written on a Belka's disk; the joining of every Povodok's messages; a unit's settings editor and
   its boot log's screen ([`APP.md`](APP.md), 14); the screens past the base; a plugin each for what
   Flutter does not carry — Android's wired network, the iPhone's wired interface and local network,
-  Bluetooth LE for the Wi-Fi's name and password; the languages' tables read by a speaker of each,
+  Bluetooth LE for the Wi-Fi's name and password; Android 17's local-network permission asked once
+  the target is its API level 37; the languages' tables read by a speaker of each,
 - **the boot log's empty fields**: UTC, the temperature and the firmware's commit are not filled —
   whether a Belka knows UTC at all,
 - **the PMIC, the light and the gauge** are the firmware's own copies in `firmware/shared/`;

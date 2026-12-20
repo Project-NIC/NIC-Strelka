@@ -156,6 +156,7 @@ Stránky jsou anglicky.
 |---|---|
 | **Začni tady** | |
 | [`STATUS.md`](STATUS.md) | co je uzavřené, co otevřené, co řekne až postavený kus |
+| [`COMPATIBILITY.md`](COMPATIBILITY.md) | co běží na kterém systému, od které verze a proč jinde ne |
 | [`REQUIREMENTS.md`](REQUIREMENTS.md) | co musí sada umět, v rozsazích |
 | [`NAMES.md`](NAMES.md) | psi a co znamenají jména; každá část nakreslená |
 | **Pro veterináře a uživatele** | |

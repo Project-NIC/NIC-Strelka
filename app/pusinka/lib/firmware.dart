@@ -2,8 +2,10 @@
 /// app/mockups/en/settings-e-firmware.png): the signed images fetched from the public repository's
 /// folder and kept on the phone, checked; the units of the set with the version each runs, a bar
 /// and its state; the Belkas updated by SMP through Povodok one at a time, a unit off taking it
-/// when it is on; Povodok's own row says that its image comes over the cable alone, into MCUboot's
-/// serial recovery (FIRMWARE.md, The firmware's own updates). The screens have run on no device.
+/// when it is on; Povodok's own over the cable: restarted into MCUboot's serial recovery by
+/// MCUmgr's restart with its boot_mode, then its image sent on the recovery's USB serial port
+/// (cable.dart), and a Povodok left in the recovery reached from the join screen, the screen then
+/// without a client (FIRMWARE.md, The firmware's own updates). The screens have run on no device.
 library;
 
 import 'dart:async';
@@ -13,6 +15,7 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 import 'package:strelka/strelka.dart';
 
+import 'cable.dart';
 import 'data.dart';
 import 'l10n/app_localizations.dart';
 import 'main.dart';
@@ -37,7 +40,12 @@ class FirmwareScreen extends StatefulWidget {
       this.dir,
       this.source,
       this.loadRows,
-      this.update});
+      this.update,
+      this.toRecovery,
+      this.openCable,
+      this.cableHere,
+      this.poll = const Duration(milliseconds: 500),
+      this.settle = const Duration(seconds: 1)});
 
   final SmpClient? client;      // Povodok's, the units updated through it one at a time
 
@@ -46,6 +54,14 @@ class FirmwareScreen extends StatefulWidget {
   final Uri? source;
   final Future<List<FirmwareRow>> Function()? loadRows;
   final Future<void> Function(int n, Uint8List image, void Function(int, int) progress)? update;
+
+  /// For the tests: Povodok sent into its recovery, its port opened, whether the system has one,
+  /// how often the port is looked for after the restart, how long after it is found the first
+  /// frame waits.
+  final Future<void> Function()? toRecovery;
+  final Future<CablePort?> Function()? openCable;
+  final bool? cableHere;
+  final Duration poll, settle;
 
   @override
   State<FirmwareScreen> createState() => _FirmwareScreenState();
@@ -82,9 +98,11 @@ class _FirmwareScreenState extends State<FirmwareScreen> {
     }
   }
 
-  /// The units: the Belkas of the set, asked through Povodok, then Povodok itself.
+  /// The units: the Belkas of the set, asked through Povodok, then Povodok itself; without a
+  /// client, Povodok alone, in its recovery, its version unknown.
   Future<List<FirmwareRow>> _readRows() async {
-    final c = widget.client!;
+    final c = widget.client;
+    if (c == null) return [FirmwareRow(null, const {})];
     final set = await c.read(groupStrelka, Strelka.set);
     final belkas = [
       for (final b in set['belkas'] as List<Object?>? ?? const [])
@@ -151,6 +169,7 @@ class _FirmwareScreenState extends State<FirmwareScreen> {
       _trouble = _note = null;
     });
     for (final r in _rows ?? const <FirmwareRow>[]) {
+      if (r.n == null) continue;                    // Povodok's own over the cable alone
       if (_state[r] != RowState.waiting && _state[r] != RowState.failed) continue;
       final image = imageFor(fw, r.info);
       if (image == null) continue;
@@ -172,6 +191,93 @@ class _FirmwareScreenState extends State<FirmwareScreen> {
     if (mounted) setState(() => _busy = false);
   }
 
+  /// Povodok's own image over the cable: its port opened if it is in its recovery already, else
+  /// Povodok asked into it and its port looked for as it starts again; then the image sent and
+  /// Povodok started on it.
+  Future<void> _overCable(FirmwareRow r) async {
+    final t = AppLocalizations.of(context);
+    final image = _fw?.images['povodok'];
+    if (image == null) return;
+    await _onCable(r, (c) => updateOverCable(c, image, onProgress: (done, total) {
+          if (mounted) setState(() => r.progress = done / total);
+        }));
+    if (mounted && _state[r] == RowState.done) setState(() => _note = t.fwRestarted);
+  }
+
+  /// A Povodok left in its recovery started again on the image it has.
+  Future<void> _leaveRecovery(FirmwareRow r) => _onCable(r, restartFromRecovery);
+
+  Future<void> _onCable(FirmwareRow r, Future<void> Function(RecoveryClient c) work) async {
+    final t = AppLocalizations.of(context);
+    final open = widget.openCable ?? openRecoveryPort;
+    setState(() {
+      _busy = true;
+      _trouble = _note = null;
+      _state[r] = RowState.taking;
+      r.progress = null;
+    });
+    CablePort? port;
+    try {
+      port = await open();
+      if (port == null) {
+        final c = widget.client;
+        if (widget.toRecovery != null) {
+          await widget.toRecovery!();
+        } else if (c != null) {
+          await povodokToRecovery(c);
+        }
+        if (mounted) setState(() => _note = t.fwToRecovery);
+        for (var i = 0; i < 30 && port == null; i++) {
+          await Future<void>.delayed(widget.poll);
+          port = await open();
+        }
+        if (port == null) throw Exception(t.fwNoPort);
+        // MCUboot, its console up for its 3 s wait with the cable in, sets it up again as it
+        // enters the recovery at the boot mode's word (boot/zephyr/main.c), dropping what it read
+        await Future<void>.delayed(widget.settle);
+      }
+      final c = RecoveryClient(port.input, port.write);
+      try {
+        await work(c);
+      } finally {
+        await c.close();
+      }
+      if (mounted) setState(() => _state[r] = RowState.done);
+    } on SmpError catch (e) {
+      if (mounted) {
+        setState(() {
+          _state[r] = RowState.failed;
+          _trouble = e.rc == Rc.badState ? t.fwCableFirst : '${_name(r)}: $e';
+        });
+      }
+    } on Exception catch (e) {
+      if (mounted) {
+        setState(() {
+          _state[r] = RowState.failed;
+          _trouble = '${_name(r)}: $e';
+        });
+      }
+    } finally {
+      await port?.close();
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// Povodok's buttons for the cable, or why there are none on this system.
+  Widget? _cableButtons(AppLocalizations t, FirmwareRow r) {
+    final s = _state[r];
+    if (r.n != null || (s != RowState.cable && s != RowState.failed)) return null;
+    if (!(widget.cableHere ?? cableOffered)) return Text(t.fwCableNot);
+    return Wrap(spacing: 8, children: [
+      TextButton(
+          onPressed: _busy || _fw?.images['povodok'] == null ? null : () => _overCable(r),
+          child: Text(t.fwSendCable)),
+      if (widget.client == null)
+        TextButton(
+            onPressed: _busy ? null : () => _leaveRecovery(r), child: Text(t.fwLeaveRecovery)),
+    ]);
+  }
+
   String _name(FirmwareRow r) => r.n == null
       ? 'P${(r.info['n'] as int? ?? 0) + 1}'
       : '${kindLetter(r.info['kind'] as int? ?? kindBelka)}${r.n}';
@@ -191,7 +297,8 @@ class _FirmwareScreenState extends State<FirmwareScreen> {
     final t = AppLocalizations.of(context);
     final fw = _fw;
     final rows = _rows;
-    final waiting = _state.values.any((s) => s == RowState.waiting || s == RowState.failed);
+    final waiting = _state.entries
+        .any((e) => e.key.n != null && (e.value == RowState.waiting || e.value == RowState.failed));
     return Scaffold(
       appBar: AppBar(title: Text(t.fwTitle)),
       body: ListView(padding: const EdgeInsets.all(12), children: [
@@ -215,7 +322,7 @@ class _FirmwareScreenState extends State<FirmwareScreen> {
               title: Text(fwOf(r.info), style: const TextStyle(color: Look.white)),
               subtitle: _state[r] == RowState.taking
                   ? LinearProgressIndicator(value: r.progress)
-                  : null,
+                  : _cableButtons(t, r),
               trailing: Text(_stateText(t, _state[r] ?? RowState.waiting)),
             ),
         const SizedBox(height: 8),
