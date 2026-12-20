@@ -53,6 +53,12 @@ its own. What the made folders lack, by Flutter's pages
   template granting it to the debug build alone; a target of API level 37, Android 17, wants
   `ACCESS_LOCAL_NETWORK` asked before Povodok is reached, where Flutter 3.50 targets 36
   ([docs.flutter.dev](https://docs.flutter.dev/platform-integration/android/local-network-permission)).
+- Android, for the recoveries on the cable: on the main activity an intent filter for
+  `android.hardware.usb.action.USB_DEVICE_ATTACHED` with its `meta-data`, and
+  `res/xml/device_filter.xml` naming MCUboot's port, `<usb-device vendor-id="6421"
+  product-id="34083" />` (0x1915, 0x8523): allowed once with *always*, the port is the
+  application's at every start without asking, which a unit's 3 s ask for
+  ([developer.android.com](https://developer.android.com/develop/connectivity/usb/host)).
 - macOS: in both `macos/Runner/*.entitlements`, `com.apple.security.network.client` and
   `network.server` for Povodok and the live view's UDP, and `com.apple.security.device.serial`
   for Povodok's recovery on the cable.

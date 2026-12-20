@@ -705,7 +705,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fwHow =>
-      'By SMP through Povodok, one unit at a time; each unit checks the image\'s signature and keeps the old one should the new not start; a unit off takes it when it is on. Povodok\'s own goes over the cable: Povodok restarted into MCUboot\'s serial recovery, then the image sent on its USB serial port — Android\'s USB host, or a computer\'s port; not on an iPhone or an iPad.';
+      'By SMP through Povodok, one unit at a time; each unit checks the image\'s signature and keeps the old one should the new not start; a unit off takes it when it is on. Povodok\'s own goes over the cable: Povodok restarted into MCUboot\'s serial recovery, then the image sent on its USB serial port — Android\'s USB host, or a computer\'s port; not on an iPhone or an iPad. A unit whose firmware does not start takes the Belka\'s image the same way, from the join screen: its cable in, magnet A held 10 s, its recovery held within its first 3 s.';
 
   @override
   String get fwCable => 'over the cable';
@@ -733,10 +733,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fwRecoveryEntry =>
-      'Povodok in its recovery: its firmware over the cable';
+      'On the cable: Povodok in its recovery, or a unit whose firmware does not start';
 
   @override
   String get fwRestarted => 'Povodok starts on its new firmware: join it again';
+
+  @override
+  String get fwRescueTitle =>
+      'a unit whose firmware does not start — a Belka, a Kryska';
+
+  @override
+  String get fwRestartUnit =>
+      'the unit\'s cable in, then magnet A held 10 s: as it starts again, its recovery is caught';
+
+  @override
+  String get fwNoUnitPort =>
+      'no recovery port: is the cable in, magnet A held 10 s?';
+
+  @override
+  String get fwRescued => 'the unit starts on the firmware sent';
 
   @override
   String get setNewSet => 'A new set';

@@ -145,17 +145,19 @@ versions in [`COMPATIBILITY.md`](COMPATIBILITY.md).
 12. **The analysis**, in the application, never in a Belka: the measures of
     [`ANALYSIS.md`](ANALYSIS.md), with [`analysis/`](analysis/) as the reference; its users add
     the methods they need.
-13. **The firmware.** A new image, signed by its maker, fetched from the public repository's
-    folder [`firmware/images/`](firmware/images/) — gzipped, beside a manifest of the version, the
-    sizes and the SHA-256 — while the phone is online, kept on it and checked by its size, its hash
-    and its header's version; then given by SMP through the first Povodok to the Belkas, one at a
-    time: each image into the Belka's second slot by MCUmgr's image group, marked for a test, the
-    Belka started again. A unit off takes it when it is on. A Povodok has one image slot and takes
-    its own over the cable: the application restarts it into MCUboot's serial recovery and sends the
-    image on its USB serial port — Android by its USB host, Windows, macOS and Linux by their serial
-    ports; not an iPhone or an iPad, which give an application no USB serial port
-    ([`FIRMWARE.md`](FIRMWARE.md), [`COMPATIBILITY.md`](COMPATIBILITY.md)). A Povodok left in the
-    recovery is reached from the join screen.
+13. **The firmware.** A new image, signed by its maker, fetched from the public repository's folder
+    [`firmware/images/`](firmware/images/) — gzipped, beside a manifest of the version, the sizes
+    and the SHA-256 — while the phone is online, kept on it and checked by its size, its hash and
+    its header's version; then given by SMP through the first Povodok to the Belkas, one at a time:
+    each image into the Belka's second slot by MCUmgr's image group, marked for a test, the Belka
+    started again. A unit off takes it when it is on. A Povodok has one image slot and takes its own
+    over the cable: the application restarts it into MCUboot's serial recovery and sends the image
+    on its USB serial port — Android by its USB host, Windows, macOS and Linux by their serial
+    ports; not an iPhone or an iPad, for which neither plugin is made ([`FIRMWARE.md`](FIRMWARE.md),
+    [`COMPATIBILITY.md`](COMPATIBILITY.md)). From the join screen, on the cable: a Povodok left in
+    the recovery, and a unit whose firmware does not start — a Belka, a Zvjozdočka, an Ugoljok or a
+    Kryska — restarted by magnet A held 10 s, its recovery held by the first frame within its 3 s
+    and the Belka's image sent.
 14. **A unit's own settings and its starts.** A unit's settings are one table, read and written by
     64/25, a Belka's through Povodok; the editor is made of what the unit gives — each value's
     name, unit, limits, default and value — so that a value a later firmware adds shows with no new

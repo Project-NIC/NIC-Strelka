@@ -112,14 +112,15 @@ class RecoveryClient {
     }
   }
 
-  /// A request and its answer's map, sent [tries] times at most, each answer waited for [wait];
-  /// the answer's error as an [SmpError], none at all as [Rc.timeout].
+  /// A request and its answer's map, sent [tries] times at most, each answer waited for [wait]
+  /// or the client's; the answer's error as an [SmpError], none at all as [Rc.timeout].
   Future<Map<String, Object?>> request(
     int op,
     int group,
     int cmd, {
     Map<String, Object?> body = const {},
     int tries = 3,
+    Duration? wait,
   }) async {
     final seq = _seq = (_seq + 1) & 0xFF;
     final lines = recoveryLines(smpFrame(op, group, seq, cmd, body: body));
@@ -128,7 +129,7 @@ class RecoveryClient {
       _waitingSeq = seq;
       await _write(lines);
       try {
-        final f = await c.future.timeout(wait);
+        final f = await c.future.timeout(wait ?? this.wait);
         return smpAnswer(decodeCborMap(Uint8List.sublistView(f, smpHeaderBytes)));
       } on TimeoutException {
         _waiting = null;
@@ -139,6 +140,18 @@ class RecoveryClient {
 
   Future<void> close() => _sub.cancel();
 }
+
+/// The recovery held: MCUboot's console echo control, 0/1, which it answers 0 whatever it carries,
+/// sent until it answers — every frame it takes keeps it in the recovery past its 3 s wait with the
+/// cable in (boot_serial.c, boot_serial_input), and a frame sent while it sets its console up a
+/// second time, entering the recovery at the boot mode's word or with no image to start, is lost,
+/// and sent again.
+Future<void> holdRecovery(
+  RecoveryClient c, {
+  int tries = 30,
+  Duration wait = const Duration(milliseconds: 300),
+}) =>
+    c.request(opWrite, groupOs, 1, tries: tries, wait: wait);
 
 /// The data a request carries over the cable: its frame then within MCUboot's 1 024 B and 8 lines.
 const int recoveryPiece = 512;
@@ -187,6 +200,7 @@ Future<void> restartFromRecovery(RecoveryClient c) async {
 /// updates). Its port, "Povodok recovery", comes up as Povodok starts again.
 Future<void> povodokToRecovery(SmpClient c) => c.write(groupOs, 5, body: {'boot_mode': 1});
 
-/// The name MCUboot's port gives itself on USB, Povodok's recovery's (sysbuild/mcuboot.conf); a
-/// Belka's is "Strelka recovery".
-const String recoveryProduct = 'Povodok recovery';
+/// The names MCUboot's port gives itself on USB (each project's sysbuild/mcuboot.conf): Povodok's
+/// recovery's, and that of the Belka's image, which runs on Zvjozdočka, Ugoljok and Kryska too.
+const String povodokRecovery = 'Povodok recovery';
+const String unitRecovery = 'Strelka recovery';

@@ -625,8 +625,10 @@ On the cable a unit shows to the computer over the contact's pair at high speed,
   boot mode kept through the soft reset in GPREGRET[1] beside the power's own marks, 5Ah and 5Ch,
   which MCUboot leaves; MCUboot then stays in the recovery until a firmware or a restart comes, so
   Povodok refuses it off the cable, where the USB driver's 200 ms would pass with no port, and while
-  the set records. The application speaks to Povodok over the network, the lead's or Wi-Fi's
-  ([`PHONE.md`](PHONE.md)), and to its recovery's serial port for Povodok's own firmware alone (*The
+  the set records. With no image it can start, an upload cut short, MCUboot stays in the recovery
+  (`BOOT_SERIAL_NO_APPLICATION`), its port up if VBUS was there at the start. The application
+  speaks to Povodok over the network, the lead's or Wi-Fi's ([`PHONE.md`](PHONE.md)), and to a
+  recovery's serial port for Povodok's own firmware and for a unit's whose own does not start (*The
   firmware's own updates*); a computer's tools use the same port
   ([`COMPATIBILITY.md`](COMPATIBILITY.md)).
 
@@ -1003,7 +1005,7 @@ records as the same lines, `--povodok` naming Povodok's steps and state.
 ## The firmware's own updates
 
 MCUboot boots only an image signed by its maker, and checks it at every start. Its partition is
-96 KB, MCUboot with its serial recovery on the USB being 84 064 B, Povodok's, and 89 096 B; each
+96 KB, MCUboot with its serial recovery on the USB being 84 080 B, Povodok's, and 89 164 B; each
 unit's `partitions.dtsi` gives the RRAM's partitions to both devicetrees, the application's and
 MCUboot's, so that the two agree.
 
@@ -1021,18 +1023,29 @@ MCUboot's, so that the two agree.
   over the old one; Povodok has no image group on the network. **From the application:** MCUmgr's
   restart, 0/5, with its `boot_mode` 1 sends Povodok into the recovery — refused with 6 off the
   cable or while the set records — and its port, *Povodok recovery*, comes up as Povodok starts
-  again; the application sends the image on it in MCUboot's serial lines (the frame's length, the
-  frame and its CRC, XMODEM's 16 bits, in base64 lines of 123 B at most, 512 B a request;
-  `app/strelka/lib/src/recovery.dart`), then restarts it. Android's application takes the port by
-  its USB host API, a computer's by the system's serial port; neither plugin that takes it is made
-  for an iPhone or an iPad ([`COMPATIBILITY.md`](COMPATIBILITY.md)). A Povodok left in the recovery
-  is reached from the application's join screen, sent the image or restarted on its own. **From a
-  computer**, within the 3 s after it is switched on with the cable in, or once in the recovery. An
-  image cut short or not signed by the maker is not started, and the cable at the next start takes
-  another:
+  again; the application holds the recovery by its first frame, MCUboot's console echo control, 0/1,
+  answered whatever it carries, then sends the image on it in MCUboot's serial lines (the frame's
+  length, the frame and its CRC, XMODEM's 16 bits, in base64 lines of 123 B at most, 512 B a
+  request; `app/strelka/lib/src/recovery.dart`), then restarts it. Android's application takes the
+  port by its USB host API, a computer's by the system's serial port; neither plugin that takes it
+  is made for an iPhone or an iPad ([`COMPATIBILITY.md`](COMPATIBILITY.md)). A Povodok left in the
+  recovery is reached from the application's join screen, sent the image or restarted on its own.
+  **From a computer**, within the 3 s after it is switched on with the cable in, or once in the
+  recovery. An image cut short or not signed by the maker is not started: MCUboot stays in its
+  recovery for the next, its port up if the cable was in at the start:
 
       mcumgr --conntype serial --connstring dev=<the port> image upload povodok.bin
       mcumgr --conntype serial --connstring dev=<the port> reset
+
+- **A unit whose firmware does not start** — a Belka, a Zvjozdočka, an Ugoljok or a Kryska, one
+  image on all four — is rescued over its cable: magnet A held 10 s restarts it (*Magnet A through
+  the PMIC*), the cable in, and MCUboot listens its 3 s. The application, from its join screen,
+  looks for the port, *Strelka recovery*, every 100 ms, holds the recovery by its first frame within
+  the 3 s, after which MCUboot waits on (`boot_serial.c`), sends the Belka's image into the first
+  slot, written over what it held, and restarts the unit; a computer's SMP client does the same
+  within the 3 s. On Android the port must be the application's without asking, by its filter for
+  MCUboot's VID and PID allowed once ([`app/README.md`](app/README.md)): asked for each time, the
+  3 s would pass.
 
 The application fetches the images from the public repository's folder
 [`firmware/images/`](firmware/images/), signed by the maker's key, never by MCUboot's development
@@ -1040,7 +1053,7 @@ key, which is public (its page there). Each image carries its version, its proje
 file, held to `protocol.h`'s by `tools/test_firmware.py`. The first image goes in over SWD, through
 the pads inside the box, before it is closed; after that MCUboot's serial recovery takes one
 through the contact's USB port as well, within its 3 s after the unit is switched on with the
-cable in, or Povodok at the application's word (*USB*, above).
+cable in, held there by its first frame, or Povodok at the application's word (*USB*, above).
 
 ## The code
 

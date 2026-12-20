@@ -102,13 +102,14 @@ kinds of source, and each page says which:
   — as the receiver it has run on Nordic's kit beside an nRF54L15 — and its turns with Strelka's
   frame, the times of `esb_init()` and `esb_disable()` measured; SMP over TCP; phones taking Povodok
   as a USB network adapter, and the USB device of three classes at once; Povodok's own firmware sent
-  by the application to its MCUboot's recovery, from an Android phone and from a computer; the
-  sensor read by the FLPR, the RISC-V coprocessor; every sensor filtered onto the grid from its own
-  clock at its fastest, the main core's load, the ICMs at 32 kHz read sample by sample; the sensor's
-  clock steered a tick at a time, should the steered way come back, which TDK says the ICM takes;
-  the SYNC stamped through the DPPI's bridge, some 125 ns of variation by Nordic's word, in Constant
-  Latency mode; the SYNC's flight between the Povodoks taken off, the first stamping theirs; the
-  disk's write-protection as Windows, macOS, Linux and Android show it,
+  by the application to its MCUboot's recovery, and a unit's that does not start, its recovery
+  caught within its 3 s, from an Android phone and from a computer; the sensor read by the FLPR, the
+  RISC-V coprocessor; every sensor filtered onto the grid from its own clock at its fastest, the
+  main core's load, the ICMs at 32 kHz read sample by sample; the sensor's clock steered a tick at a
+  time, should the steered way come back, which TDK says the ICM takes; the SYNC stamped through the
+  DPPI's bridge, some 125 ns of variation by Nordic's word, in Constant Latency mode; the SYNC's
+  flight between the Povodoks taken off, the first stamping theirs; the disk's write-protection as
+  Windows, macOS, Linux and Android show it,
 - **Kryska**, the small Belka ([`kryska/`](kryska/README.md)): what it must do and the way taken —
   400 Hz in ordinary use and 2 kHz at the most, its memory an SD NAND on the board, the Belka's card
   soldered, its firmware the Belka's, the BM20M, Nordic's nPM1300 and the Belka's LDOs, its sensor's

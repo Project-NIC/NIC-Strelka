@@ -1368,7 +1368,7 @@ abstract class AppLocalizations {
   /// No description provided for @fwHow.
   ///
   /// In en, this message translates to:
-  /// **'By SMP through Povodok, one unit at a time; each unit checks the image\'s signature and keeps the old one should the new not start; a unit off takes it when it is on. Povodok\'s own goes over the cable: Povodok restarted into MCUboot\'s serial recovery, then the image sent on its USB serial port — Android\'s USB host, or a computer\'s port; not on an iPhone or an iPad.'**
+  /// **'By SMP through Povodok, one unit at a time; each unit checks the image\'s signature and keeps the old one should the new not start; a unit off takes it when it is on. Povodok\'s own goes over the cable: Povodok restarted into MCUboot\'s serial recovery, then the image sent on its USB serial port — Android\'s USB host, or a computer\'s port; not on an iPhone or an iPad. A unit whose firmware does not start takes the Belka\'s image the same way, from the join screen: its cable in, magnet A held 10 s, its recovery held within its first 3 s.'**
   String get fwHow;
 
   /// No description provided for @fwCable.
@@ -1416,7 +1416,7 @@ abstract class AppLocalizations {
   /// No description provided for @fwRecoveryEntry.
   ///
   /// In en, this message translates to:
-  /// **'Povodok in its recovery: its firmware over the cable'**
+  /// **'On the cable: Povodok in its recovery, or a unit whose firmware does not start'**
   String get fwRecoveryEntry;
 
   /// No description provided for @fwRestarted.
@@ -1424,6 +1424,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Povodok starts on its new firmware: join it again'**
   String get fwRestarted;
+
+  /// No description provided for @fwRescueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'a unit whose firmware does not start — a Belka, a Kryska'**
+  String get fwRescueTitle;
+
+  /// No description provided for @fwRestartUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'the unit\'s cable in, then magnet A held 10 s: as it starts again, its recovery is caught'**
+  String get fwRestartUnit;
+
+  /// No description provided for @fwNoUnitPort.
+  ///
+  /// In en, this message translates to:
+  /// **'no recovery port: is the cable in, magnet A held 10 s?'**
+  String get fwNoUnitPort;
+
+  /// No description provided for @fwRescued.
+  ///
+  /// In en, this message translates to:
+  /// **'the unit starts on the firmware sent'**
+  String get fwRescued;
 
   /// No description provided for @setNewSet.
   ///

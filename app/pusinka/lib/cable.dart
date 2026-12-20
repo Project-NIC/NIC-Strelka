@@ -1,9 +1,10 @@
-/// The USB cable to Povodok's serial recovery, MCUboot's own port, "Povodok recovery" (FIRMWARE.md,
-/// The firmware's own updates), known by that name alone — a Belka's is "Strelka recovery", and
-/// both have MCUboot's VID and PID: on Android by its USB host API (usb_serial, its CDC-ACM driver
-/// from usb-serial-for-android; Android asks the user's leave for the device), on Windows, macOS
-/// and Linux by the system's serial port (flutter_libserialport). An iPhone or an iPad gives an
-/// application no USB serial port, and none is offered there. Run on no device yet.
+/// The USB cable to MCUboot's serial recovery, its own port (FIRMWARE.md, The firmware's own
+/// updates), known by its name alone — "Povodok recovery", or "Strelka recovery" for a Belka, a
+/// Zvjozdočka, an Ugoljok or a Kryska, both with MCUboot's VID and PID: on Android by its USB host
+/// API (usb_serial, its CDC-ACM driver from usb-serial-for-android; Android asks the user's leave
+/// for the device, unless the application's filter for it was allowed, app/README.md), on Windows,
+/// macOS and Linux by the system's serial port (flutter_libserialport). Neither plugin is made for
+/// an iPhone or an iPad, and none is offered there. Run on no device yet.
 library;
 
 import 'dart:async';
@@ -27,21 +28,20 @@ class CablePort {
 bool get cableOffered =>
     Platform.isAndroid || Platform.isWindows || Platform.isMacOS || Platform.isLinux;
 
-/// Povodok's recovery by its name: the VID and PID, MCUboot's defaults, are a Belka's too.
-bool _isRecovery(String? product) => product == recoveryProduct;
-
-/// The recovery's port opened at 115 200 Bd, 8N1; null while it is not there.
-Future<CablePort?> openRecoveryPort() async {
-  if (Platform.isAndroid) return _android();
-  if (cableOffered) return _computer();
+/// The port of the recovery named [product] — [povodokRecovery] or [unitRecovery], by its name, the
+/// VID and PID being MCUboot's defaults for both — opened at 115 200 Bd, 8N1; null while it is not
+/// there.
+Future<CablePort?> openRecoveryPort(String product) async {
+  if (Platform.isAndroid) return _android(product);
+  if (cableOffered) return _computer(product);
   return null;
 }
 
-Future<CablePort?> _android() async {
+Future<CablePort?> _android(String product) async {
   final devices = await UsbSerial.listDevices();
   UsbDevice? d;
   for (final x in devices) {
-    if (_isRecovery(x.productName)) d = x;
+    if (x.productName == product) d = x;
   }
   if (d == null) return null;
   final p = await d.create(UsbSerial.CDC);
@@ -58,10 +58,10 @@ Future<CablePort?> _android() async {
   });
 }
 
-Future<CablePort?> _computer() async {
+Future<CablePort?> _computer(String product) async {
   for (final name in SerialPort.availablePorts) {
     final p = SerialPort(name);
-    if (!_isRecovery(p.productName)) {
+    if (p.productName != product) {
       p.dispose();
       continue;
     }

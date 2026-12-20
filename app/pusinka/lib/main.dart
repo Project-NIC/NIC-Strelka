@@ -225,7 +225,8 @@ class _JoinScreenState extends State<JoinScreen> {
               onPressed: _joining ? null : _join,
               child: Text(_joining ? t.joinJoining : t.joinButton),
             ),
-            // a Povodok left in its recovery: its firmware over the cable, unjoined (firmware.dart)
+            // on the cable, unjoined: a Povodok left in its recovery, or a unit whose firmware does
+            // not start (firmware.dart)
             TextButton(
               onPressed: _joining
                   ? null

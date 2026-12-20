@@ -41,23 +41,33 @@ Uint8List image(int size) {
   return b;
 }
 
-/// A made-up MCUboot recovery behind a port: the image kept, the restarts counted.
+/// A made-up MCUboot recovery behind a port: the image kept, the restarts and holds counted, the
+/// first [deaf] frames dropped as it sets its console up again.
 class FakeRecovery {
+  FakeRecovery({this.deaf = 0});
+
   final StreamController<Uint8List> _out = StreamController();
   final RecoveryReader _reader = RecoveryReader();
   final BytesBuilder image = BytesBuilder();
-  int resets = 0;
+  int resets = 0, holds = 0, deaf;
 
   CablePort port() => CablePort(_out.stream, _write, () async {});
 
   Future<void> _write(Uint8List bytes) async {
     for (final f in _reader.add(bytes)) {
+      if (deaf > 0) {
+        deaf--;
+        continue;
+      }
       final h = SmpHeader.parse(f);
       final body = decodeCborMap(Uint8List.sublistView(f, 8));
       final Map<String, Object?> answer;
       if (h.group == groupImg && h.cmd == 1) {
         if (body['off'] == image.length) image.add(body['data'] as Uint8List);
         answer = {'rc': 0, 'off': image.length};
+      } else if (h.group == groupOs && h.cmd == 1) {
+        holds++;
+        answer = {'rc': 0};
       } else {
         resets++;
         answer = {'rc': 0};
@@ -138,10 +148,12 @@ void main() {
         dir: dir,
         cableHere: true,
         poll: const Duration(milliseconds: 10),
-        settle: Duration.zero,
         loadRows: () async => [FirmwareRow(null, {'who': 0, 'n': 0, 'fw': [0, 8, 5]})],
         toRecovery: () async => asked++,
-        openCable: () async => opened++ == 0 ? null : rec.port(),   // there after the restart
+        openCable: (product) async {
+          expect(product, 'Povodok recovery');
+          return opened++ == 0 ? null : rec.port();                // there after the restart
+        },
       )));
       await Future<void>.delayed(const Duration(milliseconds: 300));
     });
@@ -155,8 +167,42 @@ void main() {
     expect(asked, 1);
     expect(rec.image.toBytes(), want);
     expect(rec.resets, 1);
+    expect(rec.holds, 1);
     expect(find.text('done ✓'), findsOneWidget);
     expect(find.text('Povodok starts on its new firmware: join it again'), findsOneWidget);
+  });
+
+  testWidgets('a unit whose firmware does not start rescued: restarted by hand, held, the image',
+      (tester) async {
+    final rec = FakeRecovery(deaf: 2);       // its first frames lost as it sets its console up
+    final asked = <String>[];
+    var looks = 0;
+    await tester.runAsync(() async {
+      await tester.pumpWidget(localized(FirmwareScreen(
+        dir: dir,
+        cableHere: true,
+        poll: const Duration(milliseconds: 5),
+        openCable: (product) async {
+          asked.add(product);
+          if (product != 'Strelka recovery') return null;
+          return ++looks < 4 ? null : rec.port();                   // the magnet held a while
+        },
+      )));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pump();
+    expect(find.text('B, K'), findsOneWidget);
+    expect(find.text('a unit whose firmware does not start — a Belka, a Kryska'), findsOneWidget);
+    await tester.runAsync(() async {
+      await tester.tap(find.text('send it over the cable').last);
+      await Future<void>.delayed(const Duration(milliseconds: 1500));
+    });
+    await tester.pump();
+    expect(asked.toSet(), {'Strelka recovery'});
+    expect(rec.image.toBytes(), File('${dir.path}/belka.bin').readAsBytesSync());
+    expect(rec.holds, 1);
+    expect(rec.resets, 1);
+    expect(find.text('the unit starts on the firmware sent'), findsOneWidget);
   });
 
   testWidgets('from the join screen, no client: Povodok in its recovery started again',
@@ -164,13 +210,13 @@ void main() {
     final rec = FakeRecovery();
     await tester.runAsync(() async {
       await tester.pumpWidget(localized(FirmwareScreen(
-          dir: dir, cableHere: true, openCable: () async => rec.port())));
+          dir: dir, cableHere: true, openCable: (product) async => rec.port())));
       await Future<void>.delayed(const Duration(milliseconds: 300));
     });
     await tester.pump();
     expect(find.text('P1'), findsOneWidget);
     await tester.runAsync(() async {
-      await tester.tap(find.text('restart without a firmware'));
+      await tester.tap(find.text('restart without a firmware').first);
       await Future<void>.delayed(const Duration(milliseconds: 300));
     });
     await tester.pump();
@@ -185,7 +231,7 @@ void main() {
         cableHere: true,
         loadRows: () async => [FirmwareRow(null, {'who': 0, 'n': 0, 'fw': [0, 8, 5]})],
         toRecovery: () async => throw const SmpError(Rc.badState),
-        openCable: () async => null,
+        openCable: (product) async => null,
       )));
       await Future<void>.delayed(const Duration(milliseconds: 300));
     });

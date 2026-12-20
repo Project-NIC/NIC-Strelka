@@ -708,7 +708,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get fwHow =>
-      'Por SMP a través del Povodok, una unidad tras otra; cada unidad comprueba la firma de la imagen y conserva la antigua si la nueva no arranca; una apagada la recibe cuando esté encendida. El Povodok recibe la suya por el cable: reiniciado en la recuperación serie de MCUboot, y la imagen enviada por su puerto serie USB — el host USB de Android o el puerto de un ordenador; no en un iPhone ni un iPad.';
+      'Por SMP a través del Povodok, una unidad tras otra; cada unidad comprueba la firma de la imagen y conserva la antigua si la nueva no arranca; una apagada la recibe cuando esté encendida. El Povodok recibe la suya por el cable: reiniciado en la recuperación serie de MCUboot, y la imagen enviada por su puerto serie USB — el host USB de Android o el puerto de un ordenador; no en un iPhone ni un iPad. Una unidad cuyo firmware no arranca recibe la imagen de la Belka del mismo modo, desde la pantalla de unión: el cable conectado, el imán A mantenido 10 s y su recuperación retenida en sus primeros 3 s.';
 
   @override
   String get fwCable => 'por cable';
@@ -737,11 +737,26 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get fwRecoveryEntry =>
-      'Povodok en su recuperación: su firmware por cable';
+      'Por cable: Povodok en su recuperación, o una unidad cuyo firmware no arranca';
 
   @override
   String get fwRestarted =>
       'El Povodok arranca con su nuevo firmware: únete de nuevo';
+
+  @override
+  String get fwRescueTitle =>
+      'una unidad cuyo firmware no arranca — una Belka, una Kryska';
+
+  @override
+  String get fwRestartUnit =>
+      'conecta el cable de la unidad y mantén el imán A 10 s: al arrancar de nuevo se captura su recuperación';
+
+  @override
+  String get fwNoUnitPort =>
+      'ningún puerto de recuperación: ¿está el cable conectado y el imán A mantenido 10 s?';
+
+  @override
+  String get fwRescued => 'la unidad arranca con el firmware enviado';
 
   @override
   String get setNewSet => 'Un equipo nuevo';

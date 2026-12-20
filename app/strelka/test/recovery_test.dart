@@ -18,9 +18,10 @@ class FakeRecovery {
   final List<String> faults = [];
   final BytesBuilder _line = BytesBuilder();
   final List<int> _acc = [];
-  int _lines = 0, size = 0, resets = 0;
+  int _lines = 0, size = 0, resets = 0, holds = 0;
   Uint8List image = Uint8List(0);
   bool loseOnce = true;
+  int deaf = 0; // the frames it drops, setting its console up again
 
   Future<void> write(Uint8List bytes) async {
     for (final b in bytes) {
@@ -45,6 +46,10 @@ class FakeRecovery {
     final f = Uint8List.fromList(_acc.sublist(2));
     _acc.clear();
     if (crc16(f) != 0) return faults.add('a CRC wrong');
+    if (deaf > 0) {
+      deaf--;
+      return;
+    }
     final h = SmpHeader.parse(f);
     final body = decodeCborMap(Uint8List.sublistView(f, 8, f.length - 2));
     if (h.group == groupImg && h.cmd == 1) {
@@ -65,6 +70,9 @@ class FakeRecovery {
       _answer(h, {'rc': 0, 'off': image.length});
     } else if (h.group == groupOs && h.cmd == 5) {
       resets++;
+      _answer(h, {'rc': 0});
+    } else if (h.group == groupOs && h.cmd == 1) {
+      holds++; // the console's echo control: 0, whatever it carries
       _answer(h, {'rc': 0});
     } else {
       _answer(h, {'rc': 8});
@@ -133,6 +141,18 @@ void main() {
     expect(seen.last, image.length);
     await restartFromRecovery(c);
     expect(rec.resets, 2);
+    await c.close();
+  });
+
+  test('the recovery held through the frames lost as it sets its console up again', () async {
+    final rec = FakeRecovery()..deaf = 3;
+    final c = RecoveryClient(rec.out.stream, rec.write);
+    await holdRecovery(c, wait: const Duration(milliseconds: 20));
+    expect(rec.holds, 1);
+    expect(rec.deaf, 0);
+    rec.deaf = 1000;
+    await expectLater(holdRecovery(c, tries: 3, wait: const Duration(milliseconds: 20)),
+        throwsA(isA<SmpError>().having((e) => e.rc, 'rc', Rc.timeout)));
     await c.close();
   });
 }

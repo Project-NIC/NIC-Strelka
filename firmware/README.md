@@ -87,7 +87,7 @@ Plain C11 without Zephyr, compiled on the host for the tests and into both units
 | file | what it does |
 |---|---|
 | `CMakeLists.txt`, `Kconfig`, `prj.conf`, `VERSION` | the project, its own options, its configuration, its version |
-| `sysbuild.conf`, `sysbuild.cmake`, `sysbuild/` | MCUboot beside it with two image slots, the images signed; the VBUS gate built into MCUboot; MCUboot's serial recovery on the USB port; MCUboot linked in its own partition |
+| `sysbuild.conf`, `sysbuild.cmake`, `sysbuild/` | MCUboot beside it with two image slots, the images signed; the VBUS gate built into MCUboot; MCUboot's serial recovery on the USB port, kept with no image to start; MCUboot linked in its own partition |
 | [`partitions.dtsi`](belka/partitions.dtsi) | the RRAM's partitions: MCUboot's 96 KB, the two slots of 952 KB; read by the application's devicetree and MCUboot's, so that the two agree |
 | [`boards/nrf54lm20dk_nrf54lm20a_cpuapp.overlay`](belka/boards/nrf54lm20dk_nrf54lm20a_cpuapp.overlay) | the pins of `FIRMWARE.md`, the board's code's among them, the PMIC's settings, the memory's partitions |
 | [`boards/flpr.overlay`](belka/boards/flpr.overlay) | the sensor on the FLPR: the FLPR's code and the ring in RAM, the last words' place |

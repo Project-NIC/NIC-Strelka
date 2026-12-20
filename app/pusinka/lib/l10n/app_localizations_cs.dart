@@ -706,7 +706,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get fwHow =>
-      'Přes SMP skrze Povodok, jedna jednotka po druhé; každá jednotka ověří podpis obrazu a nechá si starý, kdyby nový nenaběhl; vypnutá ho dostane, až bude zapnutá. Povodok dostává svůj kabelem: restartovaný do sériové obnovy MCUbootu, pak obraz poslaný po jeho sériovém portu USB — přes USB host Androidu nebo port počítače; ne na iPhonu ani iPadu.';
+      'Přes SMP skrze Povodok, jedna jednotka po druhé; každá jednotka ověří podpis obrazu a nechá si starý, kdyby nový nenaběhl; vypnutá ho dostane, až bude zapnutá. Povodok dostává svůj kabelem: restartovaný do sériové obnovy MCUbootu, pak obraz poslaný po jeho sériovém portu USB — přes USB host Androidu nebo port počítače; ne na iPhonu ani iPadu. Jednotka, které nenaběhne firmware, dostane obraz Belky stejně, z úvodní obrazovky: zapojený kabel, 10 s držený magnet A a obnova zachycená v jejích prvních 3 s.';
 
   @override
   String get fwCable => 'kabelem';
@@ -733,11 +733,27 @@ class AppLocalizationsCs extends AppLocalizations {
       'na tomto systému ne: na iPhonu ani iPadu tato aplikace sériový port USB nemá';
 
   @override
-  String get fwRecoveryEntry => 'Povodok v obnově: jeho firmware kabelem';
+  String get fwRecoveryEntry =>
+      'Na kabelu: Povodok v obnově, nebo jednotka, které nenaběhne firmware';
 
   @override
   String get fwRestarted =>
       'Povodok startuje s novým firmwarem: připoj se k němu znovu';
+
+  @override
+  String get fwRescueTitle =>
+      'jednotka, které nenaběhne firmware — Belka, Kryska';
+
+  @override
+  String get fwRestartUnit =>
+      'zapojit kabel jednotky, pak 10 s držet magnet A: při novém startu se zachytí její obnova';
+
+  @override
+  String get fwNoUnitPort =>
+      'žádný port obnovy: je zapojený kabel a magnet A držený 10 s?';
+
+  @override
+  String get fwRescued => 'jednotka startuje s poslaným firmwarem';
 
   @override
   String get setNewSet => 'Nová sada';

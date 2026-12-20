@@ -708,7 +708,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get fwHow =>
-      'Par SMP via le Povodok, une unité après l’autre ; chaque unité vérifie la signature de l’image et garde l’ancienne si la nouvelle ne démarre pas ; une unité éteinte la reçoit une fois allumée. Le Povodok reçoit la sienne par le câble : redémarré dans la récupération série de MCUboot, puis l’image envoyée sur son port série USB — l’hôte USB d’Android ou le port d’un ordinateur ; pas sur un iPhone ni un iPad.';
+      'Par SMP via le Povodok, une unité après l’autre ; chaque unité vérifie la signature de l’image et garde l’ancienne si la nouvelle ne démarre pas ; une unité éteinte la reçoit une fois allumée. Le Povodok reçoit la sienne par le câble : redémarré dans la récupération série de MCUboot, puis l’image envoyée sur son port série USB — l’hôte USB d’Android ou le port d’un ordinateur ; pas sur un iPhone ni un iPad. Une unité dont le firmware ne démarre pas reçoit l’image de la Belka de la même façon, depuis l’écran de connexion : le câble branché, l’aimant A tenu 10 s, sa récupération retenue dans ses 3 premières secondes.';
 
   @override
   String get fwCable => 'par câble';
@@ -737,11 +737,26 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get fwRecoveryEntry =>
-      'Povodok dans sa récupération : son firmware par câble';
+      'Par câble : Povodok dans sa récupération, ou une unité dont le firmware ne démarre pas';
 
   @override
   String get fwRestarted =>
       'Le Povodok démarre sur son nouveau firmware : rejoignez-le à nouveau';
+
+  @override
+  String get fwRescueTitle =>
+      'une unité dont le firmware ne démarre pas — une Belka, une Kryska';
+
+  @override
+  String get fwRestartUnit =>
+      'brancher le câble de l’unité, puis tenir l’aimant A 10 s : à son redémarrage, sa récupération est saisie';
+
+  @override
+  String get fwNoUnitPort =>
+      'aucun port de récupération : le câble est-il branché, l’aimant A tenu 10 s ?';
+
+  @override
+  String get fwRescued => 'l’unité démarre sur le firmware envoyé';
 
   @override
   String get setNewSet => 'Un nouvel ensemble';

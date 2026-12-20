@@ -28,7 +28,7 @@ made for it.
 | **a Belka on its cable**, a USB disk in FAT or exFAT | Windows 10, 11 (`Usbstor.sys`) [2]; exFAT and FAT32 among its file systems [11] | MS-DOS (FAT) and ExFAT [12] | the kernel's `usb-storage`, `vfat` and `exfat` | 6.0 on, a USB disk as portable storage [13]; the common kernel builds `vfat` and `exfat` [5]; a phone whose port works as a host [6] | iPhone 15 and later [7]; exFAT, FAT32 and FAT among its formats [14] | `STRELKA.SET` put on the disk by hand; by the application once a plugin opens the disk |
 | **a Belka's or a Kryska's firmware through the application**, SMP over TCP, Povodok passing it on by radio | as Pušinka | as Pušinka | as Pušinka | as Pušinka | as Pušinka | images signed by the maker's key, none yet |
 | **Povodok's own firmware through Pušinka, on its USB cable**: Povodok asked into MCUboot's serial recovery (USB CDC-ACM), the image sent on that serial port | Windows 10, 11 (`Usbser.sys`, loaded by itself) [2]; the port by `flutter_libserialport` [21] | as Pušinka; the port by `flutter_libserialport` [21]; the sandbox let out to serial devices, `com.apple.security.device.serial`, in Apple's archived reference alone [23] | the kernel's `cdc-acm`; the port by `flutter_libserialport` [21]; the user in the port's group, `dialout` by systemd's rules [24] | as Pušinka, a phone whose port works as a host [6]; the port by `usb_serial`, its own CDC-ACM driver, the user asked once to let the application use the device [22] | **no:** neither plugin is made for iOS [21, 22] | the cable in; Povodok not recording, else it refuses; the port told by its name, *Povodok recovery*; tried against a simulated recovery, on no Povodok or phone yet |
-| **any unit's firmware when its own does not start**, on the cable, MCUboot's serial recovery (USB CDC-ACM) | Windows 10, 11 (`Usbser.sys`) [2] | not checked by an Apple page | the kernel's `cdc-acm`; the port's group as above [24] | **no:** the phones' SMP application speaks Bluetooth alone [15], Pušinka takes Povodok's recovery alone | **no,** as on Android [15] | an SMP client on a computer: AuTerm, mcumgr-client, smpmgr or mcumgr-toolkit [15] |
+| **a unit's firmware when its own does not start**, a Belka's, a Zvjozdočka's, an Ugoljok's or a Kryska's, on its cable: restarted by magnet A, its recovery held by Pušinka's first frame within its 3 s | Windows 10, 11 (`Usbser.sys`) [2]; the port by `flutter_libserialport` [21] | as Pušinka; the port by `flutter_libserialport` [21], the sandbox as above [23] | the kernel's `cdc-acm`; the port by `flutter_libserialport` [21], the port's group as above [24] | as Pušinka, a phone whose port works as a host [6]; the port by `usb_serial` [22], given without asking by the application's filter for the device, allowed once [25] — asked for each time, the 3 s would pass | **no:** neither plugin is made for iOS [21, 22] | Pušinka, or an SMP client on a computer: AuTerm, mcumgr-client, smpmgr or mcumgr-toolkit [15]; tried against a simulated recovery, on no unit or phone yet |
 | **the first firmware, through the SWD pads** | Windows 11 x64; Windows 10 at Nordic's lowest tier [16] | macOS 15; 13, 14 and 26 at the lowest tier [16] | Ubuntu 24.04 x64; 22.04 at the middle tier [16] | — | — | an SWD probe and Nordic's nRF Util |
 
 ## Why not elsewhere
@@ -44,13 +44,11 @@ made for it.
 - **The lead and the disk on an iPhone before 15:** those have Lightning, not USB-C, and Apple's
   page names the USB devices for the iPhone 15 and later [7]; an adapter for Lightning is not
   checked. Wi-Fi serves them.
-- **Povodok's firmware on an iPhone or an iPad:** Povodok keeps one image and takes a new one over
-  its cable alone, on MCUboot's serial port; neither plugin that gives Pušinka the port is made for
-  iOS [21, 22], and no other way was found. An Android phone or a computer serves it. The Belkas'
-  and the Kryskas' firmware goes through Pušinka over the network, from an iPhone too.
-- **A unit whose firmware does not start, from a phone:** it waits in MCUboot's recovery for an SMP
-  client on a computer; the phones' SMP application speaks Bluetooth alone [15], and Pušinka takes
-  Povodok's recovery alone, the one it asks for itself.
+- **Povodok's firmware, and a unit's that does not start, on an iPhone or an iPad:** both go over
+  the cable alone, on MCUboot's serial port; neither plugin that gives Pušinka the port is made for
+  iOS [21, 22], the phones' SMP application speaks Bluetooth alone [15], and no other way was
+  found. An Android phone or a computer serves them. The Belkas' and the Kryskas' firmware goes
+  through Pušinka over the network, from an iPhone too.
 
 ## Building and testing
 
@@ -127,3 +125,6 @@ made for it.
 24. systemd, `rules.d/50-udev-default.rules.in`: `tty[A-Z]*[0-9]`, `ttyACM0` among them, given the
     group `dialout`
     ([github.com/systemd/systemd](https://github.com/systemd/systemd/blob/main/rules.d/50-udev-default.rules.in)).
+25. Android, USB host overview: an application with an intent filter for the device "automatically
+    receives permission if the user allows your application to handle the intent"
+    ([developer.android.com](https://developer.android.com/develop/connectivity/usb/host)).

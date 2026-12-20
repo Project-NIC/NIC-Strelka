@@ -46,6 +46,7 @@ each answered in its own, so that Zephyr's own tools speak to a unit as well.
 | group/command | op | to | for |
 |---|---|---|---|
 | 0/0 echo (`d`: text) | write | a Belka, Povodok | a ping |
+| 0/1 console echo control | write | MCUboot's recovery | answered 0 whatever it carries: the application's first frame, which keeps a unit in the recovery past its 3 s ([`FIRMWARE.md`](FIRMWARE.md)) |
 | 0/5 reset, `boot_mode` | write | a Belka, Povodok | a restart, after a firmware; to Povodok with `boot_mode` 1, into MCUboot's serial recovery for its own firmware, refused (6) off its USB cable or while it records ([`FIRMWARE.md`](FIRMWARE.md)) |
 | 0/6 mcumgr parameters → `buf_size`, `buf_count` | read | a Belka, Povodok | the largest frame the unit takes |
 | 0/7 OS and application info | read | a Belka, Povodok | Zephyr's and the SDK's versions; Strelka's own is in 64/0 |

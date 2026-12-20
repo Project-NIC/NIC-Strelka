@@ -708,7 +708,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get fwHow =>
-      'Per SMP über den Povodok, eine Einheit nach der anderen; jede Einheit prüft die Signatur des Abbilds und behält das alte, sollte das neue nicht starten; eine ausgeschaltete erhält es, wenn sie an ist. Der Povodok erhält sein eigenes per Kabel: in die serielle Wiederherstellung von MCUboot neu gestartet, dann das Abbild über seinen seriellen USB-Port gesendet — über Androids USB-Host oder den Port eines Computers; nicht auf iPhone oder iPad.';
+      'Per SMP über den Povodok, eine Einheit nach der anderen; jede Einheit prüft die Signatur des Abbilds und behält das alte, sollte das neue nicht starten; eine ausgeschaltete erhält es, wenn sie an ist. Der Povodok erhält sein eigenes per Kabel: in die serielle Wiederherstellung von MCUboot neu gestartet, dann das Abbild über seinen seriellen USB-Port gesendet — über Androids USB-Host oder den Port eines Computers; nicht auf iPhone oder iPad. Eine Einheit, deren Firmware nicht startet, erhält das Abbild der Belka ebenso, vom Startbildschirm: Kabel eingesteckt, Magnet A 10 s gehalten, ihre Wiederherstellung in den ersten 3 s gehalten.';
 
   @override
   String get fwCable => 'per Kabel';
@@ -737,11 +737,26 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get fwRecoveryEntry =>
-      'Povodok in der Wiederherstellung: seine Firmware per Kabel';
+      'Am Kabel: Povodok in der Wiederherstellung oder eine Einheit, deren Firmware nicht startet';
 
   @override
   String get fwRestarted =>
       'Der Povodok startet mit seiner neuen Firmware: erneut verbinden';
+
+  @override
+  String get fwRescueTitle =>
+      'eine Einheit, deren Firmware nicht startet — Belka, Kryska';
+
+  @override
+  String get fwRestartUnit =>
+      'das Kabel der Einheit einstecken, dann Magnet A 10 s halten: beim Neustart wird ihre Wiederherstellung abgefangen';
+
+  @override
+  String get fwNoUnitPort =>
+      'kein Wiederherstellungsport: Ist das Kabel eingesteckt, Magnet A 10 s gehalten?';
+
+  @override
+  String get fwRescued => 'die Einheit startet mit der gesendeten Firmware';
 
   @override
   String get setNewSet => 'Ein neues Set';
