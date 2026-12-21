@@ -28,3 +28,9 @@ Ranges and orders of magnitude; the exact values come with the parts.
 | conditions | indoors and out; water, mud and a kick; cleaned with disinfectant between animals |
 | the vet's screen | a phone, Android or iPhone, or a computer |
 | price | the cheap sets' or below — about $48 a unit, four to a set, before the duty and the post — and better in any case |
+
+**The climate:** a temperate one, outdoors in every season. A unit works from −10 °C, the floor of
+the Belka's cell (the LiFePO4 pouch discharged at −10 to 80 °C, [`PARTS.md`](PARTS.md)); Kryska's
+and Povodok's cells are chosen to the same. The lid's magnetic inlet stands −20 to +80 °C. A unit
+is charged at 0 to 45 °C, under a roof: the charger stops outside that by the cell's thermistor. A
+harder frost, an Arctic winter of −50 °C, is not designed for: the builder adapts the unit on site.
