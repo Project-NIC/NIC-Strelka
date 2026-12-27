@@ -17,6 +17,10 @@ raw rates, its large cell, its card and 32 kHz. Kryska gives up the high rates a
 for a board as small as can be made. The name is one of the two rats that flew with Belka and
 Strelka ([`NAMES.md`](../NAMES.md)).
 
+> **Do you shoe horses, or work with plastic shoes?** Where in the shoe would a small sensor
+> survive?
+> → [answer on GitHub](https://github.com/Project-NIC/NIC-Strelka/issues/new?title=Kryska%3A%20Do%20you%20shoe%20horses%2C%20or%20work%20with%20plastic%20shoes%3F&body=Do%20you%20shoe%20horses%2C%20or%20work%20with%20plastic%20shoes%3F%20Where%20in%20the%20shoe%20would%20a%20small%20sensor%20survive%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=Kryska%3A%20Do%20you%20shoe%20horses%2C%20or%20work%20with%20plastic%20shoes%3F&body=Do%20you%20shoe%20horses%2C%20or%20work%20with%20plastic%20shoes%3F%20Where%20in%20the%20shoe%20would%20a%20small%20sensor%20survive%3F%0A%0AAnswer%3A%20)
+
 ## The order of the design
 
 1. **The board first**: the module at one edge, its antenna over the edge or over board with no

@@ -43,6 +43,38 @@ počtem jednotek. **Jen pohyb:** Strelka nesleduje, kam zvíře jde.
 **Náhrada za levné sady senzorů, které se dnes prodávají** — za jejich cenu nebo níž, pokud to
 půjde, v každém případě lepší.
 
+## Víte to?
+
+Nic z toho ještě není postavené, takže odpověď může návrh změnit. Stačí jedna věta, i „nemá to
+cenu“. GitHub chce účet, e-mail ne.
+
+- **Vyšetřujete kulhající koně nebo psy?** Co chcete vidět na telefonu, když stojíte u zvířete?
+  → [odpovědět na GitHubu](https://github.com/Project-NIC/NIC-Strelka/issues/new?title=NIC-Strelka%3A%20Vy%C5%A1et%C5%99ujete%20kulhaj%C3%ADc%C3%AD%20kon%C4%9B%20nebo%20psy%3F&body=Vy%C5%A1et%C5%99ujete%20kulhaj%C3%ADc%C3%AD%20kon%C4%9B%20nebo%20psy%3F%20Co%20chcete%20vid%C4%9Bt%20na%20telefonu%2C%20kdy%C5%BE%20stoj%C3%ADte%20u%20zv%C3%AD%C5%99ete%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20) · [e-mailem](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Strelka%3A%20Vy%C5%A1et%C5%99ujete%20kulhaj%C3%ADc%C3%AD%20kon%C4%9B%20nebo%20psy%3F&body=Vy%C5%A1et%C5%99ujete%20kulhaj%C3%ADc%C3%AD%20kon%C4%9B%20nebo%20psy%3F%20Co%20chcete%20vid%C4%9Bt%20na%20telefonu%2C%20kdy%C5%BE%20stoj%C3%ADte%20u%20zv%C3%AD%C5%99ete%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20)
+- **Dáváte zvířatům bandáže, botičky nebo senzory?** Co na noze vydrží, aby to zvíře neokousalo
+  ani neshodilo?
+  → [odpovědět na GitHubu](https://github.com/Project-NIC/NIC-Strelka/issues/new?title=NIC-Strelka%3A%20D%C3%A1v%C3%A1te%20zv%C3%AD%C5%99at%C5%AFm%20band%C3%A1%C5%BEe%2C%20boti%C4%8Dky%20nebo%20senzory%3F&body=D%C3%A1v%C3%A1te%20zv%C3%AD%C5%99at%C5%AFm%20band%C3%A1%C5%BEe%2C%20boti%C4%8Dky%20nebo%20senzory%3F%20Co%20na%20noze%20vydr%C5%BE%C3%AD%2C%20aby%20to%20zv%C3%AD%C5%99e%20neokousalo%20ani%20neshodilo%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20) · [e-mailem](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Strelka%3A%20D%C3%A1v%C3%A1te%20zv%C3%AD%C5%99at%C5%AFm%20band%C3%A1%C5%BEe%2C%20boti%C4%8Dky%20nebo%20senzory%3F&body=D%C3%A1v%C3%A1te%20zv%C3%AD%C5%99at%C5%AFm%20band%C3%A1%C5%BEe%2C%20boti%C4%8Dky%20nebo%20senzory%3F%20Co%20na%20noze%20vydr%C5%BE%C3%AD%2C%20aby%20to%20zv%C3%AD%C5%99e%20neokousalo%20ani%20neshodilo%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20)
+- **Zkoumáte pohyb zvířat?** Potřebujete sílu nárazu kopyta, nebo stačí vědět, kdy noha dopadla a
+  kdy se zvedla?
+  → [odpovědět na GitHubu](https://github.com/Project-NIC/NIC-Strelka/issues/new?title=NIC-Strelka%3A%20Zkoum%C3%A1te%20pohyb%20zv%C3%AD%C5%99at%3F&body=Zkoum%C3%A1te%20pohyb%20zv%C3%AD%C5%99at%3F%20Pot%C5%99ebujete%20s%C3%ADlu%20n%C3%A1razu%20kopyta%2C%20nebo%20sta%C4%8D%C3%AD%20v%C4%9Bd%C4%9Bt%2C%20kdy%20noha%20dopadla%20a%20kdy%20se%20zvedla%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20) · [e-mailem](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Strelka%3A%20Zkoum%C3%A1te%20pohyb%20zv%C3%AD%C5%99at%3F&body=Zkoum%C3%A1te%20pohyb%20zv%C3%AD%C5%99at%3F%20Pot%C5%99ebujete%20s%C3%ADlu%20n%C3%A1razu%20kopyta%2C%20nebo%20sta%C4%8D%C3%AD%20v%C4%9Bd%C4%9Bt%2C%20kdy%20noha%20dopadla%20a%20kdy%20se%20zvedla%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20)
+
+<details>
+<summary><b>Další otázky</b></summary>
+
+- **Hodnotíte kulhání?** Okem, nebo přístrojem, a co vám na tom přístroji nevyhovuje?
+  → [odpovědět na GitHubu](https://github.com/Project-NIC/NIC-Strelka/issues/new?title=NIC-Strelka%3A%20Hodnot%C3%ADte%20kulh%C3%A1n%C3%AD%3F&body=Hodnot%C3%ADte%20kulh%C3%A1n%C3%AD%3F%20Okem%2C%20nebo%20p%C5%99%C3%ADstrojem%2C%20a%20co%20v%C3%A1m%20na%20tom%20p%C5%99%C3%ADstroji%20nevyhovuje%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20) · [e-mailem](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Strelka%3A%20Hodnot%C3%ADte%20kulh%C3%A1n%C3%AD%3F&body=Hodnot%C3%ADte%20kulh%C3%A1n%C3%AD%3F%20Okem%2C%20nebo%20p%C5%99%C3%ADstrojem%2C%20a%20co%20v%C3%A1m%20na%20tom%20p%C5%99%C3%ADstroji%20nevyhovuje%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20)
+- **Měli byste před vyšetřením dvě minuty na kalibraci?** Každá jednotka se položí na šest stran,
+  na každou na 5 sekund. Dělali byste to, a jak často?
+  → [odpovědět na GitHubu](https://github.com/Project-NIC/NIC-Strelka/issues/new?title=NIC-Strelka%3A%20M%C4%9Bli%20byste%20p%C5%99ed%20vy%C5%A1et%C5%99en%C3%ADm%20dv%C4%9B%20minuty%20na%20kalibraci%3F&body=M%C4%9Bli%20byste%20p%C5%99ed%20vy%C5%A1et%C5%99en%C3%ADm%20dv%C4%9B%20minuty%20na%20kalibraci%3F%20Ka%C5%BEd%C3%A1%20jednotka%20se%20polo%C5%BE%C3%AD%20na%20%C5%A1est%20stran%2C%20na%20ka%C5%BEdou%20na%205%20sekund.%20D%C4%9Blali%20byste%20to%2C%20a%20jak%20%C4%8Dasto%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20) · [e-mailem](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Strelka%3A%20M%C4%9Bli%20byste%20p%C5%99ed%20vy%C5%A1et%C5%99en%C3%ADm%20dv%C4%9B%20minuty%20na%20kalibraci%3F&body=M%C4%9Bli%20byste%20p%C5%99ed%20vy%C5%A1et%C5%99en%C3%ADm%20dv%C4%9B%20minuty%20na%20kalibraci%3F%20Ka%C5%BEd%C3%A1%20jednotka%20se%20polo%C5%BE%C3%AD%20na%20%C5%A1est%20stran%2C%20na%20ka%C5%BEdou%20na%205%20sekund.%20D%C4%9Blali%20byste%20to%2C%20a%20jak%20%C4%8Dasto%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20)
+- **Nabíjíte na klinice sadu přístrojů?** Kolik najednou a co vás na tom zdržuje?
+  → [odpovědět na GitHubu](https://github.com/Project-NIC/NIC-Strelka/issues/new?title=NIC-Strelka%3A%20Nab%C3%ADj%C3%ADte%20na%20klinice%20sadu%20p%C5%99%C3%ADstroj%C5%AF%3F&body=Nab%C3%ADj%C3%ADte%20na%20klinice%20sadu%20p%C5%99%C3%ADstroj%C5%AF%3F%20Kolik%20najednou%20a%20co%20v%C3%A1s%20na%20tom%20zdr%C5%BEuje%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20) · [e-mailem](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Strelka%3A%20Nab%C3%ADj%C3%ADte%20na%20klinice%20sadu%20p%C5%99%C3%ADstroj%C5%AF%3F&body=Nab%C3%ADj%C3%ADte%20na%20klinice%20sadu%20p%C5%99%C3%ADstroj%C5%AF%3F%20Kolik%20najednou%20a%20co%20v%C3%A1s%20na%20tom%20zdr%C5%BEuje%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20)
+- **Pracujete v laboratoři s Visual3D, QTM nebo Nexusem?** Otevře váš program soubor C3D jen s
+  analogovými kanály, bez značek?
+  → [odpovědět na GitHubu](https://github.com/Project-NIC/NIC-Strelka/issues/new?title=NIC-Strelka%3A%20Pracujete%20v%20laborato%C5%99i%20s%20Visual3D%2C%20QTM%20nebo%20Nexusem%3F&body=Pracujete%20v%20laborato%C5%99i%20s%20Visual3D%2C%20QTM%20nebo%20Nexusem%3F%20Otev%C5%99e%20v%C3%A1%C5%A1%20program%20soubor%20C3D%20jen%20s%20analogov%C3%BDmi%20kan%C3%A1ly%2C%20bez%20zna%C4%8Dek%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20) · [e-mailem](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Strelka%3A%20Pracujete%20v%20laborato%C5%99i%20s%20Visual3D%2C%20QTM%20nebo%20Nexusem%3F&body=Pracujete%20v%20laborato%C5%99i%20s%20Visual3D%2C%20QTM%20nebo%20Nexusem%3F%20Otev%C5%99e%20v%C3%A1%C5%A1%20program%20soubor%20C3D%20jen%20s%20analogov%C3%BDmi%20kan%C3%A1ly%2C%20bez%20zna%C4%8Dek%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20)
+- **Kováte koně, nebo jim dáváte plastové podkovy?** Kde v podkově by malé čidlo přežilo?
+  → [odpovědět na GitHubu](https://github.com/Project-NIC/NIC-Strelka/issues/new?title=NIC-Strelka%3A%20Kov%C3%A1te%20kon%C4%9B%2C%20nebo%20jim%20d%C3%A1v%C3%A1te%20plastov%C3%A9%20podkovy%3F&body=Kov%C3%A1te%20kon%C4%9B%2C%20nebo%20jim%20d%C3%A1v%C3%A1te%20plastov%C3%A9%20podkovy%3F%20Kde%20v%20podkov%C4%9B%20by%20mal%C3%A9%20%C4%8Didlo%20p%C5%99e%C5%BEilo%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20) · [e-mailem](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Strelka%3A%20Kov%C3%A1te%20kon%C4%9B%2C%20nebo%20jim%20d%C3%A1v%C3%A1te%20plastov%C3%A9%20podkovy%3F&body=Kov%C3%A1te%20kon%C4%9B%2C%20nebo%20jim%20d%C3%A1v%C3%A1te%20plastov%C3%A9%20podkovy%3F%20Kde%20v%20podkov%C4%9B%20by%20mal%C3%A9%20%C4%8Didlo%20p%C5%99e%C5%BEilo%3F%0A%0AOdpov%C4%9B%C4%8F%3A%20)
+
+</details>
+
 ## Části
 
 | část | co to je |

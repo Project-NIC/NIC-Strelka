@@ -44,6 +44,41 @@ number of units it carries. **Only the motion:** Strelka does not track where th
 **To replace the cheap sensor sets sold today** — at their price or below if it can be, better in
 any case.
 
+## Do you know this?
+
+Nothing is built yet, so an answer can still change the design. One sentence is enough, “not worth
+it” too. GitHub needs an account, e-mail does not.
+
+- **Do you examine lame horses or dogs?** What do you want to see on the phone while you stand
+  beside the animal?
+  → [answer on GitHub](https://github.com/Project-NIC/NIC-Strelka/issues/new?title=NIC-Strelka%3A%20Do%20you%20examine%20lame%20horses%20or%20dogs%3F&body=Do%20you%20examine%20lame%20horses%20or%20dogs%3F%20What%20do%20you%20want%20to%20see%20on%20the%20phone%20while%20you%20stand%20beside%20the%20animal%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Strelka%3A%20Do%20you%20examine%20lame%20horses%20or%20dogs%3F&body=Do%20you%20examine%20lame%20horses%20or%20dogs%3F%20What%20do%20you%20want%20to%20see%20on%20the%20phone%20while%20you%20stand%20beside%20the%20animal%3F%0A%0AAnswer%3A%20)
+- **Do you put bandages, boots or sensors on animals?** What stays on a leg without being chewed
+  or pawed off?
+  → [answer on GitHub](https://github.com/Project-NIC/NIC-Strelka/issues/new?title=NIC-Strelka%3A%20Do%20you%20put%20bandages%2C%20boots%20or%20sensors%20on%20animals%3F&body=Do%20you%20put%20bandages%2C%20boots%20or%20sensors%20on%20animals%3F%20What%20stays%20on%20a%20leg%20without%20being%20chewed%20or%20pawed%20off%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Strelka%3A%20Do%20you%20put%20bandages%2C%20boots%20or%20sensors%20on%20animals%3F&body=Do%20you%20put%20bandages%2C%20boots%20or%20sensors%20on%20animals%3F%20What%20stays%20on%20a%20leg%20without%20being%20chewed%20or%20pawed%20off%3F%0A%0AAnswer%3A%20)
+- **Do you study how animals move?** Do you need how hard the hoof strikes, or only when the leg
+  lands and leaves the ground?
+  → [answer on GitHub](https://github.com/Project-NIC/NIC-Strelka/issues/new?title=NIC-Strelka%3A%20Do%20you%20study%20how%20animals%20move%3F&body=Do%20you%20study%20how%20animals%20move%3F%20Do%20you%20need%20how%20hard%20the%20hoof%20strikes%2C%20or%20only%20when%20the%20leg%20lands%20and%20leaves%20the%20ground%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Strelka%3A%20Do%20you%20study%20how%20animals%20move%3F&body=Do%20you%20study%20how%20animals%20move%3F%20Do%20you%20need%20how%20hard%20the%20hoof%20strikes%2C%20or%20only%20when%20the%20leg%20lands%20and%20leaves%20the%20ground%3F%0A%0AAnswer%3A%20)
+
+<details>
+<summary><b>More questions</b></summary>
+
+- **Do you judge lameness?** By eye or with an instrument, and what does not suit you about the
+  instrument?
+  → [answer on GitHub](https://github.com/Project-NIC/NIC-Strelka/issues/new?title=NIC-Strelka%3A%20Do%20you%20judge%20lameness%3F&body=Do%20you%20judge%20lameness%3F%20By%20eye%20or%20with%20an%20instrument%2C%20and%20what%20does%20not%20suit%20you%20about%20the%20instrument%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Strelka%3A%20Do%20you%20judge%20lameness%3F&body=Do%20you%20judge%20lameness%3F%20By%20eye%20or%20with%20an%20instrument%2C%20and%20what%20does%20not%20suit%20you%20about%20the%20instrument%3F%0A%0AAnswer%3A%20)
+- **Would you have two minutes for a calibration before an examination?** Each unit is laid on its
+  six faces, 5 seconds each. Would you do it, and how often?
+  → [answer on GitHub](https://github.com/Project-NIC/NIC-Strelka/issues/new?title=NIC-Strelka%3A%20Would%20you%20have%20two%20minutes%20for%20a%20calibration%20before%20an%20examination%3F&body=Would%20you%20have%20two%20minutes%20for%20a%20calibration%20before%20an%20examination%3F%20Each%20unit%20is%20laid%20on%20its%20six%20faces%2C%205%20seconds%20each.%20Would%20you%20do%20it%2C%20and%20how%20often%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Strelka%3A%20Would%20you%20have%20two%20minutes%20for%20a%20calibration%20before%20an%20examination%3F&body=Would%20you%20have%20two%20minutes%20for%20a%20calibration%20before%20an%20examination%3F%20Each%20unit%20is%20laid%20on%20its%20six%20faces%2C%205%20seconds%20each.%20Would%20you%20do%20it%2C%20and%20how%20often%3F%0A%0AAnswer%3A%20)
+- **Do you charge a set of instruments at your clinic?** How many at once, and what holds you up?
+  → [answer on GitHub](https://github.com/Project-NIC/NIC-Strelka/issues/new?title=NIC-Strelka%3A%20Do%20you%20charge%20a%20set%20of%20instruments%20at%20your%20clinic%3F&body=Do%20you%20charge%20a%20set%20of%20instruments%20at%20your%20clinic%3F%20How%20many%20at%20once%2C%20and%20what%20holds%20you%20up%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Strelka%3A%20Do%20you%20charge%20a%20set%20of%20instruments%20at%20your%20clinic%3F&body=Do%20you%20charge%20a%20set%20of%20instruments%20at%20your%20clinic%3F%20How%20many%20at%20once%2C%20and%20what%20holds%20you%20up%3F%0A%0AAnswer%3A%20)
+- **Do you work with Visual3D, QTM or Nexus in a laboratory?** Does your program open a C3D file
+  with analog channels alone, no markers?
+  → [answer on GitHub](https://github.com/Project-NIC/NIC-Strelka/issues/new?title=NIC-Strelka%3A%20Do%20you%20work%20with%20Visual3D%2C%20QTM%20or%20Nexus%20in%20a%20laboratory%3F&body=Do%20you%20work%20with%20Visual3D%2C%20QTM%20or%20Nexus%20in%20a%20laboratory%3F%20Does%20your%20program%20open%20a%20C3D%20file%20with%20analog%20channels%20alone%2C%20no%20markers%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Strelka%3A%20Do%20you%20work%20with%20Visual3D%2C%20QTM%20or%20Nexus%20in%20a%20laboratory%3F&body=Do%20you%20work%20with%20Visual3D%2C%20QTM%20or%20Nexus%20in%20a%20laboratory%3F%20Does%20your%20program%20open%20a%20C3D%20file%20with%20analog%20channels%20alone%2C%20no%20markers%3F%0A%0AAnswer%3A%20)
+- **Do you shoe horses, or work with plastic shoes?** Where in the shoe would a small sensor
+  survive?
+  → [answer on GitHub](https://github.com/Project-NIC/NIC-Strelka/issues/new?title=NIC-Strelka%3A%20Do%20you%20shoe%20horses%2C%20or%20work%20with%20plastic%20shoes%3F&body=Do%20you%20shoe%20horses%2C%20or%20work%20with%20plastic%20shoes%3F%20Where%20in%20the%20shoe%20would%20a%20small%20sensor%20survive%3F%0A%0AAnswer%3A%20) · [by e-mail](mailto:n.i.c.laboratories@gmail.com?subject=NIC-Strelka%3A%20Do%20you%20shoe%20horses%2C%20or%20work%20with%20plastic%20shoes%3F&body=Do%20you%20shoe%20horses%2C%20or%20work%20with%20plastic%20shoes%3F%20Where%20in%20the%20shoe%20would%20a%20small%20sensor%20survive%3F%0A%0AAnswer%3A%20)
+
+</details>
+
 ## The parts
 
 | part | what it is |
